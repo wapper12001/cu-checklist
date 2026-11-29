@@ -6,8 +6,9 @@
 <title>CU 점포 체크리스트</title>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v200">
+<meta name="cu-version" content="v202">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -16,6 +17,11 @@
 // 가장 먼저 실행되는 인앱 감지
 (function(){
   var ua = navigator.userAgent || '';
+  window.deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    window.deferredInstall = e;
+  });
   if (/KAKAOTALK|NAVER|Line|Instagram|FBAN|FBAV/i.test(ua)) {
     document.documentElement.classList.add('inapp');
     var url = location.href;
@@ -118,8 +124,16 @@ if (document.documentElement.classList.contains('inapp')) {
   }
 }
 </script>
+<div id="homeModal" class="modal hidden">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:#6B2C91;" data-ko="바탕화면 바로가기">바탕화면 바로가기</h3>
+    <p data-ko="아이폰은 사파리에서 하세요.&#10;아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요." style="font-size:15px; line-height:1.5; margin:0 0 12px;">아이폰은 사파리에서 하세요.<br>아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요.</p>
+    <p data-ko="안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.&#10;안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요." style="font-size:15px; line-height:1.5; margin:0 0 14px;">안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.<br>안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요.</p>
+    <button type="button" class="btn-primary" id="homeModalClose" style="width:100%;">닫기</button>
+  </div>
+</div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v200</h1>
+  <h1>CU 점포 체크리스트 v202</h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -164,6 +178,7 @@ if (document.documentElement.classList.contains('inapp')) {
       <button type="button" class="btn-primary hidden" id="periodApply" style="width:100%; margin-top:8px;" data-ko="이 시간으로 바꾸기">이 시간으로 바꾸기</button>
       <input type="hidden" id="workPeriod">
       <div id="storeInfo" style="margin-top:8px; font-size:13px; color:#666;"></div>
+      <button type="button" class="btn-secondary" id="homeBtn" style="width:100%; margin-top:12px;" data-ko="바탕화면 바로가기">바탕화면 바로가기</button>
     </div>
     <div id="checklistContainer"></div>
     <div class="secret-area" id="secretArea">CU</div>
@@ -256,6 +271,12 @@ if (document.documentElement.classList.contains('inapp')) {
         <div id="dateAddList"></div>
         <button type="button" class="btn-secondary" id="dateAddBtn" style="width:100%; margin-top:8px;">넣는 항목 추가</button>
         <button type="button" class="btn-primary" id="dateRuleSave" style="width:100%; margin-top:8px;">날짜 항목 저장</button>
+      </div>
+      <button class="btn-secondary" id="formBtn" type="button" style="width:100%; margin-top:8px;">필요한 서식</button>
+      <div id="formPanel" class="hidden" style="margin-top:8px;">
+        <a class="common-line" href="https://wapper12001.github.io/cu-checklist/CU%20%EA%B4%80%EB%A6%AC/forms/employment-certificate.html" target="_blank" rel="noopener">재직증명서</a>
+        <a class="common-line" href="https://wapper12001.github.io/cu-checklist/CU%20%EA%B4%80%EB%A6%AC/forms/cu-labor-contract-uniform-hours.html" target="_blank" rel="noopener">근로계약서, 공통 근무시간형</a>
+        <a class="common-line" href="https://wapper12001.github.io/cu-checklist/CU%20%EA%B4%80%EB%A6%AC/forms/cu-labor-contract-daily-hours.html" target="_blank" rel="noopener">근로계약서, 요일별 근무시간형</a>
       </div>
       <button class="btn-secondary" id="backFromAdmin" style="width:100%; margin-top:8px;">보고 화면으로</button>
     </div>
@@ -499,6 +520,9 @@ let reportLang = localStorage.getItem('cu-report-lang') || '';
 const I18N = {
   vi: {
     '언어': 'Ngôn ngữ',
+    '바탕화면 바로가기': 'Thêm ra màn hình chính',
+    '아이폰은 사파리에서 하세요.\n아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요.': 'iPhone: mở bằng Safari.\nBấm nút Chia sẻ ở dưới, chọn Thêm vào Màn hình chính, rồi bấm Thêm.',
+    '안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.\n안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요.': 'Android: trong Chrome, bấm nút này là được.\nNếu không hiện, bấm ⋮ góc trên và chọn Thêm vào màn hình chính.',
     '날짜': 'Ngày',
     '점포 선택': 'Chọn cửa hàng',
     '근무타입': 'Ca làm',
@@ -595,6 +619,9 @@ const I18N = {
   },
   my: {
     '언어': 'ဘာသာစကား',
+    '바탕화면 바로가기': 'ပင်မစာမျက်နှာသို့ ထည့်ရန်',
+    '아이폰은 사파리에서 하세요.\n아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요.': 'iPhone ကို Safari ဖြင့် ဖွင့်ပါ။\nအောက်က မျှဝေခလုတ်ကို နှိပ်ပြီး Home Screen သို့ ထည့်ရန် ကို ရွေးပါ။',
+    '안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.\n안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요.': 'Android ကို Chrome ဖြင့် ဖွင့်ပြီး ဤခလုတ်ကို နှိပ်ပါ။\nမပေါ်လျှင် အပေါ်ညာ ⋮ ကို နှိပ်ပြီး Home screen သို့ ထည့်ပါ။',
     '날짜': 'ရက်စွဲ',
     '점포 선택': 'ဆိုင်ရွေးပါ',
     '근무타입': 'အလုပ်အမျိုးအစား',
@@ -3450,7 +3477,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v200';
+const APP_VERSION = 'v202';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
@@ -5190,6 +5217,9 @@ document.getElementById('dateRuleBtn').onclick = () => {
   panel.classList.toggle('hidden');
   if (!panel.classList.contains('hidden')) openDateRules();
 };
+document.getElementById('formBtn').onclick = () => {
+  document.getElementById('formPanel').classList.toggle('hidden');
+};
 document.getElementById('chuseokAddBtn').onclick = () => addHoliday('chuseok');
 document.getElementById('seollalAddBtn').onclick = () => addHoliday('seollal');
 document.getElementById('ambientRemove').onchange = function() {
@@ -5407,10 +5437,31 @@ loadSupabase();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(function(list) {
-    list.forEach(function(reg) { reg.unregister(); });
-  });
+  navigator.serviceWorker.register('sw.js').catch(function() {});
 }
+(function() {
+  var btn = document.getElementById('homeBtn');
+  var modal = document.getElementById('homeModal');
+  if (!btn || !modal) return;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) btn.classList.add('hidden');
+  btn.addEventListener('click', async function() {
+    var promptEvent = window.deferredInstall;
+    if (promptEvent) {
+      window.deferredInstall = null;
+      promptEvent.prompt();
+      try {
+        var choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') btn.classList.add('hidden');
+      } catch (e) {}
+      return;
+    }
+    modal.classList.remove('hidden');
+  });
+  document.getElementById('homeModalClose').onclick = function() {
+    modal.classList.add('hidden');
+  };
+})();
 </script>
 </body>
 </html>
