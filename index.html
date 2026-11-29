@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v204">
+<meta name="cu-version" content="v205">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -35,9 +35,9 @@
 <style>
 * { box-sizing: border-box; }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; margin: 0; padding: 0; background: #f5f5f5; color: #222; }
-.header { background: #6B2C91; color: white; padding: 12px 78px; text-align: center; position: sticky; top: 0; z-index: 100; }
-.header h1 { margin: 0; font-size: 17px; line-height: 1.25; }
-.header-shortcut { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #fff; color: #6B2C91; font-size: 13px; font-weight: 700; padding: 6px 8px; border-radius: 8px; white-space: nowrap; }
+.header { background: #6B2C91; color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 100; }
+.header h1 { margin: 0; font-size: 18px; line-height: 1.3; }
+.header-shortcut { display: inline; background: none; border: none; color: rgba(255,255,255,0.92); font-size: 11px; font-weight: 600; padding: 0 0 0 6px; vertical-align: 2px; text-decoration: underline; }
 .container { padding: 12px; max-width: 650px; margin: 0 auto; padding-bottom: 100px; }
 .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
@@ -134,8 +134,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v204</h1>
-  <button type="button" class="header-shortcut" id="homeBtn">바로가기</button>
+  <h1>CU 점포 체크리스트 v205 <button type="button" class="header-shortcut" id="homeBtn" data-ko="바탕화면 바로가기">바로가기</button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -3478,7 +3477,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v204';
+const APP_VERSION = 'v205';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
