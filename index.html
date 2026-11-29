@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v202">
+<meta name="cu-version" content="v203">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -35,8 +35,9 @@
 <style>
 * { box-sizing: border-box; }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; margin: 0; padding: 0; background: #f5f5f5; color: #222; }
-.header { background: #6B2C91; color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 100; }
-.header h1 { margin: 0; font-size: 18px; }
+.header { background: #6B2C91; color: white; padding: 12px 78px; text-align: center; position: sticky; top: 0; z-index: 100; }
+.header h1 { margin: 0; font-size: 17px; line-height: 1.25; }
+.header-shortcut { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #fff; color: #6B2C91; font-size: 13px; font-weight: 700; padding: 6px 8px; border-radius: 8px; white-space: nowrap; }
 .container { padding: 12px; max-width: 650px; margin: 0 auto; padding-bottom: 100px; }
 .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
@@ -133,7 +134,8 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v202</h1>
+  <h1>CU 점포 체크리스트 v203</h1>
+  <button type="button" class="header-shortcut" id="homeBtn">바로가기</button>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -178,7 +180,6 @@ if (document.documentElement.classList.contains('inapp')) {
       <button type="button" class="btn-primary hidden" id="periodApply" style="width:100%; margin-top:8px;" data-ko="이 시간으로 바꾸기">이 시간으로 바꾸기</button>
       <input type="hidden" id="workPeriod">
       <div id="storeInfo" style="margin-top:8px; font-size:13px; color:#666;"></div>
-      <button type="button" class="btn-secondary" id="homeBtn" style="width:100%; margin-top:12px;" data-ko="바탕화면 바로가기">바탕화면 바로가기</button>
     </div>
     <div id="checklistContainer"></div>
     <div class="secret-area" id="secretArea">CU</div>
@@ -3477,7 +3478,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v202';
+const APP_VERSION = 'v203';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
