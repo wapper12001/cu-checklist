@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v203">
+<meta name="cu-version" content="v204">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -134,7 +134,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v203</h1>
+  <h1>CU 점포 체크리스트 v204</h1>
   <button type="button" class="header-shortcut" id="homeBtn">바로가기</button>
 </div>
 <div class="container">
@@ -3478,7 +3478,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v203';
+const APP_VERSION = 'v204';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
@@ -5219,7 +5219,19 @@ document.getElementById('dateRuleBtn').onclick = () => {
   if (!panel.classList.contains('hidden')) openDateRules();
 };
 document.getElementById('formBtn').onclick = () => {
-  document.getElementById('formPanel').classList.toggle('hidden');
+  const store = document.getElementById('adminStoreSelect').value;
+  if (!store) {
+    alert('점포를 먼저 선택하세요.');
+    return;
+  }
+  const panel = document.getElementById('formPanel');
+  const q = '?store=' + encodeURIComponent(store);
+  panel.querySelectorAll('a').forEach(a => {
+    const base = a.dataset.base || a.getAttribute('href').split('?')[0];
+    a.dataset.base = base;
+    a.href = base + q;
+  });
+  panel.classList.toggle('hidden');
 };
 document.getElementById('chuseokAddBtn').onclick = () => addHoliday('chuseok');
 document.getElementById('seollalAddBtn').onclick = () => addHoliday('seollal');
