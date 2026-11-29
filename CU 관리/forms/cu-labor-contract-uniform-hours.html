@@ -172,6 +172,7 @@
   .signers { font-size: 13px; }
   .signers .row { display: flex; align-items: center; gap: 4px; margin: 1mm 0 0; }
   .signers .who { width: 3.4em; }
+  .sign-name { min-width: 4em; font-weight: 700; }
 
   @media screen and (max-width: 860px) {
     body { background: #f3f3f3; }
@@ -254,8 +255,9 @@
     <p class="cuform-msg" id="cuformMsg"></p>
   </div>
   <div class="draft-status no-print" id="draftStatus" aria-live="polite"></div>
-  <p>빈칸을 입력하고 서명란에 서명하세요. 휴대폰에서는 손가락으로 서명할 수 있습니다. PDF는 출력 창에서 대상을 「PDF로 저장」으로 고르면 됩니다.</p>
+  <p>점장이 점포 정보를 확인하고 사용자 서명을 한 뒤 링크를 보냅니다. 근로자는 그 링크에서 남은 칸과 이름을 적고 서명합니다. PDF는 출력 창에서 대상을 「PDF로 저장」으로 고르면 됩니다.</p>
 </div>
+<input type="hidden" id="bossSigPack" value="">
 <div class="page" id="contractPage">
   <h1>표준 근로계약서</h1>
   <div class="sec">1. 양당사자</div>
@@ -471,8 +473,8 @@
     <div class="close-row">
       <div class="date-line">20<input type="text" class="uline sm" id="issueYear" autocomplete="off" aria-label="작성 연도"> . <input type="text" class="uline sm" id="issueMonth" autocomplete="off" aria-label="작성 월"> . <input type="text" class="uline sm" id="issueDay" autocomplete="off" aria-label="작성 일"></div>
       <div class="signers">
-        <div class="row"><span class="who">사용자:</span><span class="sig-box bottom"><canvas class="sig" id="sigEmployer" aria-label="사용자 서명란"></canvas></span> (서명/인) <button type="button" class="btn-clear no-print" data-clear="sigEmployer">지우기</button></div>
-        <div class="row"><span class="who">근로자:</span><span class="sig-box bottom"><canvas class="sig" id="sigWorker" aria-label="근로자 서명란"></canvas></span> (서명/인) <button type="button" class="btn-clear no-print" data-clear="sigWorker">지우기</button></div>
+        <div class="row"><span class="who">사용자</span><span class="sign-name" id="employerSignName"></span><span class="sig-box bottom"><canvas class="sig" id="sigEmployer" aria-label="사용자 서명란"></canvas></span> (서명/인) <button type="button" class="btn-clear no-print" data-clear="sigEmployer">지우기</button></div>
+        <div class="row"><span class="who">근로자</span><span class="sign-name" id="workerSignName"></span><span class="sig-box bottom"><canvas class="sig" id="sigWorker" aria-label="근로자 서명란"></canvas></span> (서명/인) <button type="button" class="btn-clear no-print" data-clear="sigWorker">지우기</button></div>
       </div>
     </div>
   </div>
@@ -730,11 +732,21 @@
     captureContract().then(function (canvas) {
       var a = document.createElement("a");
       var name = safeName((document.getElementById("workerName") || {}).value);
-      a.download = "표준근로계약서_" + name + "_" + fileDate() + ".png";
+      var filename = "표준근로계약서_" + name + "_" + fileDate() + ".png";
+      a.download = filename;
       a.href = canvas.toDataURL("image/png");
       document.body.appendChild(a);
       a.click();
       a.remove();
+      if (document.body.getAttribute("data-cuform-mode") === "completed" && navigator.share && canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) return;
+          var file = new File([blob], filename, { type: "image/png" });
+          var payload = { files: [file], title: "근로계약서" };
+          if (navigator.canShare && !navigator.canShare(payload)) return;
+          navigator.share(payload).catch(function () {});
+        }, "image/png");
+      }
     }).catch(function (err) {
       alert(err.message || "이미지 저장에 실패했습니다.");
     }).then(function () { btn.disabled = false; });
@@ -1100,18 +1112,99 @@
     var clr = document.querySelector('.btn-clear[data-clear="' + canvas.id + '"]');
     if (clr) clr.style.display = locked ? "none" : "";
   }
+  var bossFields = ["storeName", "ownerName", "ownerAddr", "storePlace"];
+  var bossSigs = ["sigEmployer"];
+  function isBossField(el) { return !!(el && bossFields.indexOf(el.id) >= 0); }
+  function isBossCanvas(el) { return !!(el && bossSigs.indexOf(el.id) >= 0); }
+  function canvasSigned(id) {
+    var c = $(id);
+    return !!(c && c.dataset.signed === "1");
+  }
+  function stashBossSig() {
+    var c = $("sigEmployer");
+    var box = $("bossSigPack");
+    if (!c || !box || c.dataset.signed !== "1") return "";
+    var url = "";
+    try { url = c.toDataURL("image/png"); } catch (e) { url = ""; }
+    if (url && url.length > 800) box.value = url;
+    return box.value || "";
+  }
+  function showStashedSig() {
+    var url = fieldText("bossSigPack");
+    var canvas = $("sigEmployer");
+    if (!url || !canvas || canvas.dataset.signed === "1") return;
+    var img = new Image();
+    img.onload = function () {
+      var dpr = window.devicePixelRatio || 1;
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.drawImage(img, 0, 0, canvas.clientWidth || w, canvas.clientHeight || h);
+      canvas.dataset.signed = "1";
+    };
+    img.src = url;
+  }
+  function fieldText(id) {
+    var el = $(id);
+    return el ? String(el.value || "").trim() : "";
+  }
+  function syncSignNames() {
+    var boss = $("employerSignName");
+    var worker = $("workerSignName");
+    if (boss) boss.textContent = fieldText("ownerName");
+    if (worker) worker.textContent = fieldText("workerName");
+  }
+  function storeLabel(name) {
+    name = String(name || "").trim();
+    if (name.slice(-1) === "점") name = name.slice(0, -1).trim();
+    return name;
+  }
+  function areaText(row) {
+    var parts = String((row && row.district) || "").split("|").filter(Boolean);
+    if (row && row.dong) parts.push(row.dong);
+    return parts.join(" ");
+  }
+  function fillIfEmpty(id, value) {
+    var el = $(id);
+    if (!el || !value || String(el.value || "").trim()) return;
+    el.value = value;
+    try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+  }
+  function prefillStore() {
+    var name = "";
+    try { name = new URLSearchParams(location.search).get("store") || ""; } catch (e) {}
+    if (!name) return Promise.resolve();
+    return fetch(API + "/rest/v1/stores?name=eq." + encodeURIComponent(name) + "&select=name,manager,district,dong", {
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY }
+    }).then(function (res) { return res.json(); }).then(function (rows) {
+      var s = rows && rows[0];
+      if (!s) return;
+      var shortName = storeLabel(s.name || name);
+      var addr = areaText(s);
+      fillIfEmpty("storeName", shortName);
+      fillIfEmpty("storePlace", shortName);
+      fillIfEmpty("ownerName", s.manager || "");
+      fillIfEmpty("ownerAddr", addr);
+      syncSignNames();
+    }).catch(function () {});
+  }
   function applyLocks(mode) {
+    var lockedAll = mode === "completed" || mode === "sent";
     document.querySelectorAll("input, textarea, select").forEach(function (el) {
       var typ = (el.type || "").toLowerCase();
       if (typ === "button" || typ === "submit" || typ === "reset" || typ === "file") return;
-      if (mode === "local") setFieldLocked(el, false);
-      else if (mode === "completed") setFieldLocked(el, true);
-      else setFieldLocked(el, !isManagerField(el));
+      if (lockedAll) setFieldLocked(el, true);
+      else if (mode === "worker") setFieldLocked(el, isBossField(el));
+      else setFieldLocked(el, !isBossField(el));
     });
     document.querySelectorAll("canvas.sig, canvas[id^='sig']").forEach(function (c) {
-      if (mode === "local") setCanvasLocked(c, false);
-      else if (mode === "completed") setCanvasLocked(c, true);
-      else setCanvasLocked(c, !isManagerCanvas(c));
+      if (lockedAll) setCanvasLocked(c, true);
+      else if (mode === "worker") setCanvasLocked(c, isBossCanvas(c));
+      else setCanvasLocked(c, !isBossCanvas(c));
     });
   }
   function shareUrl(id, token) {
@@ -1127,9 +1220,9 @@
     var input = $("shareLink");
     var label = $("shareLabel");
     if (input) input.value = url || "";
-    if (label) label.textContent = completed
+    if (label) label.textContent = typeof completed === "string" ? completed : (completed
       ? "이 링크로 완성본을 열어 출력하거나 이미지로 저장할 수 있습니다."
-      : "점장에게 이 링크를 보내 주세요.";
+      : "근로자에게 이 링크를 보내 주세요.");
     if (panel) {
       panel.classList.add("visible");
       panel.hidden = false;
@@ -1149,14 +1242,20 @@
     var submit = $("btnSubmit");
     var mgr = $("btnManagerSign");
     if (submit) {
-      submit.hidden = mode !== "local";
-      submit.style.display = mode === "local" ? "" : "none";
+      var showSubmit = mode === "local";
+      submit.hidden = !showSubmit;
+      submit.style.display = showSubmit ? "" : "none";
+      if (showSubmit) submit.textContent = "근로자에게 보내기";
     }
     if (mgr) {
-      mgr.hidden = mode !== "submitted";
-      mgr.style.display = mode === "submitted" ? "" : "none";
+      var showMgr = mode === "worker" || mode === "manager";
+      mgr.hidden = !showMgr;
+      mgr.style.display = showMgr ? "" : "none";
+      if (mode === "worker") mgr.textContent = "제출";
+      if (mode === "manager") mgr.textContent = "서명 제출";
     }
     applyLocks(mode);
+    syncSignNames();
   }
   function collectAll() {
     if (!window.__cuformDraft || typeof window.__cuformDraft.collect !== "function") {
@@ -1194,15 +1293,27 @@
       btnSubmit.addEventListener("click", function () {
         btnSubmit.disabled = true;
         setMsg("제출하는 중입니다.");
+        if (!canvasSigned("sigEmployer")) {
+          setMsg("사용자 서명을 해 주세요.", true);
+          btnSubmit.disabled = false;
+          return;
+        }
+        var stashed = stashBossSig();
+        if (!stashed || stashed.length < 800) {
+          setMsg("서명이 너무 짧습니다. 조금 더 크게 서명해 주세요.", true);
+          btnSubmit.disabled = false;
+          return;
+        }
         rpc("form_document_create", { p_form_type: FORM_TYPE, p_data: collectAll() })
           .then(function (doc) {
             if (window.__cuformDraft && window.__cuformDraft.clear) window.__cuformDraft.clear();
             var url = shareUrl(doc.id, doc.token);
-            if (history.replaceState) history.replaceState({}, "", url);
+            var bossUrl = url + "&role=boss";
+            if (history.replaceState) history.replaceState({}, "", bossUrl);
             currentDoc = doc;
-            showSharePanel(url, false);
-            setMode("submitted");
-            setMsg("제출되었습니다. 아래 링크를 점장에게 보내 주세요.");
+            showSharePanel(url, "근로자에게 이 링크를 보내 주세요.");
+            setMode("sent");
+            setMsg("링크를 근로자에게 보내 주세요.");
           })
           .catch(function (err) { setMsg(err.message || "제출에 실패했습니다.", true); })
           .then(function () { btnSubmit.disabled = false; });
@@ -1213,6 +1324,36 @@
       btnMgr.addEventListener("click", function () {
         var q = queryDoc();
         if (!q.id || !q.token) { setMsg("링크가 올바르지 않습니다.", true); return; }
+        var mode = document.body.getAttribute("data-cuform-mode") || "";
+        if (mode === "worker") {
+          if (!fieldText("workerName")) { setMsg("근로자 이름을 적어 주세요.", true); return; }
+          if (!canvasSigned("sigWorker")) { setMsg("근로자 서명을 해 주세요.", true); return; }
+          if (!canvasSigned("sigOt") || !canvasSigned("sigPrivacy")) { setMsg("동의 서명도 해 주세요.", true); return; }
+          var packed = collectAll();
+          var employerSig = fieldText("bossSigPack");
+          if (!employerSig || employerSig.length < 800) { setMsg("점장 서명이 없습니다. 링크를 다시 열어 주세요.", true); return; }
+          btnMgr.disabled = true;
+          setMsg("제출하는 중입니다.");
+          rpc("form_document_create", { p_form_type: FORM_TYPE, p_data: packed })
+            .then(function (doc) {
+              return rpc("form_document_manager_sign", {
+                p_id: doc.id,
+                p_token: doc.token,
+                p_manager_data: { fields: {}, signatures: { "id:sigEmployer": employerSig } }
+              }).then(function (done) {
+                return applyDoc(done).then(function () {
+                  var url = shareUrl(doc.id, doc.token);
+                  if (history.replaceState) history.replaceState({}, "", url);
+                  showSharePanel(url, true);
+                  setMode("completed");
+                  setMsg("제출되었습니다. 출력하거나 이미지로 저장한 뒤, 그 이미지를 점장에게 보내 주세요.");
+                });
+              });
+            })
+            .catch(function (err) { setMsg(err.message || "제출에 실패했습니다.", true); })
+            .then(function () { btnMgr.disabled = false; });
+          return;
+        }
         btnMgr.disabled = true;
         setMsg("서명을 제출하는 중입니다.");
         rpc("form_document_manager_sign", { p_id: q.id, p_token: q.token, p_manager_data: collectManager() })
@@ -1308,9 +1449,27 @@
         .then(function (doc) {
           return applyDoc(doc).then(function () {
             var completed = doc.status === "completed";
-            showSharePanel(shareUrl(doc.id, q.token), completed);
-            setMode(completed ? "completed" : "submitted");
-            setMsg(completed ? "완성된 서식입니다. 출력하거나 이미지로 저장할 수 있습니다." : "내용을 확인한 뒤 점장 서명을 해 주세요.");
+            var bossField = doc.data && doc.data.fields && doc.data.fields["id:bossSigPack"];
+            var bossSigned = !!((bossField && String(bossField.v || "").length > 800) || (doc.data && doc.data.signatures && doc.data.signatures["id:sigEmployer"]));
+            showStashedSig();
+            var role = "";
+            try { role = new URLSearchParams(location.search).get("role") || ""; } catch (e) {}
+            showSharePanel(shareUrl(doc.id, q.token), completed ? true : (role === "boss" ? "근로자에게 이 링크를 보내 주세요." : false));
+            if (completed) {
+              setMode("completed");
+              setMsg("완성되었습니다. 출력하거나 이미지로 저장한 뒤, 그 이미지를 점장에게 보내 주세요.");
+            } else if (role === "boss") {
+              setMode("sent");
+              setMsg("링크를 근로자에게 보내 주세요.");
+            } else if (bossSigned) {
+              setMode("worker");
+              hideSharePanel();
+              setMsg("남은 칸을 입력하고, 이름을 적은 뒤 서명하세요.");
+            } else {
+              setMode("manager");
+              setMsg("내용을 확인한 뒤 점장 서명을 해 주세요.");
+            }
+            syncSignNames();
           });
         })
         .catch(function (err) {
@@ -1321,7 +1480,12 @@
     } else {
       setMode("local");
       hideSharePanel();
+      prefillStore();
     }
+    document.addEventListener("input", function (e) {
+      var id = e.target && e.target.id;
+      if (id === "ownerName" || id === "workerName") syncSignNames();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

@@ -108,9 +108,10 @@
     <p class="cuform-msg" id="cuformMsg"></p>
   </div>
   <div class="draft-status no-print" id="draftStatus" aria-live="polite"></div>
-  <p>빈칸을 클릭해 입력한 뒤 인쇄하세요. PDF는 인쇄 창에서 대상을 "PDF로 저장"으로 고르면 됩니다.</p>
+  <p>점장이 점포 정보와 서명을 넣은 뒤 링크를 보냅니다. 근로자는 그 링크에서 이름과 남은 칸을 적습니다. PDF는 인쇄 창에서 대상을 "PDF로 저장"으로 고르면 됩니다.</p>
 </div>
 
+<textarea id="bossPack" hidden></textarea>
 <div class="page" id="certPage">
   <div class="doc-no">발급번호: <input id="issue_no" style="border:none;border-bottom:1px solid #999;font:inherit;width:140px"></div>
 
@@ -511,17 +512,79 @@
     var clr = document.querySelector('.btn-clear[data-clear="' + canvas.id + '"]');
     if (clr) clr.style.display = locked ? "none" : "";
   }
+  var bossFields = MANAGER_FIELD_IDS[FORM_TYPE] || [];
+  function isBossField(el) { return !!(el && bossFields.indexOf(el.id) >= 0); }
+  function fieldText(id) {
+    var el = $(id);
+    return el ? String(el.value || "").trim() : "";
+  }
+  function areaText(row) {
+    var parts = String((row && row.district) || "").split("|").filter(Boolean);
+    if (row && row.dong) parts.push(row.dong);
+    return parts.join(" ");
+  }
+  function fillIfEmpty(id, value) {
+    var el = $(id);
+    if (!el || !value || String(el.value || "").trim()) return;
+    el.value = value;
+    try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+  }
+  function prefillStore() {
+    var name = "";
+    try { name = new URLSearchParams(location.search).get("store") || ""; } catch (e) {}
+    if (!name) return Promise.resolve();
+    return fetch(API + "/rest/v1/stores?name=eq." + encodeURIComponent(name) + "&select=name,manager,district,dong", {
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY }
+    }).then(function (res) { return res.json(); }).then(function (rows) {
+      var s = rows && rows[0];
+      if (!s) return;
+      var addr = areaText(s);
+      fillIfEmpty("store_name", s.name || name);
+      fillIfEmpty("issuer_store", s.name || name);
+      fillIfEmpty("issuer_name", s.manager || "");
+      fillIfEmpty("issuer_addr", addr);
+    }).catch(function () {});
+  }
+  function stashBossPack() {
+    var ids = ["issue_no", "issue_date", "store_name", "issuer_store", "issuer_biz_no", "issuer_addr", "issuer_name", "issuer_sign"];
+    var fields = {};
+    ids.forEach(function (id) { fields[id] = fieldText(id); });
+    var el = $("bossPack");
+    if (el) el.value = JSON.stringify({ fields: fields, seal: currentSeal || "" });
+  }
+  function restoreBossPack() {
+    var el = $("bossPack");
+    if (!el || !el.value) return;
+    var pack = null;
+    try { pack = JSON.parse(el.value); } catch (e) { return; }
+    if (!pack || !pack.fields) return;
+    Object.keys(pack.fields).forEach(function (id) {
+      var node = $(id);
+      if (!node || !pack.fields[id] || String(node.value || "").trim()) return;
+      node.value = pack.fields[id];
+    });
+    if (pack.seal) setSeal(pack.seal);
+  }
+  function packAll() {
+    var data = collectAll();
+    data.signatures = data.signatures || {};
+    if (currentSeal && currentSeal.indexOf("data:image/png;base64,") === 0 && currentSeal.length >= 256) {
+      data.signatures.manager_seal = currentSeal;
+    }
+    return data;
+  }
   function applyLocks(mode) {
+    var lockedAll = mode === "completed" || mode === "sent";
     document.querySelectorAll("input, textarea, select").forEach(function (el) {
       var typ = (el.type || "").toLowerCase();
       if (typ === "button" || typ === "submit" || typ === "reset" || typ === "file") return;
-      if (mode === "local") setFieldLocked(el, false);
-      else if (mode === "completed") setFieldLocked(el, true);
-      else setFieldLocked(el, !isManagerField(el));
+      if (lockedAll) setFieldLocked(el, true);
+      else if (mode === "worker") setFieldLocked(el, isBossField(el));
+      else setFieldLocked(el, !isBossField(el));
     });
     document.querySelectorAll("canvas.sig, canvas[id^='sig']").forEach(function (c) {
-      if (mode === "local") setCanvasLocked(c, false);
-      else if (mode === "completed") setCanvasLocked(c, true);
+      if (lockedAll) setCanvasLocked(c, true);
+      else if (mode === "worker") setCanvasLocked(c, !isManagerCanvas(c));
       else setCanvasLocked(c, !isManagerCanvas(c));
     });
   }
@@ -538,9 +601,9 @@
     var input = $("shareLink");
     var label = $("shareLabel");
     if (input) input.value = url || "";
-    if (label) label.textContent = completed
+    if (label) label.textContent = typeof completed === "string" ? completed : (completed
       ? "이 링크로 완성본을 열어 출력하거나 이미지로 저장할 수 있습니다."
-      : "점장에게 이 링크를 보내 주세요.";
+      : "근로자에게 이 링크를 보내 주세요.");
     if (panel) {
       panel.classList.add("visible");
       panel.hidden = false;
@@ -560,16 +623,21 @@
     var submit = $("btnSubmit");
     var mgr = $("btnManagerSign");
     if (submit) {
-      submit.hidden = mode !== "local";
-      submit.style.display = mode === "local" ? "" : "none";
+      var showSubmit = mode === "local";
+      submit.hidden = !showSubmit;
+      submit.style.display = showSubmit ? "" : "none";
+      if (showSubmit) submit.textContent = "근로자에게 보내기";
     }
     if (mgr) {
-      mgr.hidden = mode !== "submitted";
-      mgr.style.display = mode === "submitted" ? "" : "none";
+      var showMgr = mode === "worker" || mode === "manager";
+      mgr.hidden = !showMgr;
+      mgr.style.display = showMgr ? "" : "none";
+      if (mode === "worker") mgr.textContent = "제출";
+      if (mode === "manager") mgr.textContent = "서명 제출";
     }
     var sealCtrl = $("sealControls");
     if (sealCtrl) {
-      var showSeal = mode === "submitted";
+      var showSeal = mode === "local" || mode === "manager";
       sealCtrl.hidden = !showSeal;
       sealCtrl.style.display = showSeal ? "" : "none";
     }
@@ -700,17 +768,23 @@
     var btnSubmit = $("btnSubmit");
     if (btnSubmit) {
       btnSubmit.addEventListener("click", function () {
+        if (!fieldText("issuer_sign") && !(currentSeal && currentSeal.length >= 256)) {
+          setMsg("점장 서명 또는 직인을 넣어 주세요.", true);
+          btnSubmit.disabled = false;
+          return;
+        }
+        stashBossPack();
         btnSubmit.disabled = true;
         setMsg("제출하는 중입니다.");
-        rpc("form_document_create", { p_form_type: FORM_TYPE, p_data: collectAll() })
+        rpc("form_document_create", { p_form_type: FORM_TYPE, p_data: packAll() })
           .then(function (doc) {
             if (window.__cuformDraft && window.__cuformDraft.clear) window.__cuformDraft.clear();
             var url = shareUrl(doc.id, doc.token);
-            if (history.replaceState) history.replaceState({}, "", url);
+            if (history.replaceState) history.replaceState({}, "", url + "&role=boss");
             currentDoc = doc;
-            showSharePanel(url, false);
-            setMode("submitted");
-            setMsg("제출되었습니다. 아래 링크를 점장에게 보내 주세요.");
+            showSharePanel(url, "근로자에게 이 링크를 보내 주세요.");
+            setMode("sent");
+            setMsg("링크를 근로자에게 보내 주세요.");
           })
           .catch(function (err) { setMsg(err.message || "제출에 실패했습니다.", true); })
           .then(function () { btnSubmit.disabled = false; });
@@ -721,6 +795,29 @@
       btnMgr.addEventListener("click", function () {
         var q = queryDoc();
         if (!q.id || !q.token) { setMsg("링크가 올바르지 않습니다.", true); return; }
+        var mode = document.body.getAttribute("data-cuform-mode") || "";
+        if (mode === "worker") {
+          if (!fieldText("person_name")) { setMsg("이름을 적어 주세요.", true); return; }
+          btnMgr.disabled = true;
+          setMsg("제출하는 중입니다.");
+          var packed = packAll();
+          rpc("form_document_create", { p_form_type: FORM_TYPE, p_data: packed })
+            .then(function (doc) {
+              return rpc("form_document_manager_sign", { p_id: doc.id, p_token: doc.token, p_manager_data: collectManager() })
+                .then(function (done) {
+                  return applyDoc(done).then(function () {
+                    var url = shareUrl(doc.id, doc.token);
+                    if (history.replaceState) history.replaceState({}, "", url);
+                    showSharePanel(url, true);
+                    setMode("completed");
+                    setMsg("제출되었습니다. 출력하거나 이미지로 저장한 뒤, 그 이미지를 점장에게 보내 주세요.");
+                  });
+                });
+            })
+            .catch(function (err) { setMsg(err.message || "제출에 실패했습니다.", true); })
+            .then(function () { btnMgr.disabled = false; });
+          return;
+        }
         btnMgr.disabled = true;
         setMsg("서명을 제출하는 중입니다.");
         rpc("form_document_manager_sign", { p_id: q.id, p_token: q.token, p_manager_data: collectManager() })
@@ -826,11 +923,21 @@
           var name = ((nameEl && nameEl.value) || "미기재").trim().replace(/[\\/:*?"<>|]+/g, "") || "미기재";
           var now = new Date();
           var ymd = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
-          a.download = "재직증명서_" + name + "_" + ymd + ".png";
+          var filename = "재직증명서_" + name + "_" + ymd + ".png";
+          a.download = filename;
           a.href = canvas.toDataURL("image/png");
           document.body.appendChild(a);
           a.click();
           a.remove();
+          if (document.body.getAttribute("data-cuform-mode") === "completed" && navigator.share && canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (!blob) return;
+              var file = new File([blob], filename, { type: "image/png" });
+              var payload = { files: [file], title: "재직증명서" };
+              if (navigator.canShare && !navigator.canShare(payload)) return;
+              navigator.share(payload).catch(function () {});
+            }, "image/png");
+          }
         }).catch(function () {
           document.body.classList.remove("capturing");
           setMsg("이미지 저장에 실패했습니다.", true);
@@ -848,9 +955,29 @@
         .then(function (doc) {
           return applyDoc(doc).then(function () {
             var completed = doc.status === "completed";
-            showSharePanel(shareUrl(doc.id, q.token), completed);
-            setMode(completed ? "completed" : "submitted");
-            setMsg(completed ? "완성된 서식입니다. 출력하거나 이미지로 저장할 수 있습니다." : "내용을 확인한 뒤 점장 서명을 해 주세요.");
+            var fields = (doc.data && doc.data.fields) || {};
+            var sigs = (doc.data && doc.data.signatures) || {};
+            var sign = fields["id:issuer_sign"];
+            var packed = fields["id:bossPack"];
+            restoreBossPack();
+            var bossSigned = !!((sign && String(sign.v || "").trim()) || sigs.manager_seal || (packed && String(packed.v || "").trim()));
+            var role = "";
+            try { role = new URLSearchParams(location.search).get("role") || ""; } catch (e) {}
+            showSharePanel(shareUrl(doc.id, q.token), completed ? true : (role === "boss" ? "근로자에게 이 링크를 보내 주세요." : false));
+            if (completed) {
+              setMode("completed");
+              setMsg("완성되었습니다. 출력하거나 이미지로 저장한 뒤, 그 이미지를 점장에게 보내 주세요.");
+            } else if (role === "boss") {
+              setMode("sent");
+              setMsg("링크를 근로자에게 보내 주세요.");
+            } else if (bossSigned) {
+              setMode("worker");
+              hideSharePanel();
+              setMsg("남은 칸을 입력하고 이름을 적어 주세요.");
+            } else {
+              setMode("manager");
+              setMsg("내용을 확인한 뒤 점장 서명을 해 주세요.");
+            }
           });
         })
         .catch(function (err) {
@@ -861,6 +988,7 @@
     } else {
       setMode("local");
       hideSharePanel();
+      prefillStore();
     }
   }
 
