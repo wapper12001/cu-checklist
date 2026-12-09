@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v207">
+<meta name="cu-version" content="v208">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -131,11 +131,11 @@ if (document.documentElement.classList.contains('inapp')) {
     <h3 style="margin-top:0; color:#6B2C91;" data-ko="바탕화면 바로가기">바탕화면 바로가기</h3>
     <p data-ko="아이폰은 사파리에서 하세요.&#10;아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요." style="font-size:15px; line-height:1.5; margin:0 0 12px;">아이폰은 사파리에서 하세요.<br>아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요.</p>
     <p data-ko="안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.&#10;안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요." style="font-size:15px; line-height:1.5; margin:0 0 14px;">안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.<br>안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요.</p>
-    <button type="button" class="btn-primary" id="homeModalClose" style="width:100%;">닫기</button>
+    <button type="button" class="btn-primary" id="homeModalClose" style="width:100%;" data-ko="닫기">닫기</button>
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v207 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v208 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -372,15 +372,15 @@ if (document.documentElement.classList.contains('inapp')) {
 <div id="periodAsk" class="modal hidden">
   <div class="modal-content">
     <p id="periodAskText" style="font-size:16px; font-weight:700; color:#6B2C91; line-height:1.5; margin:0 0 14px;"></p>
-    <button type="button" class="btn-secondary" id="periodAskNo" style="width:100%;">아니오</button>
-    <button type="button" class="btn-primary" id="periodAskYes" style="width:100%; margin-top:8px;">예</button>
+    <button type="button" class="btn-secondary" id="periodAskNo" style="width:100%;" data-ko="아니오">아니오</button>
+    <button type="button" class="btn-primary" id="periodAskYes" style="width:100%; margin-top:8px;" data-ko="예">예</button>
   </div>
 </div>
 <div id="reportAsk" class="modal hidden">
   <div class="modal-content">
-    <p style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 14px;">퇴근 보고를 보냈으면 보냈어요를 누르세요.</p>
-    <button class="btn-primary" id="reportAskOk" type="button" style="width:100%;">보냈어요</button>
-    <button class="btn-secondary" id="reportAskRetry" type="button" style="width:100%; margin-top:8px;">아직 안 보냈어요</button>
+    <p data-ko="퇴근 보고를 보냈으면 보냈어요를 누르세요." style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 14px;">퇴근 보고를 보냈으면 보냈어요를 누르세요.</p>
+    <button class="btn-primary" id="reportAskOk" type="button" style="width:100%;" data-ko="보냈어요">보냈어요</button>
+    <button class="btn-secondary" id="reportAskRetry" type="button" style="width:100%; margin-top:8px;" data-ko="아직 안 보냈어요">아직 안 보냈어요</button>
   </div>
 </div>
 
@@ -412,33 +412,33 @@ if (document.documentElement.classList.contains('inapp')) {
   <div class="modal-content">
     <h3 id="sendNowTitle" style="margin-top:0; color:#6B2C91;">지금 보내세요</h3>
     <p id="sendNowText" style="font-size:15px; line-height:1.5;"></p>
-    <button type="button" class="btn-kakao" id="sendNowKakao" style="width:100%;">카톡</button>
-    <button type="button" class="btn-sms" id="sendNowSms" style="width:100%; margin-top:8px;">문자</button>
-    <button type="button" class="btn-secondary" id="sendNowClose" style="width:100%; margin-top:8px;">닫기</button>
+    <button type="button" class="btn-kakao" id="sendNowKakao" style="width:100%;" data-ko="카톡">카톡</button>
+    <button type="button" class="btn-sms" id="sendNowSms" style="width:100%; margin-top:8px;" data-ko="문자">문자</button>
+    <button type="button" class="btn-secondary" id="sendNowClose" style="width:100%; margin-top:8px;" data-ko="닫기">닫기</button>
   </div>
 </div>
 <div id="sentAskModal" class="modal hidden">
   <div class="modal-content">
     <p id="sentAskText" style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 14px;">보냈으면 보냈어요를 누르세요.</p>
-    <button type="button" class="btn-primary" id="sentAskYes" style="width:100%;">보냈어요</button>
-    <button type="button" class="btn-secondary" id="sentAskNo" style="width:100%; margin-top:8px;">아직 안 보냈어요</button>
+    <button type="button" class="btn-primary" id="sentAskYes" style="width:100%;" data-ko="보냈어요">보냈어요</button>
+    <button type="button" class="btn-secondary" id="sentAskNo" style="width:100%; margin-top:8px;" data-ko="아직 안 보냈어요">아직 안 보냈어요</button>
   </div>
 </div>
 <div id="stepModal" class="modal hidden">
   <div class="modal-content">
     <p id="stepText" style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 14px;"></p>
-    <button type="button" class="btn-primary" id="stepOk" style="width:100%;">확인</button>
-    <button type="button" class="btn-secondary hidden" id="stepPhoto" style="width:100%; margin-top:8px;">사진으로 읽기</button>
-    <button type="button" class="btn-secondary" id="stepClose" style="width:100%; margin-top:8px;">닫기</button>
+    <button type="button" class="btn-primary" id="stepOk" style="width:100%;" data-ko="확인">확인</button>
+    <button type="button" class="btn-secondary hidden" id="stepPhoto" style="width:100%; margin-top:8px;" data-ko="사진으로 읽기">사진으로 읽기</button>
+    <button type="button" class="btn-secondary" id="stepClose" style="width:100%; margin-top:8px;" data-ko="닫기">닫기</button>
   </div>
 </div>
 <div id="barcodeModal" class="modal hidden">
   <div class="modal-content">
-    <h3 style="margin-top:0;">출근 QR 스캔</h3>
+    <h3 style="margin-top:0;" data-ko="출근 QR 스캔">출근 QR 스캔</h3>
     <p id="qrMsg" style="font-size:14px;">포스 근무자 인증 QR을 비추세요.</p>
     <video id="qrVideo" playsinline autoplay muted style="width:100%; background:#111; border-radius:8px;"></video>
-    <button type="button" class="btn-secondary" id="qrPhotoBtn" style="width:100%; margin-top:8px;">사진으로 읽기</button>
-    <button class="btn-secondary" id="cancelBarcode" style="width:100%; margin-top:8px;">취소</button>
+    <button type="button" class="btn-secondary" id="qrPhotoBtn" style="width:100%; margin-top:8px;" data-ko="사진으로 읽기">사진으로 읽기</button>
+    <button class="btn-secondary" id="cancelBarcode" style="width:100%; margin-top:8px;" data-ko="취소">취소</button>
     <input id="qrPhoto" type="file" accept="image/*" capture="environment" class="hidden">
   </div>
 </div>
@@ -450,7 +450,7 @@ if (document.documentElement.classList.contains('inapp')) {
     <label id="inboundHint" style="margin-top:12px;">아래 문장을 그대로 입력하세요.</label>
     <textarea id="inboundMemo" placeholder="확인했습니다. 이해했습니다." style="min-height:64px;"></textarea>
     <p id="inboundMsg" style="color:#6B2C91; min-height:1.2em; margin:6px 0;"></p>
-    <button type="button" class="btn-primary" id="inboundConfirm" style="width:100%;">확인</button>
+    <button type="button" class="btn-primary" id="inboundConfirm" style="width:100%;" data-ko="확인">확인</button>
   </div>
 </div>
 <div id="weatherModal" class="modal hidden">
@@ -460,7 +460,7 @@ if (document.documentElement.classList.contains('inapp')) {
     <label id="weatherHint" style="margin-top:12px;">아래 문장을 그대로 입력하세요.</label>
     <textarea id="weatherMemo" placeholder="이해했습니다!" style="min-height:64px;"></textarea>
     <p id="weatherMsg" style="color:#6B2C91; min-height:1.2em; margin:6px 0;"></p>
-    <button type="button" class="btn-primary" id="weatherConfirm" style="width:100%;">확인</button>
+    <button type="button" class="btn-primary" id="weatherConfirm" style="width:100%;" data-ko="확인">확인</button>
   </div>
 </div>
 
@@ -616,7 +616,47 @@ const I18N = {
     '실온, 상온, 서늘한 곳, 직사광선을 피해서는 상온 보관입니다.': 'Nhiệt độ phòng, mát, tránh nắng thì để kệ thường.',
     '잘못 보관하면 상품 손실이고 근무자 책임입니다. 주의하세요.': 'Bảo quản sai làm hỏng hàng. Nhân viên chịu trách nhiệm. Cẩn thận.',
     '아래 문장을 그대로 입력하세요.': 'Nhập đúng câu bên dưới.',
-    '문장이 다릅니다.': 'Câu chưa đúng.'
+    '문장이 다릅니다.': 'Câu chưa đúng.',
+    '폐기 알림': 'Thông báo hủy hàng',
+    '재확인': 'Kiểm tra lại',
+    '이미 보고했습니다. 다시 확인만 하면 됩니다.': 'Đã báo cáo rồi. Chỉ cần kiểm tra lại.',
+    '확인했어요': 'Đã xác nhận',
+    '가격표·쇼카드': 'Bảng giá và thẻ trưng bày',
+    '눈·비 점검': 'Kiểm tra mưa, tuyết',
+    '외부 집기: 아이스크림 냉동고, 냉장고, 매대': 'Thiết bị ngoài cửa: tủ kem, tủ lạnh, kệ',
+    '일반 상품': 'Hàng thường',
+    '어닝, 파라솔, 테라스, 간판, 점내 발판, 제설': 'Mái hiên, dù, sân, biển hiệu, thảm trong cửa, dọn tuyết',
+    '확인': 'Xác nhận',
+    '닫기': 'Đóng',
+    '예': 'Có',
+    '아니오': 'Không',
+    '지금 보내세요': 'Hãy gửi ngay',
+    '첫 사진을 지금 보내세요.': 'Hãy gửi ảnh đầu tiên ngay.',
+    '출근 보고': 'Báo cáo vào ca',
+    '출근 QR을 스캔하세요.': 'Hãy quét QR vào ca.',
+    '출근 QR을 보고하세요.': 'Hãy gửi báo cáo QR vào ca.',
+    '카메라를 열 수 없습니다. 카메라 권한을 허용한 뒤 다시 스캔하세요.': 'Không mở được camera. Hãy cho phép camera rồi quét lại.',
+    '교육, 수습, 정식 중 하나를 고르세요.': 'Hãy chọn đào tạo, thử việc hoặc chính thức.',
+    '근무타입을 고르세요.': 'Hãy chọn ca làm.',
+    '이름을 적으세요.': 'Hãy ghi tên.',
+    '근무시간대를 고르세요.': 'Hãy chọn giờ làm.',
+    '보냈으면 보냈어요를 누르세요.': 'Nếu đã gửi, bấm Đã gửi.',
+    '보냈어요': 'Đã gửi',
+    '아직 안 보냈어요': 'Chưa gửi',
+    '출근 보고를 보냈으면 보냈어요를 누르세요.': 'Nếu đã gửi báo cáo vào ca, bấm Đã gửi.',
+    '퇴근 보고를 보냈으면 보냈어요를 누르세요.': 'Nếu đã gửi báo cáo tan ca, bấm Đã gửi.',
+    '출근 QR 스캔': 'Quét QR vào ca',
+    '포스 근무자 인증 QR을 비추세요.': 'Đưa QR xác nhận nhân viên trên POS vào camera.',
+    '사진으로 읽기': 'Đọc từ ảnh',
+    '취소': 'Hủy',
+    '오른쪽 근무자 인증 QR을 비추세요.': 'Đưa QR xác nhận nhân viên bên phải vào camera.',
+    '이 휴대폰에서는 QR을 읽지 못합니다.': 'Điện thoại này không đọc được QR.',
+    '촬영': 'Chụp',
+    '한 번에 10장까지만 보낼 수 있습니다. 꼭 보고할 사진만 남기고 다시 보내 주세요.': 'Một lần chỉ gửi được 10 ảnh. Hãy để lại ảnh cần báo cáo rồi gửi lại.',
+    '사진을 보내지 못했습니다.': 'Không gửi được ảnh.',
+    '새 버전이 있습니다. 화면을 다시 엽니다.': 'Đã có bản mới. Màn hình sẽ mở lại.',
+    '체크리스트가 없습니다.': 'Không có danh sách việc.',
+    '점포를 먼저 선택하세요.': 'Hãy chọn cửa hàng trước.'
   },
   my: {
     '언어': 'ဘာသာစကား',
@@ -715,7 +755,47 @@ const I18N = {
     '실온, 상온, 서늘한 곳, 직사광선을 피해서는 상온 보관입니다.': 'အခန်းအပူချိန်၊ နေရောင်ရှောင်ရန် ဆိုလျှင် ပုံမှန်စင်တွင်ထားပါ။',
     '잘못 보관하면 상품 손실이고 근무자 책임입니다. 주의하세요.': 'မှားသိမ်းရင် ကုန်ပျက်သည်။ ဝန်ထမ်းတာဝန်ဖြစ်သည်။ သတိထားပါ။',
     '아래 문장을 그대로 입력하세요.': 'အောက်ပါစာကြောင်းကို မပြောင်းဘဲ ရိုက်ပါ။',
-    '문장이 다릅니다.': 'စာကြောင်းမတူပါ။'
+    '문장이 다릅니다.': 'စာကြောင်းမတူပါ။',
+    '폐기 알림': 'စွန့်ပစ်သတိပေး',
+    '재확인': 'ပြန်စစ်ရန်',
+    '이미 보고했습니다. 다시 확인만 하면 됩니다.': 'အစီရင်ခံပြီးပါပြီ။ ပြန်စစ်ရုံပါ။',
+    '확인했어요': 'အတည်ပြုပါပြီ',
+    '가격표·쇼카드': 'စျေးနှုန်းတံဆိပ်နှင့် ပြကတ်',
+    '눈·비 점검': 'နှင်းနှင့် မိုးစစ်ဆေး',
+    '외부 집기: 아이스크림 냉동고, 냉장고, 매대': 'အပြင်ပစ္စည်း: ရေခဲမုန့်ဗီရို၊ ရေခဲသေတ္တာ၊ စင်',
+    '일반 상품': 'ပုံမှန်ပစ္စည်း',
+    '어닝, 파라솔, 테라스, 간판, 점내 발판, 제설': 'မိုးကာ၊ ထီး၊ လသာဆောင်၊ ဆိုင်းဘုတ်၊ ဆိုင်တွင်းဖျာ၊ နှင်းရှင်း',
+    '확인': 'အတည်ပြု',
+    '닫기': 'ပိတ်ရန်',
+    '예': 'ဟုတ်ကဲ့',
+    '아니오': 'မဟုတ်ပါ',
+    '지금 보내세요': 'ယခုပို့ပါ',
+    '첫 사진을 지금 보내세요.': 'ပထမဓာတ်ပုံကို ယခုပို့ပါ။',
+    '출근 보고': 'အလုပ်ဝင်အစီရင်ခံ',
+    '출근 QR을 스캔하세요.': 'အလုပ်ဝင် QR ကို စကန်ဖတ်ပါ။',
+    '출근 QR을 보고하세요.': 'အလုပ်ဝင် QR ကို အစီရင်ခံပါ။',
+    '카메라를 열 수 없습니다. 카메라 권한을 허용한 뒤 다시 스캔하세요.': 'ကင်မရာမဖွင့်နိုင်ပါ။ ကင်မရာခွင့်ပြုပြီး ပြန်စကန်ဖတ်ပါ။',
+    '교육, 수습, 정식 중 하나를 고르세요.': 'သင်တန်း၊ အစမ်းခန့်၊ အတည်ပြု တစ်ခုကို ရွေးပါ။',
+    '근무타입을 고르세요.': 'အလုပ်အမျိုးအစား ရွေးပါ။',
+    '이름을 적으세요.': 'အမည်ရေးပါ။',
+    '근무시간대를 고르세요.': 'အလုပ်ချိန် ရွေးပါ။',
+    '보냈으면 보냈어요를 누르세요.': 'ပို့ပြီးလျှင် ပို့ပြီးပါပြီ ကို နှိပ်ပါ။',
+    '보냈어요': 'ပို့ပြီးပါပြီ',
+    '아직 안 보냈어요': 'မပို့ရသေးပါ',
+    '출근 보고를 보냈으면 보냈어요를 누르세요.': 'အလုပ်ဝင်အစီရင်ခံ ပို့ပြီးလျှင် ပို့ပြီးပါပြီ ကို နှိပ်ပါ။',
+    '퇴근 보고를 보냈으면 보냈어요를 누르세요.': 'ဆင်းချိန်အစီရင်ခံ ပို့ပြီးလျှင် ပို့ပြီးပါပြီ ကို နှိပ်ပါ။',
+    '출근 QR 스캔': 'အလုပ်ဝင် QR စကန်',
+    '포스 근무자 인증 QR을 비추세요.': 'POS ဝန်ထမ်းအတည်ပြု QR ကို ကင်မရာရှေ့တွင် ပြပါ။',
+    '사진으로 읽기': 'ဓာတ်ပုံမှ ဖတ်ရန်',
+    '취소': 'ပယ်ဖျက်',
+    '오른쪽 근무자 인증 QR을 비추세요.': 'ညာဘက် ဝန်ထမ်းအတည်ပြု QR ကို ပြပါ။',
+    '이 휴대폰에서는 QR을 읽지 못합니다.': 'ဤဖုန်းတွင် QR မဖတ်နိုင်ပါ။',
+    '촬영': 'ရိုက်မည်',
+    '한 번에 10장까지만 보낼 수 있습니다. 꼭 보고할 사진만 남기고 다시 보내 주세요.': 'တစ်ကြိမ်လျှင် ဓာတ်ပုံ ၁၀ ပုံသာ ပို့နိုင်သည်။ အစီရင်ခံရမည့်ပုံများသာ ချန်ပြီး ပြန်ပို့ပါ။',
+    '사진을 보내지 못했습니다.': 'ဓာတ်ပုံမပို့နိုင်ပါ။',
+    '새 버전이 있습니다. 화면을 다시 엽니다.': 'ဗားရှင်းအသစ် ရှိပါသည်။ မျက်နှာပြင်ကို ပြန်ဖွင့်ပါမည်။',
+    '체크리스트가 없습니다.': 'စစ်ဆေးစာရင်း မရှိပါ။',
+    '점포를 먼저 선택하세요.': 'ဆိုင်ကို အရင်ရွေးပါ။'
   }
 };
 function escHtml(s) {
@@ -741,6 +821,11 @@ function biHtml(ko) {
   if (!t) return main;
   return main + '<div class="tr-sub">' + escHtml(t).replace(/\n/g, '<br>') + '</div>';
 }
+function trBlock(ko) {
+  const text = String(ko == null ? '' : ko);
+  if (!text.trim()) return '';
+  return '<span data-tr="' + encodeURIComponent(text) + '">' + biHtml(text) + '</span>';
+}
 function applyStaticLang() {
   document.querySelectorAll('[data-ko]').forEach(el => { el.innerHTML = biHtml(el.getAttribute('data-ko')); });
   const startSel = document.getElementById('workStart');
@@ -761,6 +846,7 @@ if (langSelect) {
     reportLang = langSelect.value;
     localStorage.setItem('cu-report-lang', reportLang);
     applyStaticLang();
+    refreshTranslatedPopups();
     if (currentStore && allData[currentStore]) updateManagerInfo(allData[currentStore]);
     if (shiftSelect.value) renderChecklist();
     else checkDiscards();
@@ -803,10 +889,12 @@ async function ensureTranslation(ko) {
   })();
   try { return await trWait[ko]; } finally { delete trWait[ko]; }
 }
-async function fillMissingTranslations() {
+async function fillMissingTranslations(root) {
   const lang = reportLang;
   if (!lang) return;
-  const nodes = [...checklistContainer.querySelectorAll('[data-tr]')];
+  const scope = root || checklistContainer;
+  if (!scope) return;
+  const nodes = [...scope.querySelectorAll('[data-tr]')];
   for (const node of nodes) {
     if (node.querySelector('.tr-sub')) continue;
     let ko = '';
@@ -1081,7 +1169,8 @@ function askPeriodConfirm(next) {
   const hours = range ? Math.round(shiftMinutes(range) / 60 * 10) / 10 : 0;
   const text = Number.isInteger(hours) ? String(hours) : String(hours);
   const parts = next.split('-');
-  document.getElementById('periodAskText').textContent = parts[0] + '–' + parts[1] + ', ' + text + '시간. 맞는지 확인하세요.';
+  document.getElementById('periodAskText').innerHTML = trBlock(parts[0] + '–' + parts[1] + ', ' + text + '시간. 맞는지 확인하세요.');
+  fillMissingTranslations(document.getElementById('periodAsk'));
   const yes = document.getElementById('periodAskYes');
   const no = document.getElementById('periodAskNo');
   yes.disabled = true;
@@ -1419,20 +1508,20 @@ function checkDiscards() {
   const recheckOnly = due.every(s => s.recheck);
   const title = document.getElementById('discardTitle');
   if (title) {
-    title.textContent = recheckOnly ? '재확인' : '폐기 알림';
+    title.innerHTML = trBlock(recheckOnly ? '재확인' : '폐기 알림');
     title.style.color = recheckOnly ? '#6B2C91' : '#b00020';
   }
   document.getElementById('discardBody').innerHTML = `<p style="margin:0 0 8px;"><strong>${store}</strong></p>` + due.map(s => s.recheck ? `
     <div style="margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid #eadcf5;">
-      <p style="margin:0 0 8px;"><strong>${escHtml(s.title)}</strong><br>이미 보고했습니다. 다시 확인만 하면 됩니다.</p>
-      <button type="button" class="btn-primary" data-discard="${s.id}" data-act="ack" style="width:100%;">확인했어요</button>
+      <p style="margin:0 0 8px;"><strong>${trBlock(s.title)}</strong><br>${trBlock('이미 보고했습니다. 다시 확인만 하면 됩니다.')}</p>
+      <button type="button" class="btn-primary" data-discard="${s.id}" data-act="ack" style="width:100%;">${biHtml('확인했어요')}</button>
     </div>` : `
     <div style="margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid #f0d0d0;">
-      <p style="margin:0 0 8px;"><strong>${escHtml(s.title)}</strong>${slotNote(s, hours) ? '<br>' + escHtml(slotNote(s, hours)) : ''}<br>${escHtml(s.body || '')}</p>
+      <p style="margin:0 0 8px;"><strong>${trBlock(s.title)}</strong>${slotNote(s, hours) ? '<br>' + trBlock(slotNote(s, hours)) : ''}<br>${trBlock(s.body || '')}</p>
       <div class="btn-row">
-        <button type="button" class="btn-photo" data-discard="${s.id}" data-act="photo">📷 사진찍기</button>
-        <button type="button" class="btn-kakao" data-discard="${s.id}" data-act="kakao">카톡</button>
-        <button type="button" class="btn-sms" data-discard="${s.id}" data-act="sms">문자</button>
+        <button type="button" class="btn-photo" data-discard="${s.id}" data-act="photo">📷 ${biHtml('사진찍기')}</button>
+        <button type="button" class="btn-kakao" data-discard="${s.id}" data-act="kakao">${biHtml('카톡')}</button>
+        <button type="button" class="btn-sms" data-discard="${s.id}" data-act="sms">${biHtml('문자')}</button>
       </div>
       <div class="photo-preview" id="photos-discard-${s.id}"></div>
     </div>`).join('');
@@ -1440,6 +1529,7 @@ function checkDiscards() {
   modal.dataset.ids = key;
   modal.classList.remove('hidden');
   discardShownAt = Date.now();
+  fillMissingTranslations(modal);
   checkMidTag();
   syncAlarmList();
 }
@@ -1464,13 +1554,13 @@ function ackDiscard(id) {
 }
 function tooManyPhotos(count) {
   if (count <= 10) return false;
-  alert('한 번에 10장까지만 보낼 수 있습니다. 꼭 보고할 사진만 남기고 다시 보내 주세요.');
+  alert(notice('한 번에 10장까지만 보낼 수 있습니다. 꼭 보고할 사진만 남기고 다시 보내 주세요.'));
   return true;
 }
 async function shareDiscard(id) {
   const slot = activeSlots().find(s => s.id === id);
   const photos = (currentPhotos['discard-' + id] || []).slice();
-  if (!photos.length) { alert(trText('사진이 없습니다.') ? '사진이 없습니다.\n' + trText('사진이 없습니다.') : '사진이 없습니다.'); return; }
+  if (!photos.length) { alert(notice('사진이 없습니다.')); return; }
   if (tooManyPhotos(photos.length)) return;
   const text = `업무: ${slot ? slot.title : '폐기'}\n상태: 완료`;
   let files = photos;
@@ -1480,7 +1570,7 @@ async function shareDiscard(id) {
   } catch (e) {}
   if (!files.length) files = photos;
   const sent = await finishShare(files);
-  if (sent === 'fail') { alert('사진을 보내지 못했습니다.'); return; }
+  if (sent === 'fail') { alert(notice('사진을 보내지 못했습니다.')); return; }
   if (sent !== 'sent' && sent !== 'left') return;
   const anchor = discardAnchor();
   if (anchor) localStorage.setItem('discard45_' + anchor + '_' + id, koreaStamp());
@@ -1565,18 +1655,19 @@ function checkMidTag() {
   }
   if (!modal.classList.contains('hidden')) return;
   const cfg = currentMidTag();
-  document.getElementById('midTagTitle').textContent = cfg.title;
+  document.getElementById('midTagTitle').innerHTML = trBlock(cfg.title);
   const lines = cfg.body.split('\n').map(line => line.trim()).filter(Boolean);
   document.getElementById('midTagBody').innerHTML = `
-    ${lines.map(line => `<p style="margin:0 0 8px;">${biHtml(line)}</p>`).join('')}
+    ${lines.map(line => `<p style="margin:0 0 8px;">${trBlock(line)}</p>`).join('')}
     <div class="btn-row">
-      <button type="button" class="btn-photo" data-act="photo">📷 사진찍기</button>
-      <button type="button" class="btn-kakao" data-act="kakao">카톡</button>
-      <button type="button" class="btn-sms" data-act="sms">문자</button>
+      <button type="button" class="btn-photo" data-act="photo">📷 ${biHtml('사진찍기')}</button>
+      <button type="button" class="btn-kakao" data-act="kakao">${biHtml('카톡')}</button>
+      <button type="button" class="btn-sms" data-act="sms">${biHtml('문자')}</button>
     </div>
     <div class="photo-preview" id="photos-mid-tag"></div>`;
   renderPhotoPreview('mid-tag');
   modal.classList.remove('hidden');
+  fillMissingTranslations(modal);
 }
 document.getElementById('midTagBody').onclick = e => {
   const btn = e.target.closest('button');
@@ -1586,7 +1677,7 @@ document.getElementById('midTagBody').onclick = e => {
 };
 async function shareMidTag() {
   const photos = (currentPhotos['mid-tag'] || []).slice();
-  if (!photos.length) { alert(trText('사진이 없습니다.') ? '사진이 없습니다.\n' + trText('사진이 없습니다.') : '사진이 없습니다.'); return; }
+  if (!photos.length) { alert(notice('사진이 없습니다.')); return; }
   if (tooManyPhotos(photos.length)) return;
   const cfg = currentMidTag();
   const text = '업무: ' + cfg.title + '\n상태: 완료';
@@ -1597,7 +1688,7 @@ async function shareMidTag() {
   } catch (e) {}
   if (!files.length) files = photos;
   const sent = await finishShare(files);
-  if (sent === 'fail') { alert('사진을 보내지 못했습니다.'); return; }
+  if (sent === 'fail') { alert(notice('사진을 보내지 못했습니다.')); return; }
   if (sent !== 'sent' && sent !== 'left') return;
   const key = midTagKey();
   if (key) localStorage.setItem(key, koreaStamp());
@@ -1686,13 +1777,14 @@ function openStep(act, text) {
   if (!msg) return;
   if (!modal.classList.contains('hidden') && modal.dataset.act === act) return;
   modal.dataset.act = act;
-  document.getElementById('stepText').innerHTML = biHtml(msg);
+  document.getElementById('stepText').innerHTML = trBlock(msg);
   const photo = document.getElementById('stepPhoto');
   const ok = document.getElementById('stepOk');
   const usePhoto = act === 'camera' || act === 'rescan';
   if (photo) photo.classList.toggle('hidden', !usePhoto);
-  if (ok) ok.textContent = '확인';
+  if (ok) ok.innerHTML = biHtml('확인');
   modal.classList.remove('hidden');
+  fillMissingTranslations(modal);
 }
 let clockEntering = false;
 function promptFirstStep() {
@@ -2198,7 +2290,7 @@ function renderChecklist() {
   }
   const d = allData[currentStore];
   if (!d) {
-    checklistContainer.innerHTML = '<div class="card">점포를 먼저 선택하세요.</div>';
+    checklistContainer.innerHTML = '<div class="card">' + biHtml('점포를 먼저 선택하세요.') + '</div>';
     return;
   }
   if (!d.shifts) d.shifts = {};
@@ -2827,13 +2919,7 @@ function maybeInboundPopup() {
   }
   if (!modal.classList.contains('hidden')) return;
   const cfg = currentInbound();
-  document.getElementById('inboundTitle').innerHTML = biHtml(cfg.title);
-  document.getElementById('inboundBody').innerHTML = cfg.body.split('\n').map(line => line.trim()).filter(Boolean).map(line => '<p style="margin:0 0 8px;">' + biHtml(line) + '</p>').join('');
-  document.getElementById('inboundHint').innerHTML = biHtml('아래 문장을 그대로 입력하세요.');
-  document.getElementById('inboundMemo').value = '';
-  document.getElementById('inboundMemo').placeholder = cfg.phrase;
-  document.getElementById('inboundMsg').textContent = '';
-  modal.classList.remove('hidden');
+  showTextPopup('inbound', cfg);
 }
 document.getElementById('inboundConfirm').onclick = () => {
   const typed = document.getElementById('inboundMemo').value.trim();
@@ -2904,13 +2990,14 @@ function loadWeatherPayload(lat, lon) {
     .catch(err => { weatherPayload = null; weatherFetchedAt = 0; weatherWhere = ''; throw err; });
 }
 function showTextPopup(prefix, cfg) {
-  document.getElementById(prefix + 'Title').innerHTML = biHtml(cfg.title);
-  document.getElementById(prefix + 'Body').innerHTML = cfg.body.split('\n').map(line => line.trim()).filter(Boolean).map(line => '<p style="margin:0 0 8px;">' + biHtml(line) + '</p>').join('');
+  document.getElementById(prefix + 'Title').innerHTML = trBlock(cfg.title);
+  document.getElementById(prefix + 'Body').innerHTML = cfg.body.split('\n').map(line => line.trim()).filter(Boolean).map(line => '<p style="margin:0 0 8px;">' + trBlock(line) + '</p>').join('');
   document.getElementById(prefix + 'Hint').innerHTML = biHtml('아래 문장을 그대로 입력하세요.');
   document.getElementById(prefix + 'Memo').value = '';
   document.getElementById(prefix + 'Memo').placeholder = cfg.phrase;
   document.getElementById(prefix + 'Msg').textContent = '';
   document.getElementById(prefix + 'Modal').classList.remove('hidden');
+  fillMissingTranslations(document.getElementById(prefix + 'Modal'));
 }
 function maybeConditionPopups() {
   const weatherModal = document.getElementById('weatherModal');
@@ -3039,7 +3126,7 @@ function takePhoto(id) {
   }
   const layer = document.createElement('div');
   layer.style.cssText = 'position:fixed;left:0;width:100%;z-index:99999;background:#000;display:flex;flex-direction:column;';
-  layer.innerHTML = '<video playsinline autoplay muted style="flex:1;width:100%;min-height:0;object-fit:cover;background:#000;"></video><div style="display:flex;gap:10px;flex:0 0 auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom, 0px));background:#111;"><button type="button" class="cam-shot" style="flex:1;background:#6B2C91;color:#fff;border:none;border-radius:10px;padding:16px;font-size:18px;font-weight:700;">촬영</button><button type="button" class="cam-close" style="background:#333;color:#fff;border:none;border-radius:10px;padding:16px 18px;font-size:16px;">닫기</button></div>';
+  layer.innerHTML = '<video playsinline autoplay muted style="flex:1;width:100%;min-height:0;object-fit:cover;background:#000;"></video><div style="display:flex;gap:10px;flex:0 0 auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom, 0px));background:#111;"><button type="button" class="cam-shot" style="flex:1;background:#6B2C91;color:#fff;border:none;border-radius:10px;padding:16px;font-size:18px;font-weight:700;">' + biHtml('촬영') + '</button><button type="button" class="cam-close" style="background:#333;color:#fff;border:none;border-radius:10px;padding:16px 18px;font-size:16px;">' + biHtml('닫기') + '</button></div>';
   document.body.appendChild(layer);
   const placeCam = () => {
     const vv = window.visualViewport;
@@ -3153,12 +3240,15 @@ function whenPageVisible() {
   });
 }
 let sentAskJob = null;
+let sentAskSource = '';
 function askSent(text, onYes) {
   const modal = document.getElementById('sentAskModal');
   if (!modal || !modal.classList.contains('hidden')) return;
   sentAskJob = onYes;
-  document.getElementById('sentAskText').textContent = text || '보냈으면 보냈어요를 누르세요.';
+  sentAskSource = text || '보냈으면 보냈어요를 누르세요.';
+  document.getElementById('sentAskText').innerHTML = trBlock(sentAskSource);
   modal.classList.remove('hidden');
+  fillMissingTranslations(modal);
 }
 async function finishShare(files) {
   if (!navigator.share) return 'fail';
@@ -3189,7 +3279,7 @@ async function shareItem(id, isSms) {
   const d = getItemData(id); if (!d) return;
   const text = `업무: ${d.title}\n상태: 완료`;
   if (!d.photos.length || !navigator.share) {
-    alert(trText('사진이 없습니다.') ? '사진이 없습니다.\n' + trText('사진이 없습니다.') : '사진이 없습니다.');
+    alert(notice('사진이 없습니다.'));
     return;
   }
   if (tooManyPhotos(d.photos.length)) return;
@@ -3206,7 +3296,7 @@ async function shareItem(id, isSms) {
     return;
   }
   clearSharePending(id);
-  if (sent === 'fail') alert('사진을 보내지 못했습니다.');
+  if (sent === 'fail') alert(notice('사진을 보내지 못했습니다.'));
 }
 function rememberShare(id) {
   const stamp = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
@@ -3438,7 +3528,7 @@ function needsFullReport() {
   return !fullReportSent && !!(currentStore && shiftSelect.value);
 }
 function notice(ko) {
-  const t = trText(ko);
+  const t = trText(ko) || storedTr(ko);
   return t ? ko + '\n' + t : ko;
 }
 window.addEventListener('beforeunload', (e) => {
@@ -3478,7 +3568,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v207';
+const APP_VERSION = 'v208';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
@@ -3492,7 +3582,7 @@ sendReportBtn.onclick = async () => {
   if (!currentStore) { openStep('scan'); return; }
   const gap = firstGap();
   if (gap) { openStep(gap); return; }
-  if (!checklistContainer.querySelector('.item')) { alert('체크리스트가 없습니다.'); return; }
+  if (!checklistContainer.querySelector('.item')) { alert(notice('체크리스트가 없습니다.')); return; }
   const missing = collectMissing();
   if (missing.length) {
     refreshAllMiss();
@@ -3806,8 +3896,8 @@ function clockDetailHtml() {
     <div><strong>점포명:</strong> ${store}</div>
     <div><strong>출근 시간:</strong> ${escHtml(clockInRecord.at)}</div>
     ${sent ? '' : `<div class="btn-row" style="margin-top:8px;">
-      <button type="button" class="btn-kakao" data-clock-send="kakao">카톡</button>
-      <button type="button" class="btn-sms" data-clock-send="sms">문자</button>
+      <button type="button" class="btn-kakao" data-clock-send="kakao">${biHtml('카톡')}</button>
+      <button type="button" class="btn-sms" data-clock-send="sms">${biHtml('문자')}</button>
     </div>`}
   </div>`;
 }
@@ -3861,18 +3951,20 @@ function offerSendNow(id) {
   const modal = document.getElementById('sendNowModal');
   modal.dataset.mode = 'photo';
   modal.dataset.id = id;
-  document.getElementById('sendNowTitle').textContent = '지금 보내세요';
-  document.getElementById('sendNowText').textContent = '첫 사진을 지금 보내세요.';
+  document.getElementById('sendNowTitle').innerHTML = trBlock('지금 보내세요');
+  document.getElementById('sendNowText').innerHTML = trBlock('첫 사진을 지금 보내세요.');
   modal.classList.remove('hidden');
+  fillMissingTranslations(modal);
 }
 function offerClockSend() {
   if (!clockInRecord || !clockInRecord.at || clockInRecord.sent) return;
   const modal = document.getElementById('sendNowModal');
   modal.dataset.mode = 'clock';
   modal.dataset.id = '';
-  document.getElementById('sendNowTitle').textContent = '출근 보고';
-  document.getElementById('sendNowText').textContent = clockShareText();
+  document.getElementById('sendNowTitle').innerHTML = trBlock('출근 보고');
+  document.getElementById('sendNowText').innerHTML = trBlock(clockShareText());
   modal.classList.remove('hidden');
+  fillMissingTranslations(modal);
 }
 function sendOfferedNow(isSms) {
   const modal = document.getElementById('sendNowModal');
@@ -3890,6 +3982,37 @@ document.getElementById('sendNowSms').onclick = () => sendOfferedNow(true);
 document.getElementById('sendNowClose').onclick = () => {
   document.getElementById('sendNowModal').classList.add('hidden');
 };
+function refreshTranslatedPopups() {
+  const discard = document.getElementById('discardModal');
+  if (discard) discard.dataset.ids = '';
+  checkDiscards();
+  const mid = document.getElementById('midTagModal');
+  if (mid && !mid.classList.contains('hidden')) {
+    mid.classList.add('hidden');
+    checkMidTag();
+  }
+  const weather = document.getElementById('weatherModal');
+  if (weather && !weather.classList.contains('hidden')) showTextPopup('weather', currentWeather());
+  const inbound = document.getElementById('inboundModal');
+  if (inbound && !inbound.classList.contains('hidden')) {
+    inbound.classList.add('hidden');
+    maybeInboundPopup();
+  }
+  const step = document.getElementById('stepModal');
+  if (step && !step.classList.contains('hidden')) openStep(step.dataset.act);
+  const send = document.getElementById('sendNowModal');
+  if (send && !send.classList.contains('hidden')) {
+    if (send.dataset.mode === 'clock') offerClockSend();
+    else offerSendNow(send.dataset.id);
+  }
+  const ask = document.getElementById('sentAskModal');
+  if (ask && !ask.classList.contains('hidden')) {
+    ask.classList.add('hidden');
+    askSent(sentAskSource || '보냈으면 보냈어요를 누르세요.', sentAskJob);
+  }
+  const period = document.getElementById('periodAsk');
+  if (period && !period.classList.contains('hidden') && periodAsk) askPeriodConfirm(periodAsk);
+}
 document.getElementById('sentAskYes').onclick = () => {
   document.getElementById('sentAskModal').classList.add('hidden');
   const job = sentAskJob;
@@ -4209,7 +4332,8 @@ async function startClockScan() {
   const modal = document.getElementById('barcodeModal');
   const msg = document.getElementById('qrMsg');
   modal.classList.remove('hidden');
-  msg.textContent = '포스 근무자 인증 QR을 비추세요.';
+  msg.innerHTML = trBlock('포스 근무자 인증 QR을 비추세요.');
+  fillMissingTranslations(modal);
   try {
     qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
   } catch (e) {
@@ -4225,7 +4349,7 @@ async function startClockScan() {
     try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
   }
   if (!detector) {
-    try { await loadJsQR(); } catch (e) { msg.textContent = '이 휴대폰에서는 QR을 읽지 못합니다.'; }
+    try { await loadJsQR(); } catch (e) { msg.innerHTML = trBlock('이 휴대폰에서는 QR을 읽지 못합니다.'); fillMissingTranslations(document.getElementById('barcodeModal')); }
   }
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -4249,7 +4373,8 @@ async function startClockScan() {
       }
       if (code) {
         if (!parseCuQr(code)) {
-          msg.textContent = '오른쪽 근무자 인증 QR을 비추세요.';
+          msg.innerHTML = trBlock('오른쪽 근무자 인증 QR을 비추세요.');
+          fillMissingTranslations(document.getElementById('barcodeModal'));
         } else {
           finishClockIn(code);
           return;
