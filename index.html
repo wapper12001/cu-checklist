@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v208">
+<meta name="cu-version" content="v209">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -135,7 +135,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v208 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v209 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -3568,7 +3568,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v208';
+const APP_VERSION = 'v209';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
@@ -4104,10 +4104,7 @@ function longerName(a, b) {
 function releaseClockIfIdentityChanged() {
   if (!clockInRecord || !clockInRecord.at) return false;
   const name = staffName.value.trim();
-  const period = workPeriod.value.trim();
-  const nameChanged = namesConflict(clockInRecord.name, name);
-  const periodChanged = !!(clockInRecord.period && period && clockInRecord.period !== period);
-  if (!nameChanged && !periodChanged) return false;
+  if (!namesConflict(clockInRecord.name, name)) return false;
   clockInRecord = null;
   return true;
 }
@@ -4116,7 +4113,6 @@ function stampClockIdentity() {
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
   if (namesConflict(clockInRecord.name, name)) return;
-  if (clockInRecord.period && period && clockInRecord.period !== period) return;
   let changed = false;
   if (name && clockInRecord.name !== name) { clockInRecord.name = name; changed = true; }
   if (period && clockInRecord.period !== period) { clockInRecord.period = period; changed = true; }
@@ -4211,7 +4207,7 @@ function adoptClock(savedClock) {
   }
   picked = Object.assign({}, picked, {
     name: longerName(name, picked.name),
-    period: picked.period || workPeriod.value.trim(),
+    period: workPeriod.value.trim() || picked.period,
     shift: picked.shift || shiftSelect.value,
     store: picked.store || currentStore || '',
     date: picked.date || (reportDate && reportDate.value) || ''
@@ -4227,7 +4223,6 @@ function clockFits(row) {
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
   if (namesConflict(row.name, name)) return false;
-  if (row.period && period && row.period !== period) return false;
   if (!name && !period) return !row.name && !row.period;
   if (!name && row.name) return false;
   return true;
