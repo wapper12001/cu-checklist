@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v231">
+<meta name="cu-version" content="v232">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v231 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v232 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -432,6 +432,10 @@ if (document.documentElement.classList.contains('inapp')) {
 <div id="sendNowModal" class="modal hidden">
   <div class="modal-content">
     <h3 id="sendNowTitle" style="margin-top:0; color:#6B2C91;">지금 보내세요</h3>
+    <div id="sendNowDress" class="hidden" style="margin-bottom:12px;">
+      <h3 style="margin-top:0; color:#6B2C91;">근무 복장도 서비스입니다.<span class="tr-sub">Trang phục làm việc cũng là phục vụ khách.</span><span class="tr-sub">အလုပ်ဝတ်စုံသည်လည်း ဝန်ဆောင်မှုဖြစ်သည်။</span></h3>
+      <p style="font-size:15px; line-height:1.5; margin:0;">유니폼과 명찰을 착용하세요.<br>츄리닝, 슬리퍼, 모자는 안 됩니다.<span class="tr-sub">Mặc đồng phục và đeo bảng tên.<br>Không mặc đồ thể thao, không đi dép lê, không đội mũ.</span><span class="tr-sub">ယူနီဖောင်းနှင့် အမည်တံဆိပ် တပ်ပါ။<br>ချူလင်း၊ ဖိနပ်အိတ်၊ ဦးထုပ် မဝတ်ရ။</span></p>
+    </div>
     <p id="sendNowText" style="font-size:15px; line-height:1.5;"></p>
     <button type="button" class="btn-kakao" id="sendNowKakao" style="width:100%;" data-ko="카톡">카톡</button>
     <button type="button" class="btn-sms" id="sendNowSms" style="width:100%; margin-top:8px;" data-ko="문자">문자</button>
@@ -1903,8 +1907,7 @@ function entryGaps() {
   return gaps;
 }
 function showEntryGaps() {
-  let gap = firstGap();
-  if (clockInRecord && clockInRecord.at && (gap === 'scan' || gap === 'report')) gap = clockInRecord.dressOk ? 'report' : '';
+  const gap = firstGap();
   const msg = gap ? (gapMessage(gap) || '출근 QR을 스캔하세요.') : '';
   checklistContainer.innerHTML = '<div class="card" id="entryHint" style="line-height:1.6;">' + biHtml(msg) + '</div>';
   delete checklistContainer.dataset.who;
@@ -4088,24 +4091,24 @@ function offerSendNow(id) {
   modal.dataset.mode = 'photo';
   modal.dataset.id = id;
   document.getElementById('sendNowTitle').innerHTML = trBlock('지금 보내세요');
+  document.getElementById('sendNowDress').classList.add('hidden');
+  document.getElementById('sendNowClose').classList.remove('hidden');
   document.getElementById('sendNowText').innerHTML = trBlock('첫 사진을 지금 보내세요.');
   modal.classList.remove('hidden');
   fillMissingTranslations(modal);
 }
 function offerClockSend() {
   if (!clockInRecord || !clockInRecord.at || clockInRecord.sent) return;
-  if (!clockInRecord.dressOk) {
-    const dress = document.getElementById('dressModal');
-    const step = document.getElementById('stepModal');
-    if (step) step.classList.add('hidden');
-    dress.classList.remove('hidden');
-    fillMissingTranslations(dress);
-    return;
-  }
+  const step = document.getElementById('stepModal');
+  const dress = document.getElementById('dressModal');
+  if (step) step.classList.add('hidden');
+  if (dress) dress.classList.add('hidden');
   const modal = document.getElementById('sendNowModal');
   modal.dataset.mode = 'clock';
   modal.dataset.id = '';
   document.getElementById('sendNowTitle').innerHTML = trBlock('출근 보고');
+  document.getElementById('sendNowDress').classList.remove('hidden');
+  document.getElementById('sendNowClose').classList.add('hidden');
   document.getElementById('sendNowText').innerHTML = trBlock(clockShareText());
   modal.classList.remove('hidden');
   fillMissingTranslations(modal);
@@ -4124,7 +4127,13 @@ function sendOfferedNow(isSms) {
   const id = modal.dataset.id || '';
   modal.classList.add('hidden');
   const slotId = discardPopupId(id);
-  if (mode === 'clock') shareClockIn(isSms);
+  if (mode === 'clock') {
+    if (clockInRecord && !clockInRecord.dressOk) {
+      clockInRecord.dressOk = true;
+      writeClockLock(clockInRecord);
+    }
+    shareClockIn(isSms);
+  }
   else if (id === 'mid-tag') shareMidTag();
   else if (slotId) shareDiscard(slotId);
   else if (id) shareItem(id, isSms);
