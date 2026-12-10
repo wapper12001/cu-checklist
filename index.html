@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v211">
+<meta name="cu-version" content="v213">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v211 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v213 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -560,6 +560,7 @@ const I18N = {
     '문자': 'Tin nhắn',
     '사진이 없습니다.': 'Chưa có ảnh.',
     '관리자': 'Quản lý',
+    '점장 연락처': 'Liên hệ chủ cửa hàng',
     '관리자 전화번호': 'Số điện thoại quản lý',
     '전화번호': 'Số điện thoại',
     'CU고객센터': 'Tổng đài CU',
@@ -700,6 +701,7 @@ const I18N = {
     '문자': 'စာတို',
     '사진이 없습니다.': 'ဓာတ်ပုံမရှိပါ။',
     '관리자': 'မန်နေဂျာ',
+    '점장 연락처': 'ဆိုင်ပိုင်ရှင် ဆက်သွယ်ရန်',
     '관리자 전화번호': 'မန်နေဂျာ ဖုန်းနံပါတ်',
     '전화번호': 'ဖုန်းနံပါတ်',
     'CU고객센터': 'CU ဖောက်သည်ဌာန',
@@ -1719,19 +1721,16 @@ function updateManagerInfo(d) {
   const phoneHtml = d.phone ? `<a href="tel:${esc(d.phone)}" style="color:#6B2C91;">${phone}</a>` : phone;
   storeInfo.innerHTML = `
     <div style="margin-top:12px; padding:12px; background:#f6f1fa; border:1px solid #6B2C91; border-radius:8px; font-size:15px;">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <strong>${biHtml('관리자')}</strong> ${manager}
-        <button type="button" id="mustReadBtn" class="${guideSeenSet().has('must') ? '' : 'desc-new'}" style="background:#b00020; color:#fff; padding:6px 10px; font-size:13px; border-radius:8px;">${biHtml('근무자 필독!')}${guideSeenSet().has('must') ? '' : `<span class="desc-badge">${escHtml(guideBadgeText())}</span>`}</button>
-      </div>
+      <button type="button" id="mustReadBtn" class="${guideSeenSet().has('must') ? '' : 'desc-new'}" style="background:#b00020; color:#fff; padding:6px 10px; font-size:13px; border-radius:8px;">${biHtml('근무자 필독!')}${guideSeenSet().has('must') ? '' : `<span class="desc-badge">${escHtml(guideBadgeText())}</span>`}</button>
       <div style="margin-top:8px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
-      <div style="margin-top:8px;"><strong>${biHtml('관리자 전화번호')}</strong> ${phoneHtml}<div style="color:#5c3d78; font-size:13px;">${biHtml('고객센터에서 해결 안되고, 점장님이 해결해야할 문제만')}</div></div>
-      <div id="mustRead" style="margin-top:10px; padding:12px; background:#fff4f4; border:2px solid #b00020; border-radius:8px; color:#7a0015; line-height:1.55;">
+      <div style="margin-top:8px;"><strong>${biHtml('챗봇 하루')}:</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#6B2C91;">http://pf.kakao.com/_xmxdCbs</a> ${biHtml('등록해서 업무에 활용하세요!')}</div>
+      <div style="margin-top:8px;"><strong>${biHtml('점장 연락처')}</strong> ${manager} ${phoneHtml}<div style="color:#5c3d78; font-size:13px;">${biHtml('고객센터에서 해결 안되고, 점장님이 해결해야할 문제만')}</div></div>
+      <div id="mustRead" class="hidden" style="margin-top:10px; padding:12px; background:#fff4f4; border:2px solid #b00020; border-radius:8px; color:#7a0015; line-height:1.55;">
         <p style="margin:0 0 10px; font-weight:800; text-align:center;">※ ${biHtml('업무원칙')} ※</p>
         <p style="margin:0 0 10px; font-weight:800;">${biHtml('모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!')}</p>
         <p style="margin:0 0 10px; font-weight:800;"><span style="display:inline-block; background:#f5a623; color:#3a2500; border-radius:6px; padding:2px 6px; margin-right:6px;">⚠️ 주의</span>${biHtml('미성년자 술, 담배 판매 주의! 모든 구매자는 신분증을 확인합니다!(주민등록증, 운전면허증, 전자신분증 QR코드). 신분증 확인 거부나 인증이 안되는 신분증일 경우 꼭! 고객센터 통화 후 판매하세요.(추측, 예측 판매 절대 금지!)')}</p>
-        <p style="margin:0 0 10px; font-weight:800;"><span style="display:inline-block; background:#b00020; color:#fff; border-radius:6px; padding:2px 6px; margin-right:6px;">🚨 경고</span>${biHtml('본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.')}</p>
-        <p style="margin:0 0 8px;"><strong>${biHtml('챗봇 하루')}:</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#b00020;">http://pf.kakao.com/_xmxdCbs</a> ${biHtml('등록해서 업무에 활용하세요!')}</p>
-        <img src="cu-chatbot-auth.png" alt="CU챗봇하루 인증방법" style="width:100%; border-radius:8px; display:block;">
+        <p style="margin:0; font-weight:800;"><span style="display:inline-block; background:#b00020; color:#fff; border-radius:6px; padding:2px 6px; margin-right:6px;">🚨 경고</span>${biHtml('본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.')}</p>
+        <img src="cu-chatbot-auth.png" alt="CU챗봇하루 인증방법" style="width:100%; border-radius:8px; display:block; margin-top:10px;">
       </div>
     </div>`;
   document.getElementById('mustReadBtn').onclick = () => {
@@ -3640,7 +3639,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v211';
+const APP_VERSION = 'v213';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
