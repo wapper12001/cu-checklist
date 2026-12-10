@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v216">
+<meta name="cu-version" content="v217">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v216 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v217 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -153,9 +153,9 @@ if (document.documentElement.classList.contains('inapp')) {
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
         <button class="btn-primary" id="clockInBtn" type="button" style="flex:1; margin:0;">출근 (QR 스캔)</button>
         <div class="qr-help">
-          <button type="button" class="btn btn-secondary" id="qrHelpBtn" style="margin:0; white-space:nowrap;">상세보기</button>
+          <button type="button" class="btn btn-secondary desc-new" id="qrHelpBtn" style="margin:0; white-space:nowrap; padding:4px 8px; font-size:12px;"><span data-ko="스캔방법">스캔방법</span><span class="desc-badge" id="scanHelpBadge" data-ko="새 안내">새 안내</span></button>
           <div class="qr-help-pop">
-            <p data-ko="포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔" style="margin:0 0 8px; font-size:14px; line-height:1.45; color:#333;"></p>
+            <p data-ko="CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고&#10;STEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기" style="margin:0 0 8px; font-size:14px; line-height:1.45; color:#333;"></p>
             <img src="cu-clock-qr.png" alt="근무자 인증 QR 스캔 방법">
           </div>
         </div>
@@ -552,6 +552,7 @@ const I18N = {
     '특이사항, 전달사항, 오늘의 사건 사고 등을 남겨주세요.': 'Ghi việc bất thường, việc cần chuyển, sự cố trong ngày.',
     '전체 보고서 전송': 'Gửi báo cáo cả ca',
     '상세보기': 'Xem chi tiết',
+    '스캔방법': 'Cách quét',
     '새 안내': 'Hướng dẫn mới',
     '완료': 'Xong',
     '메모': 'Ghi chú',
@@ -568,6 +569,7 @@ const I18N = {
     '고객센터에서 해결 안되고, 점장님이 해결해야할 문제만': 'Chỉ việc chủ cửa phải giải quyết khi tổng đài không xử lý được',
     '근무자 필독!': 'Nhân viên phải đọc!',
     '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔': 'Màn hình chính POS, chọn biểu tượng QR. Quét QR xác nhận nhân viên bên phải bằng camera điện thoại.',
+    'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기': 'Chạm QR nhỏ trên màn hình tên CU School Chatbot.\nSTEP2. Quét mã QR xác nhận nhân viên ở mục xác nhận nhân viên CU Chatbot Haru.',
     '가격표, +1 쇼카드 없는 상품 5개 이상 찾아서 보고해 주세요.': 'Tìm từ 5 sản phẩm trở lên thiếu bảng giá hoặc thẻ +1 rồi báo cáo.',
     '미등록': 'Chưa đăng ký',
     '시재점검': 'Kiểm tiền',
@@ -695,6 +697,7 @@ const I18N = {
     '특이사항, 전달사항, 오늘의 사건 사고 등을 남겨주세요.': 'ထူးခြားချက်၊ လွှဲပြောင်းရန်နှင့် ယနေ့ဖြစ်ရပ်ကို ရေးပါ။',
     '전체 보고서 전송': 'တစ်နေ့လုံး အစီရင်ခံစာ ပို့ရန်',
     '상세보기': 'အသေးစိတ်',
+    '스캔방법': 'စကန်နည်း',
     '새 안내': 'လမ်းညွှန်သစ်',
     '완료': 'ပြီးပါပြီ',
     '메모': 'မှတ်ချက်',
@@ -711,6 +714,7 @@ const I18N = {
     '고객센터에서 해결 안되고, 점장님이 해결해야할 문제만': 'ဖောက်သည်ဌာနက မဖြေရှင်းနိုင်၍ ဆိုင်ပိုင်ရှင် ဖြေရှင်းရမည့်ကိစ္စသာ',
     '근무자 필독!': 'ဝန်ထမ်း ဖတ်ရမည်!',
     '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔': 'POS ပင်မမျက်နှာပြင်တွင် QR အိုင်ကွန်ကို ရွေးပါ။ ညာဘက် ဝန်ထမ်းအတည်ပြု QR ကို ဖုန်းကင်မရာဖြင့် စကန်ဖတ်ပါ။',
+    'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기': 'CU School Chatbot ဟု ပြထားသော မျက်နှာပြင်၏ QR အသေးကို နှိပ်ပါ။\nSTEP2. CU ချတ်ဘော့ ဟာရူ ဝန်ထမ်းအတည်ပြု၏ ဝန်ထမ်းအတည်ပြု QR ကုဒ်ကို စကန်ဖတ်ပါ။',
     '가격표, +1 쇼카드 없는 상품 5개 이상 찾아서 보고해 주세요.': 'စျေးနှုန်းတံဆိပ် သို့မဟုတ် +1 ကတ်မပါသော ပစ္စည်း ၅ ခုနှင့်အထက် ရှာပြီး အစီရင်ခံပါ။',
     '미등록': 'မမှတ်ထားပါ',
     '시재점검': 'ငွေစာရင်းစစ်',
@@ -2407,8 +2411,9 @@ function renderChecklist() {
       desc = '지정 휴게장소: 시식대 의자, 오피스나 창고 의자, 외부 시식대 의자.\n지정 휴게 장소 밖에서는 쉬지 않습니다.\n카운터에서 휴식하거나 휴대폰을 쓰지 않습니다.\n휴대폰 등 업무 외 행동은 휴게장소에서 합니다.';
     }
     if (isClockItem(item.title)) {
-      const how = '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔';
-      const rest = (desc || '').replace(how, '').split('\n').map(line => line.trim()).filter(line => {
+      const how = 'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기';
+      const oldHow = '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔';
+      const rest = (desc || '').replace(how, '').replace(oldHow, '').split('\n').map(line => line.trim()).filter(line => {
         const t = line.replace(/\s/g, '');
         return t && !t.includes('명찰') && !t.includes('영찰') && !(t.includes('바코드') && t.includes('스캔'));
       }).join('\n');
@@ -4356,6 +4361,14 @@ async function loadJsQR() {
     document.head.appendChild(s);
   });
 }
+function paintScanHelp() {
+  const btn = document.getElementById('qrHelpBtn');
+  const badge = document.getElementById('scanHelpBadge');
+  let seen = false;
+  try { seen = localStorage.getItem('cu-scan-help_' + koreaNow().date) === '1'; } catch (e) {}
+  if (btn) btn.classList.toggle('desc-new', !seen);
+  if (badge) badge.classList.toggle('hidden', seen);
+}
 document.getElementById('qrHelpBtn').onclick = (e) => {
   e.preventDefault();
   e.stopPropagation();
@@ -4363,7 +4376,12 @@ document.getElementById('qrHelpBtn').onclick = (e) => {
   const showing = box.classList.contains('open') || (box.matches(':hover') && !box.classList.contains('closed'));
   box.classList.toggle('open', !showing);
   box.classList.toggle('closed', showing);
+  if (!showing) {
+    try { localStorage.setItem('cu-scan-help_' + koreaNow().date, '1'); } catch (err) {}
+    paintScanHelp();
+  }
 };
+paintScanHelp();
 document.querySelector('.qr-help-pop').onclick = (e) => {
   e.preventDefault();
   e.stopPropagation();
