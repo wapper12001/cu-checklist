@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v233">
+<meta name="cu-version" content="v234">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v233 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v234 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -574,6 +574,7 @@ const I18N = {
     '테스트 출근': 'Chấm công thử',
     '테스트 끝내기': 'Kết thúc thử',
     '새 안내': 'Hướng dẫn mới',
+    '터치하세요': 'Chạm vào đây',
     '완료': 'Xong',
     '메모': 'Ghi chú',
     '사진찍기': 'Chụp ảnh',
@@ -727,6 +728,7 @@ const I18N = {
     '테스트 출근': 'စမ်းအလုပ်တက်',
     '테스트 끝내기': 'စမ်းသပ်မှုပြီး',
     '새 안내': 'လမ်းညွှန်သစ်',
+    '터치하세요': 'နှိပ်ပါ',
     '완료': 'ပြီးပါပြီ',
     '메모': 'မှတ်ချက်',
     '사진찍기': 'ဓာတ်ပုံရိုက်ရန်',
@@ -1770,7 +1772,10 @@ function updateManagerInfo(d) {
   const seen = mustSeen();
   storeInfo.innerHTML = `
     <div style="margin-top:12px; padding:12px; background:#f6f1fa; border:1px solid #6B2C91; border-radius:8px; font-size:15px;">
-      <button type="button" id="mustReadBtn" class="btn btn-secondary${seen ? '' : ' desc-new'}" style="padding:4px 8px; font-size:12px;">${biHtml('근무자 필독!')}${seen ? '' : `<span class="desc-badge">${escHtml(trText('새 안내') || '새 안내')}</span>`}</button>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="mustReadBtn" class="btn btn-secondary${seen ? '' : ' desc-new'}" style="padding:4px 8px; font-size:12px;">${biHtml('근무자 필독!')}${seen ? '' : `<span class="desc-badge">${escHtml(trText('새 안내') || '새 안내')}</span>`}</button>
+        ${seen ? '' : `<span id="mustTouch" style="color:#6B2C91; font-weight:800; font-size:15px;">👆 ${biHtml('터치하세요')}</span>`}
+      </div>
       <div style="margin-top:10px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
       <div style="margin-top:8px;"><strong>${biHtml('챗봇 하루')} (${biHtml('업무 도우미')})</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#6B2C91;">http://pf.kakao.com/_xmxdCbs</a></div>
       <div style="margin-top:8px;"><strong>${biHtml('관리자 이름')}</strong> ${manager}</div>
@@ -1794,6 +1799,8 @@ function updateManagerInfo(d) {
     btn.classList.remove('desc-new');
     const badge = btn.querySelector('.desc-badge');
     if (badge) badge.remove();
+    const touch = document.getElementById('mustTouch');
+    if (touch) touch.remove();
   };
 }
 
