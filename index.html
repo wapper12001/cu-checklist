@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v217">
+<meta name="cu-version" content="v218">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v217 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v218 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -4184,24 +4184,29 @@ function stampClockIdentity() {
   if (changed) writeClockLock(clockInRecord);
 }
 function recallClock() {
+  let result = null;
   if (clockInRecord && clockInRecord.at) {
-    if (clockFits(clockInRecord)) return clockInRecord;
-    clockInRecord = null;
+    if (clockFits(clockInRecord)) result = clockInRecord;
+    else clockInRecord = null;
   }
-  if (!currentStore || !reportDate.value) return null;
-  const prefix = 'cuclock_' + currentStore + '_';
-  const date = reportDate.value;
-  let found = null;
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (!k || k.indexOf(prefix) !== 0 || k.indexOf('_' + date) < 0) continue;
-    const row = readStore(k);
-    if (!clockFits(row)) continue;
-    found = preferClock(found, row);
+  if (!result && currentStore && reportDate.value) {
+    const prefix = 'cuclock_' + currentStore + '_';
+    const date = reportDate.value;
+    let found = null;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(prefix) !== 0 || k.indexOf('_' + date) < 0) continue;
+      const row = readStore(k);
+      if (!clockFits(row)) continue;
+      found = preferClock(found, row);
+    }
+    if (found) {
+      clockInRecord = found;
+      result = found;
+    }
   }
-  if (!found) return null;
-  clockInRecord = found;
-  return found;
+  paintScanHelp();
+  return result;
 }
 function preferClock(a, b) {
   if (!a || !a.at) return b && b.at ? b : null;
@@ -4333,6 +4338,7 @@ async function finishClockIn(code) {
       paintClock(existing.at);
       alert('이미 ' + existing.at + '에 출근했습니다.');
     } else offerClockSend();
+    paintScanHelp();
     return;
   }
   clockInRecord = {
@@ -4346,6 +4352,7 @@ async function finishClockIn(code) {
   writeClockLock(clockInRecord);
   showClockIn();
   paintClock(clockInRecord.at);
+  paintScanHelp();
   saveProgress();
   syncDoneBorders();
   checkAllDone();
@@ -4362,8 +4369,18 @@ async function loadJsQR() {
   });
 }
 function paintScanHelp() {
+  const box = document.querySelector('.qr-help');
   const btn = document.getElementById('qrHelpBtn');
   const badge = document.getElementById('scanHelpBadge');
+  const done = !!(clockInRecord && clockInRecord.at);
+  if (box) {
+    box.classList.toggle('hidden', done);
+    if (done) {
+      box.classList.remove('open');
+      box.classList.add('closed');
+    }
+  }
+  if (done) return;
   let seen = false;
   try { seen = localStorage.getItem('cu-scan-help_' + koreaNow().date) === '1'; } catch (e) {}
   if (btn) btn.classList.toggle('desc-new', !seen);
