@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v220">
+<meta name="cu-version" content="v224">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -37,8 +37,8 @@
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; margin: 0; padding: 0; background: #f5f5f5; color: #222; }
 .header { background: #6B2C91; color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 100; }
 .header h1 { margin: 0; font-size: 18px; line-height: 1.3; }
-.header-shortcut { display: inline-block; background: transparent; border: 0; margin-left: 6px; padding: 0; line-height: 0; vertical-align: -5px; -webkit-appearance: none; appearance: none; }
-.header-shortcut img { width: 22px; height: 22px; border-radius: 5px; display: block; }
+.header-shortcut { display: inline; background: transparent; color: #fff; border: 0; margin: 0 0 0 4px; padding: 0; font-size: 9px; font-weight: 500; line-height: 1.1; vertical-align: middle; -webkit-appearance: none; appearance: none; }
+.header-shortcut img { width: 22px; height: 22px; border-radius: 5px; display: inline-block; vertical-align: -5px; margin-right: 3px; }
 .container { padding: 12px; max-width: 650px; margin: 0 auto; padding-bottom: 100px; }
 .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v220 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v224 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -536,6 +536,7 @@ const I18N = {
   vi: {
     '언어': 'Ngôn ngữ',
     '바탕화면 바로가기': 'Thêm ra màn hình chính',
+    '바로가기 생성': 'Tạo lối tắt',
     '아이폰은 사파리에서 하세요.\n아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요.': 'iPhone: mở bằng Safari.\nBấm nút Chia sẻ ở dưới, chọn Thêm vào Màn hình chính, rồi bấm Thêm.',
     '안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.\n안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요.': 'Android: trong Chrome, bấm nút này là được.\nNếu không hiện, bấm ⋮ góc trên và chọn Thêm vào màn hình chính.',
     '날짜': 'Ngày',
@@ -685,6 +686,7 @@ const I18N = {
   my: {
     '언어': 'ဘာသာစကား',
     '바탕화면 바로가기': 'ပင်မစာမျက်နှာသို့ ထည့်ရန်',
+    '바로가기 생성': 'အတိုကောက် ဖန်တီးရန်',
     '아이폰은 사파리에서 하세요.\n아래 공유 버튼을 누르고, 홈 화면에 추가를 누른 다음, 추가를 누르세요.': 'iPhone ကို Safari ဖြင့် ဖွင့်ပါ။\nအောက်က မျှဝေခလုတ်ကို နှိပ်ပြီး Home Screen သို့ ထည့်ရန် ကို ရွေးပါ။',
     '안드로이드는 크롬에서 이 버튼을 누르면 바로 됩니다.\n안 되면 오른쪽 위 ⋮ 를 누르고 홈 화면에 추가를 누르세요.': 'Android ကို Chrome ဖြင့် ဖွင့်ပြီး ဤခလုတ်ကို နှိပ်ပါ။\nမပေါ်လျှင် အပေါ်ညာ ⋮ ကို နှိပ်ပြီး Home screen သို့ ထည့်ပါ။',
     '날짜': 'ရက်စွဲ',
