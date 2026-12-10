@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v210">
+<meta name="cu-version" content="v211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v210 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v211 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -859,6 +859,7 @@ if (langSelect) {
     applyStaticLang();
     refreshTranslatedPopups();
     if (currentStore && allData[currentStore]) updateManagerInfo(allData[currentStore]);
+    paintGuide(document.getElementById('qrHelpBtn'), 'qr');
     if (shiftSelect.value) renderChecklist();
     else checkDiscards();
   };
@@ -1269,6 +1270,7 @@ reportDate.onchange = () => {
     renderChecklist();
     checkAllDone();
   }
+  paintGuide(document.getElementById('qrHelpBtn'), 'qr');
 };
 
 function onStoreChange() {
@@ -1719,7 +1721,7 @@ function updateManagerInfo(d) {
     <div style="margin-top:12px; padding:12px; background:#f6f1fa; border:1px solid #6B2C91; border-radius:8px; font-size:15px;">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <strong>${biHtml('관리자')}</strong> ${manager}
-        <button type="button" id="mustReadBtn" style="background:#b00020; color:#fff; padding:6px 10px; font-size:13px;">${biHtml('근무자 필독!')}</button>
+        <button type="button" id="mustReadBtn" class="${guideSeenSet().has('must') ? '' : 'desc-new'}" style="background:#b00020; color:#fff; padding:6px 10px; font-size:13px; border-radius:8px;">${biHtml('근무자 필독!')}${guideSeenSet().has('must') ? '' : `<span class="desc-badge">${escHtml(guideBadgeText())}</span>`}</button>
       </div>
       <div style="margin-top:8px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
       <div style="margin-top:8px;"><strong>${biHtml('관리자 전화번호')}</strong> ${phoneHtml}<div style="color:#5c3d78; font-size:13px;">${biHtml('고객센터에서 해결 안되고, 점장님이 해결해야할 문제만')}</div></div>
@@ -1733,7 +1735,10 @@ function updateManagerInfo(d) {
       </div>
     </div>`;
   document.getElementById('mustReadBtn').onclick = () => {
-    document.getElementById('mustRead').classList.toggle('hidden');
+    const box = document.getElementById('mustRead');
+    box.classList.toggle('hidden');
+    markGuideSeen('must');
+    paintGuide(document.getElementById('mustReadBtn'), 'must');
   };
 }
 
@@ -2308,6 +2313,38 @@ function markDescSeen(id) {
   const seen = descSeenSet();
   seen.add(String(id));
   try { localStorage.setItem(descSeenKey(), JSON.stringify([...seen])); } catch (e) {}
+}
+function guideSeenKey() {
+  const date = (reportDate && reportDate.value) || koreaNow().date;
+  return 'cu-guide-seen_' + date;
+}
+function guideSeenSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(guideSeenKey()) || '[]')); }
+  catch (e) { return new Set(); }
+}
+function markGuideSeen(id) {
+  const seen = guideSeenSet();
+  seen.add(id);
+  try { localStorage.setItem(guideSeenKey(), JSON.stringify([...seen])); } catch (e) {}
+}
+function guideBadgeText() {
+  return trText('새 안내') || '새 안내';
+}
+function paintGuide(btn, id) {
+  if (!btn) return;
+  const seen = guideSeenSet().has(id);
+  btn.classList.toggle('desc-new', !seen);
+  const old = btn.querySelector('.desc-badge');
+  if (seen) {
+    if (old) old.remove();
+    return;
+  }
+  if (!old) {
+    const badge = document.createElement('span');
+    badge.className = 'desc-badge';
+    btn.appendChild(badge);
+  }
+  btn.querySelector('.desc-badge').textContent = guideBadgeText();
 }
 function renderChecklist() {
   if (entryGaps().length) {
@@ -3603,7 +3640,7 @@ function backToStart() {
   checkAllDone();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = 'v210';
+const APP_VERSION = 'v211';
 let versionReload = false;
 let versionCheckedAtStart = false;
 function checkVersionAtStart() {}
@@ -4338,7 +4375,12 @@ document.getElementById('qrHelpBtn').onclick = (e) => {
   const showing = box.classList.contains('open') || (box.matches(':hover') && !box.classList.contains('closed'));
   box.classList.toggle('open', !showing);
   box.classList.toggle('closed', showing);
+  if (!showing) {
+    markGuideSeen('qr');
+    paintGuide(document.getElementById('qrHelpBtn'), 'qr');
+  }
 };
+paintGuide(document.getElementById('qrHelpBtn'), 'qr');
 document.querySelector('.qr-help-pop').onclick = (e) => {
   e.preventDefault();
   e.stopPropagation();
