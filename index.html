@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v230">
+<meta name="cu-version" content="v231">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v230 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v231 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1846,7 +1846,7 @@ function firstGap() {
   if (!workPeriod.value.trim()) return 'period';
   return '';
 }
-const gapRank = { scan: 1, report: 1, camera: 1, type: 2, shift: 3, name: 4, period: 5 };
+const gapRank = { scan: 1, report: 1, camera: 1, type: 2, shift: 3, name: 4, period: 5, date: 6 };
 function guardField(field) {
   const gap = firstGap();
   if (!gap || gapRank[field] <= gapRank[gap]) return true;
@@ -1871,6 +1871,9 @@ function openStep(act, text) {
   const usePhoto = act === 'camera' || act === 'rescan';
   if (photo) photo.classList.toggle('hidden', !usePhoto);
   if (ok) ok.innerHTML = biHtml('확인');
+  const close = document.getElementById('stepClose');
+  const mustScan = act === 'scan' || act === 'report' || act === 'camera' || act === 'rescan';
+  if (close) close.classList.toggle('hidden', mustScan);
   modal.classList.remove('hidden');
   fillMissingTranslations(modal);
 }
@@ -1925,8 +1928,16 @@ document.querySelectorAll('input[name="workType"]').forEach(el => {
     else saveProgress();
   });
 });
-shiftSelect.addEventListener('pointerdown', () => {
+shiftSelect.addEventListener('pointerdown', (e) => {
   shiftSelect.dataset.prev = shiftSelect.value;
+  if (guardField('shift')) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+reportDate.addEventListener('pointerdown', (e) => {
+  if (guardField('date')) return;
+  e.preventDefault();
+  e.stopPropagation();
 }, true);
 staffName.addEventListener('pointerdown', (e) => {
   if (guardField('name')) return;
@@ -4585,6 +4596,7 @@ async function startClockScan() {
 document.getElementById('cancelBarcode').onclick = () => {
   stopQr();
   document.getElementById('barcodeModal').classList.add('hidden');
+  promptFirstStep();
 };
 document.getElementById('stepClose').onclick = () => {
   document.getElementById('stepModal').classList.add('hidden');
