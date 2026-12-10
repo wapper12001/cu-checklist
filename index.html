@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v210">
+<meta name="cu-version" content="v215">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -78,8 +78,14 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-size: 14px; 
 }
 .desc-new { animation: desc-glow 1.4s ease-in-out infinite; border-color: #6B2C91; }
 .desc-badge { display: inline-block; margin-left: 4px; background: #6B2C91; color: #fff; border-radius: 8px; padding: 0 5px; font-size: 10px; font-weight: 700; line-height: 16px; }
+@keyframes must-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.35); background: #b00020 !important; color: #fff !important; }
+  50% { box-shadow: 0 0 0 6px rgba(255, 196, 0, 0.95); background: #ffe56a !important; color: #3a2500 !important; }
+}
+.must-glow { animation: must-glow 1.1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .desc-new { animation: none; background: #ffe56a; }
+  .must-glow { animation: none; background: #ffe56a !important; color: #3a2500 !important; }
 }
 .done-check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .done-check input { width: 20px; height: 20px; }
@@ -144,7 +150,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v210 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v215 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -560,6 +566,7 @@ const I18N = {
     '문자': 'Tin nhắn',
     '사진이 없습니다.': 'Chưa có ảnh.',
     '관리자': 'Quản lý',
+    '관리자 이름': 'Tên quản lý',
     '관리자 전화번호': 'Số điện thoại quản lý',
     '전화번호': 'Số điện thoại',
     'CU고객센터': 'Tổng đài CU',
@@ -617,6 +624,8 @@ const I18N = {
     '모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!': 'Mọi việc tuyệt đối không làm theo đoán. Nhất định phải xác nhận sự thật rồi mới làm.',
     '본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.': 'Người giả nhân viên trụ sở, gia đình chủ hoặc người quen đều là lừa đảo. Có nhiều kiểu lừa thẻ Google Play, phiếu quà, cho vay tiền mặt. Gặp họ thì gọi tổng đài để xác nhận.',
     '챗봇 하루': 'Chatbot Haru',
+    '업무 도우미': 'Trợ lý công việc',
+    '챗봇 하루 등록방법': 'Cách đăng ký Chatbot Haru',
     '등록해서 업무에 활용하세요!': 'Hãy đăng ký và dùng cho công việc!',
     '입고·진열 확인': 'Xác nhận nhận hàng và bày hàng',
     '진열 위치를 모르면 점장님에게 전화하세요. 아무 데나 진열하지 마세요.': 'Không biết chỗ bày thì gọi chủ cửa hàng. Không được bày tùy tiện.',
@@ -700,6 +709,7 @@ const I18N = {
     '문자': 'စာတို',
     '사진이 없습니다.': 'ဓာတ်ပုံမရှိပါ။',
     '관리자': 'မန်နေဂျာ',
+    '관리자 이름': 'မန်နေဂျာအမည်',
     '관리자 전화번호': 'မန်နေဂျာ ဖုန်းနံပါတ်',
     '전화번호': 'ဖုန်းနံပါတ်',
     'CU고객센터': 'CU ဖောက်သည်ဌာန',
@@ -757,6 +767,8 @@ const I18N = {
     '모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!': 'အလုပ်တိုင်းကို ခန့်မှန်းပြီး မလုပ်ရ။ အမှန်ဖြစ်မဖြစ် စစ်ပြီးမှ လုပ်ပါ။',
     '본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.': 'ရုံးဝန်ထမ်း၊ ဆိုင်ပိုင်ရှင်မိသားစု၊ အသိအကျွမ်းဟန်ဆောင်သူအားလုံး လိမ်လည်မှုဖြစ်သည်။ Google Play ကတ်၊ လက်ဆောင်ဘောက်ချာ၊ ငွေချေးခြင်း လိမ်လည်မှုများရှိသည်။ ဒီလိုလူလာလျှင် ဖောက်သည်ဌာနသို့ ဖုန်းဆက်စစ်ပါ။',
     '챗봇 하루': 'ချတ်ဘော့ ဟာရူ',
+    '업무 도우미': 'အလုပ်အကူ',
+    '챗봇 하루 등록방법': 'ချတ်ဘော့ ဟာရူ မှတ်ပုံတင်နည်း',
     '등록해서 업무에 활용하세요!': 'မှတ်ပုံတင်ပြီး အလုပ်တွင် သုံးပါ!',
     '입고·진열 확인': 'ကုန်လက်ခံနှင့် ခင်းကျင်းအတည်ပြု',
     '진열 위치를 모르면 점장님에게 전화하세요. 아무 데나 진열하지 마세요.': 'နေရာမသိရင် ဆိုင်ပိုင်ရှင်ကို ဖုန်းဆက်ပါ။ ကြိုက်သလို မခင်းရ။',
@@ -1715,25 +1727,34 @@ function updateManagerInfo(d) {
   const manager = esc(d.manager || '미등록');
   const phone = esc(d.phone || '미등록');
   const phoneHtml = d.phone ? `<a href="tel:${esc(d.phone)}" style="color:#6B2C91;">${phone}</a>` : phone;
+  const seen = mustSeen();
   storeInfo.innerHTML = `
     <div style="margin-top:12px; padding:12px; background:#f6f1fa; border:1px solid #6B2C91; border-radius:8px; font-size:15px;">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <strong>${biHtml('관리자')}</strong> ${manager}
-        <button type="button" id="mustReadBtn" style="background:#b00020; color:#fff; padding:6px 10px; font-size:13px;">${biHtml('근무자 필독!')}</button>
-      </div>
-      <div style="margin-top:8px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
+      <button type="button" id="mustReadBtn" class="${seen ? '' : 'must-glow'}" style="background:#b00020; color:#fff; padding:8px 12px; font-size:15px; border-radius:8px;">${biHtml('근무자 필독!')}${seen ? '' : `<span class="desc-badge">${escHtml(trText('새 안내') || '새 안내')}</span>`}</button>
+      <div style="margin-top:10px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
+      <div style="margin-top:8px;"><strong>${biHtml('챗봇 하루')} (${biHtml('업무 도우미')})</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#6B2C91;">http://pf.kakao.com/_xmxdCbs</a></div>
+      <div style="margin-top:8px;"><strong>${biHtml('관리자 이름')}</strong> ${manager}</div>
       <div style="margin-top:8px;"><strong>${biHtml('관리자 전화번호')}</strong> ${phoneHtml}<div style="color:#5c3d78; font-size:13px;">${biHtml('고객센터에서 해결 안되고, 점장님이 해결해야할 문제만')}</div></div>
-      <div id="mustRead" style="margin-top:10px; padding:12px; background:#fff4f4; border:2px solid #b00020; border-radius:8px; color:#7a0015; line-height:1.55;">
+      <div id="mustRead" class="hidden" style="margin-top:10px; padding:12px; background:#fff4f4; border:2px solid #b00020; border-radius:8px; color:#7a0015; line-height:1.55;">
         <p style="margin:0 0 10px; font-weight:800; text-align:center;">※ ${biHtml('업무원칙')} ※</p>
         <p style="margin:0 0 10px; font-weight:800;">${biHtml('모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!')}</p>
         <p style="margin:0 0 10px; font-weight:800;"><span style="display:inline-block; background:#f5a623; color:#3a2500; border-radius:6px; padding:2px 6px; margin-right:6px;">⚠️ 주의</span>${biHtml('미성년자 술, 담배 판매 주의! 모든 구매자는 신분증을 확인합니다!(주민등록증, 운전면허증, 전자신분증 QR코드). 신분증 확인 거부나 인증이 안되는 신분증일 경우 꼭! 고객센터 통화 후 판매하세요.(추측, 예측 판매 절대 금지!)')}</p>
         <p style="margin:0 0 10px; font-weight:800;"><span style="display:inline-block; background:#b00020; color:#fff; border-radius:6px; padding:2px 6px; margin-right:6px;">🚨 경고</span>${biHtml('본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.')}</p>
-        <p style="margin:0 0 8px;"><strong>${biHtml('챗봇 하루')}:</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#b00020;">http://pf.kakao.com/_xmxdCbs</a> ${biHtml('등록해서 업무에 활용하세요!')}</p>
+        <p style="margin:0 0 8px; font-weight:800;">${biHtml('챗봇 하루 등록방법')}</p>
+        <p style="margin:0 0 8px;">${biHtml('등록해서 업무에 활용하세요!')}</p>
         <img src="cu-chatbot-auth.png" alt="CU챗봇하루 인증방법" style="width:100%; border-radius:8px; display:block;">
       </div>
     </div>`;
   document.getElementById('mustReadBtn').onclick = () => {
-    document.getElementById('mustRead').classList.toggle('hidden');
+    const box = document.getElementById('mustRead');
+    const opening = box.classList.contains('hidden');
+    box.classList.toggle('hidden');
+    if (!opening) return;
+    markMustSeen();
+    const btn = document.getElementById('mustReadBtn');
+    btn.classList.remove('must-glow');
+    const badge = btn.querySelector('.desc-badge');
+    if (badge) badge.remove();
   };
 }
 
@@ -2308,6 +2329,17 @@ function markDescSeen(id) {
   const seen = descSeenSet();
   seen.add(String(id));
   try { localStorage.setItem(descSeenKey(), JSON.stringify([...seen])); } catch (e) {}
+}
+function mustSeenKey() {
+  const date = (reportDate && reportDate.value) || koreaNow().date;
+  return 'cu-must-seen_' + date;
+}
+function mustSeen() {
+  try { return JSON.parse(localStorage.getItem(mustSeenKey()) || '[]').indexOf('must') >= 0; }
+  catch (e) { return false; }
+}
+function markMustSeen() {
+  try { localStorage.setItem(mustSeenKey(), JSON.stringify(['must'])); } catch (e) {}
 }
 function renderChecklist() {
   if (entryGaps().length) {
