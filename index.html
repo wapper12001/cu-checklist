@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v210">
+<meta name="cu-version" content="v220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,18 +144,22 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v210 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
+  <h1>CU 점포 체크리스트 v220 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기"><img src="apple-touch-icon.png" alt=""></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
   <div id="reportScreen">
     <div class="card">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+      <div id="testBar" class="hidden" style="display:flex; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn-primary" id="testClockBtn" style="flex:1; margin:0;" data-ko="테스트 출근">테스트 출근</button>
+        <button type="button" class="btn-secondary" id="testEndBtn" style="margin:0; white-space:nowrap;" data-ko="테스트 끝내기">테스트 끝내기</button>
+      </div>
+      <div id="clockRow" style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
         <button class="btn-primary" id="clockInBtn" type="button" style="flex:1; margin:0;">출근 (QR 스캔)</button>
         <div class="qr-help">
-          <button type="button" class="btn btn-secondary" id="qrHelpBtn" style="margin:0; white-space:nowrap;">상세보기</button>
+          <button type="button" class="btn btn-secondary desc-new" id="qrHelpBtn" style="margin:0; white-space:nowrap; padding:4px 8px; font-size:12px;"><span data-ko="스캔방법">스캔방법</span><span class="desc-badge" id="scanHelpBadge" data-ko="새 안내">새 안내</span></button>
           <div class="qr-help-pop">
-            <p data-ko="포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔" style="margin:0 0 8px; font-size:14px; line-height:1.45; color:#333;"></p>
+            <p data-ko="CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고&#10;STEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기" style="margin:0 0 8px; font-size:14px; line-height:1.45; color:#333;"></p>
             <img src="cu-clock-qr.png" alt="근무자 인증 QR 스캔 방법">
           </div>
         </div>
@@ -295,6 +299,7 @@ if (document.documentElement.classList.contains('inapp')) {
     <div id="storeDetail" class="hidden">
       <div class="card">
         <h4 style="margin-top:0;" id="detailTitle">점포 정보</h4>
+        <button type="button" class="btn-primary" id="workTestBtn" style="width:100%; margin-bottom:12px;">근무 테스트</button>
         <label>근무자 코드</label>
         <input type="text" id="detailCode" placeholder="근무자가 입력할 숫자">
         <label style="margin-top:8px;">점장</label>
@@ -552,6 +557,11 @@ const I18N = {
     '특이사항, 전달사항, 오늘의 사건 사고 등을 남겨주세요.': 'Ghi việc bất thường, việc cần chuyển, sự cố trong ngày.',
     '전체 보고서 전송': 'Gửi báo cáo cả ca',
     '상세보기': 'Xem chi tiết',
+    '스캔방법': 'Cách quét',
+    '새 근무로 바꿉니다. 출근 보고와 체크리스트를 처음부터 합니다. 앞 근무는 남습니다.': 'Đổi sang ca mới. Chấm công và danh sách việc làm lại từ đầu. Ca trước vẫn được giữ.',
+    '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.': 'Mở lại ca này. Ca trước vẫn được giữ.',
+    '테스트 출근': 'Chấm công thử',
+    '테스트 끝내기': 'Kết thúc thử',
     '새 안내': 'Hướng dẫn mới',
     '완료': 'Xong',
     '메모': 'Ghi chú',
@@ -560,6 +570,7 @@ const I18N = {
     '문자': 'Tin nhắn',
     '사진이 없습니다.': 'Chưa có ảnh.',
     '관리자': 'Quản lý',
+    '관리자 이름': 'Tên quản lý',
     '관리자 전화번호': 'Số điện thoại quản lý',
     '전화번호': 'Số điện thoại',
     'CU고객센터': 'Tổng đài CU',
@@ -567,6 +578,7 @@ const I18N = {
     '고객센터에서 해결 안되고, 점장님이 해결해야할 문제만': 'Chỉ việc chủ cửa phải giải quyết khi tổng đài không xử lý được',
     '근무자 필독!': 'Nhân viên phải đọc!',
     '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔': 'Màn hình chính POS, chọn biểu tượng QR. Quét QR xác nhận nhân viên bên phải bằng camera điện thoại.',
+    'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기': 'Chạm QR nhỏ trên màn hình tên CU School Chatbot.\nSTEP2. Quét mã QR xác nhận nhân viên ở mục xác nhận nhân viên CU Chatbot Haru.',
     '가격표, +1 쇼카드 없는 상품 5개 이상 찾아서 보고해 주세요.': 'Tìm từ 5 sản phẩm trở lên thiếu bảng giá hoặc thẻ +1 rồi báo cáo.',
     '미등록': 'Chưa đăng ký',
     '시재점검': 'Kiểm tiền',
@@ -617,6 +629,8 @@ const I18N = {
     '모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!': 'Mọi việc tuyệt đối không làm theo đoán. Nhất định phải xác nhận sự thật rồi mới làm.',
     '본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.': 'Người giả nhân viên trụ sở, gia đình chủ hoặc người quen đều là lừa đảo. Có nhiều kiểu lừa thẻ Google Play, phiếu quà, cho vay tiền mặt. Gặp họ thì gọi tổng đài để xác nhận.',
     '챗봇 하루': 'Chatbot Haru',
+    '업무 도우미': 'Trợ lý công việc',
+    '챗봇 하루 등록방법': 'Cách đăng ký Chatbot Haru',
     '등록해서 업무에 활용하세요!': 'Hãy đăng ký và dùng cho công việc!',
     '입고·진열 확인': 'Xác nhận nhận hàng và bày hàng',
     '진열 위치를 모르면 점장님에게 전화하세요. 아무 데나 진열하지 마세요.': 'Không biết chỗ bày thì gọi chủ cửa hàng. Không được bày tùy tiện.',
@@ -692,6 +706,11 @@ const I18N = {
     '특이사항, 전달사항, 오늘의 사건 사고 등을 남겨주세요.': 'ထူးခြားချက်၊ လွှဲပြောင်းရန်နှင့် ယနေ့ဖြစ်ရပ်ကို ရေးပါ။',
     '전체 보고서 전송': 'တစ်နေ့လုံး အစီရင်ခံစာ ပို့ရန်',
     '상세보기': 'အသေးစိတ်',
+    '스캔방법': 'စကန်နည်း',
+    '새 근무로 바꿉니다. 출근 보고와 체크리스트를 처음부터 합니다. 앞 근무는 남습니다.': 'အလုပ်အသစ်သို့ ပြောင်းသည်။ အလုပ်တက်မှတ်တမ်းနှင့် စစ်ဆေးစာရင်းကို အစမှ ပြန်လုပ်ရသည်။ အရင်အလုပ် မှတ်တမ်း မပျက်ပါ။',
+    '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.': 'ဒီအလုပ်မှတ်တမ်းကို ပြန်ဖွင့်သည်။ အရင်အလုပ် မှတ်တမ်း မပျက်ပါ။',
+    '테스트 출근': 'စမ်းအလုပ်တက်',
+    '테스트 끝내기': 'စမ်းသပ်မှုပြီး',
     '새 안내': 'လမ်းညွှန်သစ်',
     '완료': 'ပြီးပါပြီ',
     '메모': 'မှတ်ချက်',
@@ -700,6 +719,7 @@ const I18N = {
     '문자': 'စာတို',
     '사진이 없습니다.': 'ဓာတ်ပုံမရှိပါ။',
     '관리자': 'မန်နေဂျာ',
+    '관리자 이름': 'မန်နေဂျာအမည်',
     '관리자 전화번호': 'မန်နေဂျာ ဖုန်းနံပါတ်',
     '전화번호': 'ဖုန်းနံပါတ်',
     'CU고객센터': 'CU ဖောက်သည်ဌာန',
@@ -707,6 +727,7 @@ const I18N = {
     '고객센터에서 해결 안되고, 점장님이 해결해야할 문제만': 'ဖောက်သည်ဌာနက မဖြေရှင်းနိုင်၍ ဆိုင်ပိုင်ရှင် ဖြေရှင်းရမည့်ကိစ္စသာ',
     '근무자 필독!': 'ဝန်ထမ်း ဖတ်ရမည်!',
     '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔': 'POS ပင်မမျက်နှာပြင်တွင် QR အိုင်ကွန်ကို ရွေးပါ။ ညာဘက် ဝန်ထမ်းအတည်ပြု QR ကို ဖုန်းကင်မရာဖြင့် စကန်ဖတ်ပါ။',
+    'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기': 'CU School Chatbot ဟု ပြထားသော မျက်နှာပြင်၏ QR အသေးကို နှိပ်ပါ။\nSTEP2. CU ချတ်ဘော့ ဟာရူ ဝန်ထမ်းအတည်ပြု၏ ဝန်ထမ်းအတည်ပြု QR ကုဒ်ကို စကန်ဖတ်ပါ။',
     '가격표, +1 쇼카드 없는 상품 5개 이상 찾아서 보고해 주세요.': 'စျေးနှုန်းတံဆိပ် သို့မဟုတ် +1 ကတ်မပါသော ပစ္စည်း ၅ ခုနှင့်အထက် ရှာပြီး အစီရင်ခံပါ။',
     '미등록': 'မမှတ်ထားပါ',
     '시재점검': 'ငွေစာရင်းစစ်',
@@ -757,6 +778,8 @@ const I18N = {
     '모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!': 'အလုပ်တိုင်းကို ခန့်မှန်းပြီး မလုပ်ရ။ အမှန်ဖြစ်မဖြစ် စစ်ပြီးမှ လုပ်ပါ။',
     '본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.': 'ရုံးဝန်ထမ်း၊ ဆိုင်ပိုင်ရှင်မိသားစု၊ အသိအကျွမ်းဟန်ဆောင်သူအားလုံး လိမ်လည်မှုဖြစ်သည်။ Google Play ကတ်၊ လက်ဆောင်ဘောက်ချာ၊ ငွေချေးခြင်း လိမ်လည်မှုများရှိသည်။ ဒီလိုလူလာလျှင် ဖောက်သည်ဌာနသို့ ဖုန်းဆက်စစ်ပါ။',
     '챗봇 하루': 'ချတ်ဘော့ ဟာရူ',
+    '업무 도우미': 'အလုပ်အကူ',
+    '챗봇 하루 등록방법': 'ချတ်ဘော့ ဟာရူ မှတ်ပုံတင်နည်း',
     '등록해서 업무에 활용하세요!': 'မှတ်ပုံတင်ပြီး အလုပ်တွင် သုံးပါ!',
     '입고·진열 확인': 'ကုန်လက်ခံနှင့် ခင်းကျင်းအတည်ပြု',
     '진열 위치를 모르면 점장님에게 전화하세요. 아무 데나 진열하지 마세요.': 'နေရာမသိရင် ဆိုင်ပိုင်ရှင်ကို ဖုန်းဆက်ပါ။ ကြိုက်သလို မခင်းရ။',
@@ -1196,12 +1219,26 @@ function acceptPeriodAsk() {
   periodAsk = '';
   document.getElementById('periodAsk').classList.add('hidden');
   if (!next) return;
+  const prevPeriod = workPeriod.value.trim();
+  const shiftNow = shiftSelect.value;
+  if (prevPeriod && next !== prevPeriod && blockHasWork(shiftNow, prevPeriod)) {
+    const target = blockSaved(shiftNow, next);
+    const msg = target
+      ? '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.'
+      : '새 근무로 바꿉니다. 출근 보고와 체크리스트를 처음부터 합니다. 앞 근무는 남습니다.';
+    if (!confirm(askLine(msg))) {
+      restorePeriodSelects();
+      return;
+    }
+    saveProgress();
+  }
   const parts = next.split('-');
   periodSilent = true;
   workStart.value = parts[0];
   workEnd.value = parts[1];
   workPeriod.value = next;
   periodSilent = false;
+  if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
   refreshPeriodButton();
   if (nameLock) return;
   onIdentityInput();
@@ -1715,42 +1752,64 @@ function updateManagerInfo(d) {
   const manager = esc(d.manager || '미등록');
   const phone = esc(d.phone || '미등록');
   const phoneHtml = d.phone ? `<a href="tel:${esc(d.phone)}" style="color:#6B2C91;">${phone}</a>` : phone;
+  const seen = mustSeen();
   storeInfo.innerHTML = `
     <div style="margin-top:12px; padding:12px; background:#f6f1fa; border:1px solid #6B2C91; border-radius:8px; font-size:15px;">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <strong>${biHtml('관리자')}</strong> ${manager}
-        <button type="button" id="mustReadBtn" style="background:#b00020; color:#fff; padding:6px 10px; font-size:13px;">${biHtml('근무자 필독!')}</button>
-      </div>
-      <div style="margin-top:8px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
+      <button type="button" id="mustReadBtn" class="btn btn-secondary${seen ? '' : ' desc-new'}" style="padding:4px 8px; font-size:12px;">${biHtml('근무자 필독!')}${seen ? '' : `<span class="desc-badge">${escHtml(trText('새 안내') || '새 안내')}</span>`}</button>
+      <div style="margin-top:10px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
+      <div style="margin-top:8px;"><strong>${biHtml('챗봇 하루')} (${biHtml('업무 도우미')})</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#6B2C91;">http://pf.kakao.com/_xmxdCbs</a></div>
+      <div style="margin-top:8px;"><strong>${biHtml('관리자 이름')}</strong> ${manager}</div>
       <div style="margin-top:8px;"><strong>${biHtml('관리자 전화번호')}</strong> ${phoneHtml}<div style="color:#5c3d78; font-size:13px;">${biHtml('고객센터에서 해결 안되고, 점장님이 해결해야할 문제만')}</div></div>
-      <div id="mustRead" style="margin-top:10px; padding:12px; background:#fff4f4; border:2px solid #b00020; border-radius:8px; color:#7a0015; line-height:1.55;">
+      <div id="mustRead" class="${seen ? '' : 'hidden'}" style="margin-top:10px; padding:12px; background:#fff4f4; border:2px solid #b00020; border-radius:8px; color:#7a0015; line-height:1.55;">
         <p style="margin:0 0 10px; font-weight:800; text-align:center;">※ ${biHtml('업무원칙')} ※</p>
         <p style="margin:0 0 10px; font-weight:800;">${biHtml('모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!')}</p>
         <p style="margin:0 0 10px; font-weight:800;"><span style="display:inline-block; background:#f5a623; color:#3a2500; border-radius:6px; padding:2px 6px; margin-right:6px;">⚠️ 주의</span>${biHtml('미성년자 술, 담배 판매 주의! 모든 구매자는 신분증을 확인합니다!(주민등록증, 운전면허증, 전자신분증 QR코드). 신분증 확인 거부나 인증이 안되는 신분증일 경우 꼭! 고객센터 통화 후 판매하세요.(추측, 예측 판매 절대 금지!)')}</p>
         <p style="margin:0 0 10px; font-weight:800;"><span style="display:inline-block; background:#b00020; color:#fff; border-radius:6px; padding:2px 6px; margin-right:6px;">🚨 경고</span>${biHtml('본사 직원, 점주 가족, 지인 사칭은 모두 사기입니다. 구글플레이카드, 상품권, 현금 빌려주기 등 사기 유형이 많습니다. 이런 사람들 점포에 오면 고객센터에 전화해서 확인하세요.')}</p>
-        <p style="margin:0 0 8px;"><strong>${biHtml('챗봇 하루')}:</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#b00020;">http://pf.kakao.com/_xmxdCbs</a> ${biHtml('등록해서 업무에 활용하세요!')}</p>
+        <p style="margin:0 0 8px; font-weight:800;">${biHtml('챗봇 하루 등록방법')}</p>
+        <p style="margin:0 0 8px;">${biHtml('등록해서 업무에 활용하세요!')}</p>
         <img src="cu-chatbot-auth.png" alt="CU챗봇하루 인증방법" style="width:100%; border-radius:8px; display:block;">
       </div>
     </div>`;
   document.getElementById('mustReadBtn').onclick = () => {
-    document.getElementById('mustRead').classList.toggle('hidden');
+    const box = document.getElementById('mustRead');
+    if (!box.classList.contains('hidden')) return;
+    box.classList.remove('hidden');
+    markMustSeen();
+    const btn = document.getElementById('mustReadBtn');
+    btn.classList.remove('desc-new');
+    const badge = btn.querySelector('.desc-badge');
+    if (badge) badge.remove();
   };
 }
 
 shiftSelect.onchange = () => {
   const prev = shiftSelect.dataset.prev || '';
+  const next = shiftSelect.value;
   if (!guardField('shift')) {
     shiftSelect.value = prev;
     return;
   }
+  const period = workPeriod.value.trim();
+  if (prev && next !== prev && blockHasWork(prev, period)) {
+    shiftSelect.value = prev;
+    saveProgress();
+    const target = blockSaved(next, period);
+    const msg = target
+      ? '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.'
+      : '새 근무로 바꿉니다. 출근 보고와 체크리스트를 처음부터 합니다. 앞 근무는 남습니다.';
+    if (!confirm(askLine(msg))) return;
+    shiftSelect.value = next;
+  }
   shiftSelect.dataset.prev = shiftSelect.value;
+  if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
   renderChecklist();
   checkAllDone();
   saveResume();
   checkVersionAtStart();
+  paintScanHelp();
 };
 function clockReady() {
-  return !!(clockInRecord && clockInRecord.at && clockInRecord.sent);
+  return !!(clockInRecord && clockInRecord.at && clockInRecord.sent && clockFits(clockInRecord));
 }
 function gapMessage(gap) {
   if (gap === 'scan') return '출근 QR을 스캔하세요.';
@@ -1763,7 +1822,7 @@ function gapMessage(gap) {
   return '';
 }
 function firstGap() {
-  if (!clockInRecord || !clockInRecord.at) return 'scan';
+  if (!clockInRecord || !clockInRecord.at || !clockFits(clockInRecord)) return 'scan';
   if (!clockInRecord.sent) return 'report';
   if (!currentStore) return '';
   if (!document.querySelector('input[name="workType"]:checked')) return 'type';
@@ -2113,7 +2172,10 @@ function progressForCurrent() {
   const rows = personRecords().filter(row => row.shift === shiftSelect.value);
   const exact = rows.find(row => (row.data.period || '').trim() === period);
   if (exact) return exact.data;
-  if (rows.length === 1) return rows[0].data;
+  if (rows.length === 1) {
+    const only = (rows[0].data.period || '').trim();
+    if (!only || only === period) return rows[0].data;
+  }
   return null;
 }
 function saveProgress() {
@@ -2309,6 +2371,17 @@ function markDescSeen(id) {
   seen.add(String(id));
   try { localStorage.setItem(descSeenKey(), JSON.stringify([...seen])); } catch (e) {}
 }
+function mustSeenKey() {
+  const date = (reportDate && reportDate.value) || koreaNow().date;
+  return 'cu-must-open_' + date;
+}
+function mustSeen() {
+  try { return JSON.parse(localStorage.getItem(mustSeenKey()) || '[]').indexOf('must') >= 0; }
+  catch (e) { return false; }
+}
+function markMustSeen() {
+  try { localStorage.setItem(mustSeenKey(), JSON.stringify(['must'])); } catch (e) {}
+}
 function renderChecklist() {
   if (entryGaps().length) {
     showEntryGaps();
@@ -2339,9 +2412,7 @@ function renderChecklist() {
   const saved = loadProgress();
   adoptClock(saved && saved.clockIn);
   if (switched && !saved) {
-    const nameNow = staffName.value.trim();
-    const keepClock = clockInRecord && clockInRecord.at && (!clockInRecord.name || clockInRecord.name === nameNow);
-    if (!keepClock) clockInRecord = null;
+    if (!(clockInRecord && clockFits(clockInRecord))) clockInRecord = null;
     sessionReported = {};
     extraReported = {};
     const memo = document.getElementById('dayMemo');
@@ -2382,8 +2453,9 @@ function renderChecklist() {
       desc = '지정 휴게장소: 시식대 의자, 오피스나 창고 의자, 외부 시식대 의자.\n지정 휴게 장소 밖에서는 쉬지 않습니다.\n카운터에서 휴식하거나 휴대폰을 쓰지 않습니다.\n휴대폰 등 업무 외 행동은 휴게장소에서 합니다.';
     }
     if (isClockItem(item.title)) {
-      const how = '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔';
-      const rest = (desc || '').replace(how, '').split('\n').map(line => line.trim()).filter(line => {
+      const how = 'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기';
+      const oldHow = '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔';
+      const rest = (desc || '').replace(how, '').replace(oldHow, '').split('\n').map(line => line.trim()).filter(line => {
         const t = line.replace(/\s/g, '');
         return t && !t.includes('명찰') && !t.includes('영찰') && !(t.includes('바코드') && t.includes('스캔'));
       }).join('\n');
@@ -4147,31 +4219,40 @@ function stampClockIdentity() {
   if (!clockInRecord || !clockInRecord.at) return;
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
+  const shift = shiftSelect.value;
   if (namesConflict(clockInRecord.name, name)) return;
+  if (clockInRecord.period && period && clockInRecord.period !== period) return;
+  if (clockInRecord.shift && shift && clockInRecord.shift !== shift) return;
   let changed = false;
   if (name && clockInRecord.name !== name) { clockInRecord.name = name; changed = true; }
-  if (period && clockInRecord.period !== period) { clockInRecord.period = period; changed = true; }
+  if (period && !clockInRecord.period) { clockInRecord.period = period; changed = true; }
+  if (shift && !clockInRecord.shift) { clockInRecord.shift = shift; changed = true; }
   if (changed) writeClockLock(clockInRecord);
 }
 function recallClock() {
+  let result = null;
   if (clockInRecord && clockInRecord.at) {
-    if (clockFits(clockInRecord)) return clockInRecord;
-    clockInRecord = null;
+    if (clockFits(clockInRecord)) result = clockInRecord;
+    else clockInRecord = null;
   }
-  if (!currentStore || !reportDate.value) return null;
-  const prefix = 'cuclock_' + currentStore + '_';
-  const date = reportDate.value;
-  let found = null;
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (!k || k.indexOf(prefix) !== 0 || k.indexOf('_' + date) < 0) continue;
-    const row = readStore(k);
-    if (!clockFits(row)) continue;
-    found = preferClock(found, row);
+  if (!result && currentStore && reportDate.value) {
+    const prefix = 'cuclock_' + currentStore + '_';
+    const date = reportDate.value;
+    let found = null;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(prefix) !== 0 || k.indexOf('_' + date) < 0) continue;
+      const row = readStore(k);
+      if (!clockFits(row)) continue;
+      found = preferClock(found, row);
+    }
+    if (found) {
+      clockInRecord = found;
+      result = found;
+    }
   }
-  if (!found) return null;
-  clockInRecord = found;
-  return found;
+  paintScanHelp();
+  return result;
 }
 function preferClock(a, b) {
   if (!a || !a.at) return b && b.at ? b : null;
@@ -4237,7 +4318,7 @@ function adoptClock(savedClock) {
   let picked = earlierClock(locked, saved);
   picked = earlierClock(picked, memory);
   if (!picked) {
-    if (clockInRecord && clockInRecord.name && name && clockInRecord.name !== name) clockInRecord = null;
+    if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
     return null;
   }
   picked = Object.assign({}, picked, {
@@ -4257,10 +4338,32 @@ function clockFits(row) {
   if (row.store && currentStore && row.store !== currentStore) return false;
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
+  const shift = shiftSelect.value;
   if (namesConflict(row.name, name)) return false;
+  if (row.shift && shift && row.shift !== shift) return false;
+  if (row.period && period && row.period !== period) return false;
   if (!name && !period) return !row.name && !row.period;
   if (!name && row.name) return false;
   return true;
+}
+function askLine(ko) {
+  const extra = trText(ko);
+  return extra ? ko + '\n' + extra : ko;
+}
+function blockSaved(shift, period) {
+  const name = staffName.value.trim();
+  if (!name || !shift || !period) return null;
+  return personRecords().find(row => row.shift === shift && (row.data.period || '').trim() === period) || null;
+}
+function blockHasWork(shift, period) {
+  if (!shift || !period) return false;
+  const row = blockSaved(shift, period);
+  if (row && row.data) {
+    const items = row.data.items || {};
+    const any = Object.keys(items).some(id => items[id] && (items[id].done || items[id].reported));
+    if (any || (row.data.clockIn && row.data.clockIn.at)) return true;
+  }
+  return !!(clockInRecord && clockInRecord.at && clockInRecord.period === period && (!clockInRecord.shift || clockInRecord.shift === shift));
 }
 function paintClock(at) {
   if (!(clockInRecord && clockInRecord.sent)) return;
@@ -4303,6 +4406,7 @@ async function finishClockIn(code) {
       paintClock(existing.at);
       alert('이미 ' + existing.at + '에 출근했습니다.');
     } else offerClockSend();
+    paintScanHelp();
     return;
   }
   clockInRecord = {
@@ -4311,11 +4415,13 @@ async function finishClockIn(code) {
     store: currentStore || '',
     date: (reportDate && reportDate.value) || koreaNow().date,
     name: staffName.value.trim(),
-    shift: shiftSelect.value
+    shift: shiftSelect.value,
+    period: workPeriod.value.trim()
   };
   writeClockLock(clockInRecord);
   showClockIn();
   paintClock(clockInRecord.at);
+  paintScanHelp();
   saveProgress();
   syncDoneBorders();
   checkAllDone();
@@ -4331,6 +4437,24 @@ async function loadJsQR() {
     document.head.appendChild(s);
   });
 }
+function paintScanHelp() {
+  const box = document.querySelector('.qr-help');
+  const btn = document.getElementById('qrHelpBtn');
+  const badge = document.getElementById('scanHelpBadge');
+  const done = !!(clockInRecord && clockInRecord.at);
+  if (box) {
+    box.classList.toggle('hidden', done);
+    if (done) {
+      box.classList.remove('open');
+      box.classList.add('closed');
+    }
+  }
+  if (done) return;
+  let seen = false;
+  try { seen = localStorage.getItem('cu-scan-help_' + koreaNow().date) === '1'; } catch (e) {}
+  if (btn) btn.classList.toggle('desc-new', !seen);
+  if (badge) badge.classList.toggle('hidden', seen);
+}
 document.getElementById('qrHelpBtn').onclick = (e) => {
   e.preventDefault();
   e.stopPropagation();
@@ -4338,7 +4462,12 @@ document.getElementById('qrHelpBtn').onclick = (e) => {
   const showing = box.classList.contains('open') || (box.matches(':hover') && !box.classList.contains('closed'));
   box.classList.toggle('open', !showing);
   box.classList.toggle('closed', showing);
+  if (!showing) {
+    try { localStorage.setItem('cu-scan-help_' + koreaNow().date, '1'); } catch (err) {}
+    paintScanHelp();
+  }
 };
+paintScanHelp();
 document.querySelector('.qr-help-pop').onclick = (e) => {
   e.preventDefault();
   e.stopPropagation();
@@ -4548,6 +4677,96 @@ async function enterAdmin() {
   refreshAdminStoreSelect();
   saveAdminView({ on: true, screen: 'admin', store: '', shift: '', draft: null });
 }
+let testMode = false;
+function beginWorkTest() {
+  const name = document.getElementById('adminStoreSelect').value;
+  if (!name || !allData[name]) { alert('점포를 선택하세요.'); return; }
+  testMode = true;
+  adminScreen.classList.add('hidden');
+  editScreen.classList.add('hidden');
+  reportScreen.classList.remove('hidden');
+  const bottom = document.getElementById('bottomBar');
+  if (bottom) bottom.classList.remove('hidden');
+  storeSelect.innerHTML = `<option value="${escAttr(name)}">${escHtml(name)}</option>`;
+  storeSelect.value = name;
+  onStoreChange();
+  const line = document.getElementById('storeNameLine');
+  const text = document.getElementById('storeNameText');
+  if (line) line.classList.remove('hidden');
+  if (text) text.textContent = name;
+  staffName.value = '테스트';
+  staffName.readOnly = true;
+  clockInRecord = null;
+  document.getElementById('testBar').classList.remove('hidden');
+  document.getElementById('clockRow').classList.add('hidden');
+  checklistContainer.innerHTML = '<div class="card">테스트 출근을 누른 뒤, 교육·수습·정식과 근무타입, 근무시간을 고르세요. 이 점포에 저장된 체크리스트가 나옵니다.</div>';
+}
+function testClockIn() {
+  if (!testMode) return;
+  staffName.value = '테스트';
+  if (clockInRecord && clockInRecord.at && clockInRecord.sent && clockFits(clockInRecord)) {
+    alert('이미 ' + clockInRecord.at + '에 출근했습니다.');
+    return;
+  }
+  clockInRecord = {
+    at: new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+    qr: 'TEST',
+    store: currentStore || '',
+    date: (reportDate && reportDate.value) || koreaNow().date,
+    name: '테스트',
+    shift: shiftSelect.value,
+    period: workPeriod.value.trim(),
+    sent: true
+  };
+  writeClockLock(clockInRecord);
+  showClockIn();
+  paintClock(clockInRecord.at);
+  paintScanHelp();
+  saveProgress();
+  renderChecklist();
+  syncDoneBorders();
+  checkAllDone();
+}
+function clearTestLocal(store) {
+  const encoded = encodeURIComponent('테스트');
+  const drop = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || k.indexOf(encoded) < 0) continue;
+    if (store && k.indexOf(store) < 0 && k.indexOf('prog_') !== 0 && k.indexOf('cuclock_') !== 0 && k.indexOf('sess_') !== 0) continue;
+    if (store && k.indexOf(store) < 0) continue;
+    drop.push(k);
+  }
+  drop.forEach(k => localStorage.removeItem(k));
+}
+async function clearTestRemote(store) {
+  if (!store) return;
+  const live = await supabase.from('checklist_items').select('id,title').eq('store_name', store).eq('shift_key', 'live');
+  if (!live.error && live.data) {
+    const ids = live.data.filter(row => String(row.title || '').split('|')[2] === '테스트').map(row => row.id);
+    if (ids.length) await supabase.from('checklist_items').delete().in('id', ids);
+  }
+  await supabase.from('pay_records').delete().eq('store_name', store).eq('worker_name', '테스트');
+}
+async function endWorkTest() {
+  const store = currentStore;
+  clearTestLocal(store);
+  try { await clearTestRemote(store); } catch (e) {}
+  testMode = false;
+  staffName.readOnly = false;
+  staffName.value = '';
+  clockInRecord = null;
+  workPeriod.value = '';
+  if (shiftSelect) shiftSelect.value = '';
+  document.getElementById('testBar').classList.add('hidden');
+  document.getElementById('clockRow').classList.remove('hidden');
+  const help = document.querySelector('.qr-help');
+  if (help) help.classList.remove('hidden');
+  checklistContainer.innerHTML = '';
+  reportScreen.classList.add('hidden');
+  adminScreen.classList.remove('hidden');
+  alert('테스트 기록을 지웠습니다.');
+}
 function captureDraft() {
   if (restoringAdmin || editScreen.classList.contains('hidden')) return;
   const blocks = [];
@@ -4687,6 +4906,9 @@ document.getElementById('detailSido').onchange = function() {
 document.getElementById('detailDistrict').onchange = function() {
   fillAreaSelect('detailDong', areaDongs(document.getElementById('detailSido').value, this.value), '', name => dongLabel(document.getElementById('detailSido').value, this.value, name));
 };
+document.getElementById('workTestBtn').onclick = beginWorkTest;
+document.getElementById('testClockBtn').onclick = testClockIn;
+document.getElementById('testEndBtn').onclick = endWorkTest;
 document.getElementById('adminStoreSelect').onchange = function() {
   const name = this.value;
   const detail = document.getElementById('storeDetail');
