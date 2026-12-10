@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v237">
+<meta name="cu-version" content="v238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v237 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v238 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -2501,17 +2501,8 @@ function renderChecklist() {
     if (!desc && (item.title || '').trim() === '휴식') {
       desc = '지정 휴게장소: 시식대 의자, 오피스나 창고 의자, 외부 시식대 의자.\n지정 휴게 장소 밖에서는 쉬지 않습니다.\n카운터에서 휴식하거나 휴대폰을 쓰지 않습니다.\n휴대폰 등 업무 외 행동은 휴게장소에서 합니다.';
     }
-    if (isClockItem(item.title)) {
-      const how = 'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기';
-      const oldHow = '포스 메인 화면 QR 코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔';
-      const rest = (desc || '').replace(how, '').replace(oldHow, '').split('\n').map(line => line.trim()).filter(line => {
-        const t = line.replace(/\s/g, '');
-        return t && !t.includes('명찰') && !t.includes('영찰') && !(t.includes('바코드') && t.includes('스캔'));
-      }).join('\n');
-      desc = rest ? how + '\n' + rest : how;
-    }
+    if (isClockItem(item.title)) desc = '';
     const descHtml = biHtml(desc);
-    const clockImg = isClockItem(item.title) ? '<img src="cu-clock-qr.png" alt="근무자 인증 QR 스캔 방법" style="width:100%; border-radius:8px; display:block; margin-top:8px;">' : '';
     const photoRow = needsPhoto(id) && !isClockItem(item.title) ? `
         <div class="btn-row">
           <button type="button" class="btn-photo">📷 ${biHtml('사진찍기')}</button>
@@ -2525,7 +2516,7 @@ function renderChecklist() {
         <div class="item-title"><span class="item-no">${index + 1}</span><span style="flex:1; min-width:0;">${biHtml(item.title)}</span>
           ${desc ? `<button class="btn btn-secondary${seenDesc.has(id) ? '' : ' desc-new'}" style="margin-left:8px; padding:4px 8px; font-size:12px;" data-action="toggle-desc">${biHtml('상세보기')}${seenDesc.has(id) ? '' : `<span class="desc-badge">${descBadge}</span>`}</button>` : ''}
         </div>
-        <div class="item-desc hidden" data-tr="${encodeURIComponent(desc)}">${descHtml}${clockImg}</div>
+        <div class="item-desc hidden" data-tr="${encodeURIComponent(desc)}">${descHtml}</div>
         <div class="done-check"><input type="checkbox" class="done-cb" ${ok ? 'checked' : ''}><span>${biHtml('완료')}</span><span class="done-time" id="done-time-${id}" style="white-space:pre-line;">${timeHtml(id, sv.reported && sv.reportedAt ? sv.reportedAt : '')}</span></div>
         ${isClockItem(item.title) ? clockDetailHtml() : ''}
         <label>${biHtml('메모')}</label><textarea>${sv.memo||''}</textarea>
