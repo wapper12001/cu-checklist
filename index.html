@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v236">
+<meta name="cu-version" content="v237">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v236 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v237 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1768,18 +1768,31 @@ function updateManagerInfo(d) {
   const esc = s => String(s).replace(/&/g, '&' + 'amp;').replace(/</g, '&' + 'lt;').replace(/>/g, '&' + 'gt;');
   const manager = esc(d.manager || '미등록');
   const phone = esc(d.phone || '미등록');
-  const phoneHtml = d.phone ? `<a href="tel:${esc(d.phone)}" style="color:#6B2C91;">${phone}</a>` : phone;
   const seen = mustSeen();
   storeInfo.innerHTML = `
-    <div style="margin-top:12px; padding:12px; background:#f6f1fa; border:1px solid #6B2C91; border-radius:8px; font-size:15px;">
+    <div style="margin-top:12px; padding:12px; background:#fff; border:1px solid #e4d7ee; border-radius:8px; font-size:15px; color:#333;">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" id="mustReadBtn" class="btn btn-secondary${seen ? '' : ' desc-new'}" style="padding:4px 8px; font-size:12px;">${biHtml('근무자 필독!')}${seen ? '' : `<span class="desc-badge">${escHtml(trText('새 안내') || '새 안내')}</span>`}</button>
         ${seen ? '' : `<span id="mustTouch" style="color:#6B2C91; font-weight:800; font-size:15px;">👈 ${biHtml('터치하세요')}</span>`}
       </div>
-      <div style="margin-top:10px;"><strong>${biHtml('CU고객센터')}</strong> <a href="tel:1577-3663" style="color:#6B2C91;">1577-3663</a><div style="color:#5c3d78; font-size:13px;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div></div>
-      <div style="margin-top:8px;"><strong>${biHtml('챗봇 하루')} (${biHtml('업무 도우미')})</strong> <a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#6B2C91;">http://pf.kakao.com/_xmxdCbs</a></div>
-      <div style="margin-top:8px;"><strong>${biHtml('관리자 이름')}</strong> ${manager}</div>
-      <div style="margin-top:8px;"><strong>${biHtml('관리자 전화번호')}</strong> ${phoneHtml}<div style="color:#5c3d78; font-size:13px;">${biHtml('고객센터에서 해결 안되고, 점장님이 해결해야할 문제만')}</div></div>
+      <div style="margin-top:14px;">
+        <div style="color:#6B2C91; font-weight:700; font-size:13px;">${biHtml('CU고객센터')}</div>
+        <div style="margin-top:2px; font-size:16px;"><a href="tel:1577-3663" style="color:#6B2C91; font-weight:400; text-decoration:none;">1577-3663</a></div>
+        <div style="margin-top:4px; color:#666; font-size:13px; font-weight:400; line-height:1.5;">${biHtml('365일 24시간 문의 가능 (멘트: 죄송합니다. 제가 정확히 몰라서 고객센터와 통화하면서 해결해 드리겠습니다.)')}</div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="color:#6B2C91; font-weight:700; font-size:13px;">${biHtml('챗봇 하루')} (${biHtml('업무 도우미')})</div>
+        <div style="margin-top:2px; font-size:16px; word-break:break-all;"><a href="http://pf.kakao.com/_xmxdCbs" target="_blank" rel="noopener" style="color:#6B2C91; font-weight:400;">http://pf.kakao.com/_xmxdCbs</a></div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="color:#6B2C91; font-weight:700; font-size:13px;">${biHtml('관리자 이름')}</div>
+        <div style="margin-top:2px; font-size:16px; font-weight:400;">${manager}</div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="color:#6B2C91; font-weight:700; font-size:13px;">${biHtml('관리자 전화번호')}</div>
+        <div style="margin-top:2px; font-size:16px;">${d.phone ? `<a href="tel:${esc(d.phone)}" style="color:#6B2C91; font-weight:400; text-decoration:none;">${phone}</a>` : phone}</div>
+        <div style="margin-top:4px; color:#666; font-size:13px; font-weight:400; line-height:1.5;">${biHtml('고객센터에서 해결 안되고, 점장님이 해결해야할 문제만')}</div>
+      </div>
       <div id="mustRead" class="${seen ? '' : 'hidden'}" style="margin-top:10px; padding:12px; background:#fff; border:1px solid #e4d7ee; border-radius:8px; color:#333; line-height:1.65; font-size:14px; font-weight:400;">
         <p style="margin:0 0 10px; font-weight:700; text-align:center; color:#6B2C91;">※ ${biHtml('업무원칙')} ※</p>
         <p style="margin:0 0 10px;">${biHtml('모든 업무는 추측, 예측 행동 절대 금지! 꼭! 사실 유무를 확인 후 행동 하세요!')}</p>
