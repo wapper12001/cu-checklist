@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v238">
+<meta name="cu-version" content="v239">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v238 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v239 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -2420,6 +2420,10 @@ function markDescSeen(id) {
   seen.add(String(id));
   try { localStorage.setItem(descSeenKey(), JSON.stringify([...seen])); } catch (e) {}
 }
+function breakDescQuiet(items, seenDesc) {
+  if (seenDesc.has('휴식')) return true;
+  return items.some(it => (it.title || '').trim() === '휴식' && seenDesc.has(String(it.id)));
+}
 function mustSeenKey() {
   const date = (reportDate && reportDate.value) || koreaNow().date;
   return 'cu-must-open_' + date;
@@ -2472,6 +2476,7 @@ function renderChecklist() {
   savedHasPhoto = {};
   const seenDesc = descSeenSet();
   const descBadge = escHtml(trText('새 안내') || '새 안내');
+  const breakQuiet = breakDescQuiet(items, seenDesc);
   checklistContainer.innerHTML = items.map((item, index) => {
     const id = String(item.id);
     const sv = (saved && saved.items && (saved.items[item.id] || saved.items[id])) || {};
@@ -2511,10 +2516,11 @@ function renderChecklist() {
         </div>
         <div class="photo-preview" id="photos-${id}"></div>
         <div class="miss-msg" id="miss-${id}"></div>` : '';
+    const descSeen = seenDesc.has(id) || ((item.title || '').trim() === '휴식' && breakQuiet);
     return `
       <div class="card item${ok ? ' done-item' : ''}" data-id="${id}" data-title="${escHtml(item.title)}" data-reported="${sv.reported ? '1' : '0'}" data-reported-at="${sv.reportedAt || ''}">
         <div class="item-title"><span class="item-no">${index + 1}</span><span style="flex:1; min-width:0;">${biHtml(item.title)}</span>
-          ${desc ? `<button class="btn btn-secondary${seenDesc.has(id) ? '' : ' desc-new'}" style="margin-left:8px; padding:4px 8px; font-size:12px;" data-action="toggle-desc">${biHtml('상세보기')}${seenDesc.has(id) ? '' : `<span class="desc-badge">${descBadge}</span>`}</button>` : ''}
+          ${desc ? `<button class="btn btn-secondary${descSeen ? '' : ' desc-new'}" style="margin-left:8px; padding:4px 8px; font-size:12px;" data-action="toggle-desc">${biHtml('상세보기')}${descSeen ? '' : `<span class="desc-badge">${descBadge}</span>`}</button>` : ''}
         </div>
         <div class="item-desc hidden" data-tr="${encodeURIComponent(desc)}">${descHtml}</div>
         <div class="done-check"><input type="checkbox" class="done-cb" ${ok ? 'checked' : ''}><span>${biHtml('완료')}</span><span class="done-time" id="done-time-${id}" style="white-space:pre-line;">${timeHtml(id, sv.reported && sv.reportedAt ? sv.reportedAt : '')}</span></div>
@@ -2548,6 +2554,17 @@ function renderChecklist() {
       desc.classList.toggle('hidden');
       if (!opening) return;
       markDescSeen(btn.closest('.item').dataset.id);
+      if ((btn.closest('.item').dataset.title || '').trim() === '휴식') {
+        markDescSeen('휴식');
+        checklistContainer.querySelectorAll('.item').forEach(el => {
+          if ((el.dataset.title || '').trim() !== '휴식') return;
+          const other = el.querySelector('[data-action="toggle-desc"]');
+          if (!other) return;
+          other.classList.remove('desc-new');
+          const otherBadge = other.querySelector('.desc-badge');
+          if (otherBadge) otherBadge.remove();
+        });
+      }
       btn.classList.remove('desc-new');
       const badge = btn.querySelector('.desc-badge');
       if (badge) badge.remove();
