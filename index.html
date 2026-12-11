@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v242">
+<meta name="cu-version" content="v243">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v242 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v243 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -442,7 +442,7 @@ if (document.documentElement.classList.contains('inapp')) {
   <div class="modal-content">
     <p id="stepText" style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 8px;"></p>
     <div id="stepTr" class="tr-sub hidden" style="margin:0 0 10px;"></div>
-    <button type="button" class="btn-primary" id="stepOk" style="width:100%;" data-ko="확인">확인</button>
+    <button type="button" class="btn-primary" id="stepOk" style="width:100%;">확인</button>
     <div id="stepScanHelp" class="hidden" style="margin-top:8px;">
       <button type="button" class="btn btn-secondary desc-new" id="qrHelpBtn" style="width:100%;"><span id="scanHelpLabel">스캔방법</span> <span class="desc-badge" id="scanHelpBadge">새 안내</span></button>
       <div id="stepLangRow" style="display:flex; justify-content:flex-end; gap:12px; margin-top:4px;">
@@ -676,6 +676,7 @@ const I18N = {
     '첫 사진을 지금 보내세요.': 'Hãy gửi ảnh đầu tiên ngay.',
     '출근 보고': 'Báo cáo vào ca',
     '출근 QR을 스캔하세요.': 'Hãy quét QR vào ca.',
+    '스캔하기': 'Quét',
     '출근 QR을 보고하세요.': 'Hãy gửi báo cáo QR vào ca.',
     '카메라를 열 수 없습니다. 카메라 권한을 허용한 뒤 다시 스캔하세요.': 'Không mở được camera. Hãy cho phép camera rồi quét lại.',
     '교육, 수습, 정식 중 하나를 고르세요.': 'Hãy chọn đào tạo, thử việc hoặc chính thức.',
@@ -830,6 +831,7 @@ const I18N = {
     '첫 사진을 지금 보내세요.': 'ပထမဓာတ်ပုံကို ယခုပို့ပါ။',
     '출근 보고': 'အလုပ်ဝင်အစီရင်ခံ',
     '출근 QR을 스캔하세요.': 'အလုပ်ဝင် QR ကို စကန်ဖတ်ပါ။',
+    '스캔하기': 'စကန်ဖတ်ရန်',
     '출근 QR을 보고하세요.': 'အလုပ်ဝင် QR ကို အစီရင်ခံပါ။',
     '카메라를 열 수 없습니다. 카메라 권한을 허용한 뒤 다시 스캔하세요.': 'ကင်မရာမဖွင့်နိုင်ပါ။ ကင်မရာခွင့်ပြုပြီး ပြန်စကန်ဖတ်ပါ။',
     '교육, 수습, 정식 중 하나를 고르세요.': 'သင်တန်း၊ အစမ်းခန့်၊ အတည်ပြု တစ်ခုကို ရွေးပါ။',
@@ -1896,7 +1898,7 @@ function openStep(act, text) {
   const ok = document.getElementById('stepOk');
   const usePhoto = act === 'camera' || act === 'rescan';
   if (photo) photo.classList.toggle('hidden', !usePhoto);
-  if (ok) ok.innerHTML = biHtml('확인');
+  if (ok) ok.innerHTML = act === 'scan' ? '스캔하기' : biHtml('확인');
   const scanHelp = document.getElementById('stepScanHelp');
   if (scanHelp) scanHelp.classList.toggle('hidden', act !== 'scan');
   if (act !== 'scan') {
@@ -4551,6 +4553,8 @@ function paintScanTr() {
   const tr = document.getElementById('stepTr');
   const helpTr = document.getElementById('stepScanTr');
   const label = document.getElementById('scanHelpLabel');
+  const ok = document.getElementById('stepOk');
+  const modal = document.getElementById('stepModal');
   if (tr) {
     tr.textContent = msg;
     tr.classList.toggle('hidden', !msg);
@@ -4560,6 +4564,10 @@ function paintScanTr() {
     helpTr.classList.toggle('hidden', !help);
   }
   if (label) label.textContent = method ? '스캔방법 / ' + method : '스캔방법';
+  if (ok && modal && modal.dataset.act === 'scan') {
+    const scanWord = dictLine(lang, '스캔하기');
+    ok.innerHTML = scanWord ? '스캔하기<div class="tr-sub">' + escHtml(scanWord) + '</div>' : '스캔하기';
+  }
   const vi = document.getElementById('stepLangVi');
   const my = document.getElementById('stepLangMy');
   if (vi) { vi.style.color = lang === 'vi' ? '#6B2C91' : '#888'; vi.style.fontWeight = lang === 'vi' ? '700' : '500'; vi.style.textDecoration = lang === 'vi' ? 'underline' : 'none'; }
