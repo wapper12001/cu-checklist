@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v239">
+<meta name="cu-version" content="v244">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v239 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v244 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -156,13 +156,6 @@ if (document.documentElement.classList.contains('inapp')) {
       </div>
       <div id="clockRow" style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
         <button class="btn-primary" id="clockInBtn" type="button" style="flex:1; margin:0;">출근 (QR 스캔)</button>
-        <div class="qr-help">
-          <button type="button" class="btn btn-secondary desc-new" id="qrHelpBtn" style="margin:0; white-space:nowrap; padding:4px 8px; font-size:12px;"><span data-ko="스캔방법">스캔방법</span><span class="desc-badge" id="scanHelpBadge" data-ko="새 안내">새 안내</span></button>
-          <div class="qr-help-pop">
-            <p data-ko="CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고&#10;STEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기" style="margin:0 0 8px; font-size:14px; line-height:1.45; color:#333;"></p>
-            <img src="cu-clock-qr.png" alt="근무자 인증 QR 스캔 방법">
-          </div>
-        </div>
       </div>
       <label data-ko="언어">언어</label>
       <select id="langSelect">
@@ -447,8 +440,21 @@ if (document.documentElement.classList.contains('inapp')) {
 </div>
 <div id="stepModal" class="modal hidden">
   <div class="modal-content">
-    <p id="stepText" style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 14px;"></p>
-    <button type="button" class="btn-primary" id="stepOk" style="width:100%;" data-ko="확인">확인</button>
+    <p id="stepText" style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 8px;"></p>
+    <div id="stepTr" class="tr-sub hidden" style="margin:0 0 10px;"></div>
+    <button type="button" class="btn-primary" id="stepOk" style="width:100%;">확인</button>
+    <div id="stepScanHelp" class="hidden" style="margin-top:8px;">
+      <button type="button" class="btn btn-secondary desc-new" id="qrHelpBtn" style="width:100%;"><span id="scanHelpLabel">스캔방법</span> <span class="desc-badge" id="scanHelpBadge">새 안내</span></button>
+      <div id="stepLangRow" style="display:flex; justify-content:flex-end; gap:12px; margin-top:4px;">
+        <button type="button" id="stepLangVi" style="background:transparent; border:0; padding:2px 0; margin:0; color:#888; font-size:12px; font-weight:500;">Tiếng Việt</button>
+        <button type="button" id="stepLangMy" style="background:transparent; border:0; padding:2px 0; margin:0; color:#888; font-size:12px; font-weight:500;">မြန်မာ</button>
+      </div>
+      <div id="stepScanBody" class="hidden" style="margin-top:8px;">
+        <p id="stepScanKo" style="margin:0 0 8px; font-size:14px; line-height:1.45; color:#333; font-weight:400;">CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고<br>STEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기</p>
+        <div id="stepScanTr" class="tr-sub hidden" style="margin:0 0 8px;"></div>
+        <img src="cu-clock-qr.png" alt="근무자 인증 QR 스캔 방법" style="width:100%; display:block; border-radius:8px;">
+      </div>
+    </div>
     <button type="button" class="btn-secondary hidden" id="stepPhoto" style="width:100%; margin-top:8px;" data-ko="사진으로 읽기">사진으로 읽기</button>
     <button type="button" class="btn-secondary" id="stepClose" style="width:100%; margin-top:8px;" data-ko="닫기">닫기</button>
   </div>
@@ -670,6 +676,7 @@ const I18N = {
     '첫 사진을 지금 보내세요.': 'Hãy gửi ảnh đầu tiên ngay.',
     '출근 보고': 'Báo cáo vào ca',
     '출근 QR을 스캔하세요.': 'Hãy quét QR vào ca.',
+    '스캔하기': 'Quét',
     '출근 QR을 보고하세요.': 'Hãy gửi báo cáo QR vào ca.',
     '카메라를 열 수 없습니다. 카메라 권한을 허용한 뒤 다시 스캔하세요.': 'Không mở được camera. Hãy cho phép camera rồi quét lại.',
     '교육, 수습, 정식 중 하나를 고르세요.': 'Hãy chọn đào tạo, thử việc hoặc chính thức.',
@@ -824,6 +831,7 @@ const I18N = {
     '첫 사진을 지금 보내세요.': 'ပထမဓာတ်ပုံကို ယခုပို့ပါ။',
     '출근 보고': 'အလုပ်ဝင်အစီရင်ခံ',
     '출근 QR을 스캔하세요.': 'အလုပ်ဝင် QR ကို စကန်ဖတ်ပါ။',
+    '스캔하기': 'စကန်ဖတ်ရန်',
     '출근 QR을 보고하세요.': 'အလုပ်ဝင် QR ကို အစီရင်ခံပါ။',
     '카메라를 열 수 없습니다. 카메라 권한을 허용한 뒤 다시 스캔하세요.': 'ကင်မရာမဖွင့်နိုင်ပါ။ ကင်မရာခွင့်ပြုပြီး ပြန်စကန်ဖတ်ပါ။',
     '교육, 수습, 정식 중 하나를 고르세요.': 'သင်တန်း၊ အစမ်းခန့်၊ အတည်ပြု တစ်ခုကို ရွေးပါ။',
@@ -897,6 +905,7 @@ if (langSelect) {
     reportLang = langSelect.value;
     localStorage.setItem('cu-report-lang', reportLang);
     applyStaticLang();
+    paintScanTr();
     refreshTranslatedPopups();
     if (currentStore && allData[currentStore]) updateManagerInfo(allData[currentStore]);
     if (shiftSelect.value) renderChecklist();
@@ -1883,14 +1892,25 @@ function openStep(act, text) {
   if (modalOpen('barcodeModal') || modalOpen('dressModal') || modalOpen('sendNowModal')) return;
   const msg = text || gapMessage(act);
   if (!msg) return;
-  if (!modal.classList.contains('hidden') && modal.dataset.act === act) return;
+  if (!modal.classList.contains('hidden') && modal.dataset.act === act) {
+    if (act === 'scan') paintScanTr();
+    return;
+  }
   modal.dataset.act = act;
-  document.getElementById('stepText').innerHTML = trBlock(msg);
+  document.getElementById('stepText').innerHTML = act === 'scan' ? escHtml(msg) : trBlock(msg);
   const photo = document.getElementById('stepPhoto');
   const ok = document.getElementById('stepOk');
   const usePhoto = act === 'camera' || act === 'rescan';
   if (photo) photo.classList.toggle('hidden', !usePhoto);
-  if (ok) ok.innerHTML = biHtml('확인');
+  if (ok) ok.innerHTML = act === 'scan' ? '스캔하기' : biHtml('확인');
+  const scanHelp = document.getElementById('stepScanHelp');
+  if (scanHelp) scanHelp.classList.toggle('hidden', act !== 'scan');
+  if (act !== 'scan') {
+    const body = document.getElementById('stepScanBody');
+    if (body) body.classList.add('hidden');
+  }
+  paintScanHelp();
+  paintScanTr();
   const close = document.getElementById('stepClose');
   const mustScan = act === 'scan' || act === 'report' || act === 'camera' || act === 'rescan';
   if (close) close.classList.toggle('hidden', mustScan);
@@ -4515,46 +4535,75 @@ async function loadJsQR() {
   });
 }
 function paintScanHelp() {
-  const box = document.querySelector('.qr-help');
   const btn = document.getElementById('qrHelpBtn');
   const badge = document.getElementById('scanHelpBadge');
-  const done = !!(clockInRecord && clockInRecord.at);
-  if (box) {
-    box.classList.toggle('hidden', done);
-    if (done) {
-      box.classList.remove('open');
-      box.classList.add('closed');
-    }
-  }
-  if (done) return;
   let seen = false;
   try { seen = localStorage.getItem('cu-scan-help_' + koreaNow().date) === '1'; } catch (e) {}
   if (btn) btn.classList.toggle('desc-new', !seen);
   if (badge) badge.classList.toggle('hidden', seen);
 }
+const SCAN_HELP_KO = 'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하고\nSTEP2. CU챗봇하루 근무자 인증의 근무자 인증용 QR코드 스캔하기';
+function scanTrLang() {
+  try { return localStorage.getItem('cu-scan-tr') || ''; } catch (e) { return ''; }
+}
+function scanButtonLang() {
+  const picked = scanTrLang();
+  if (picked === 'vi' || picked === 'my') return picked;
+  if (reportLang === 'vi' || reportLang === 'my') return reportLang;
+  return '';
+}
+function dictLine(lang, ko) {
+  return (lang && I18N[lang] && I18N[lang][ko]) || '';
+}
+function paintScanTr() {
+  const lang = scanTrLang();
+  const msg = dictLine(lang, '출근 QR을 스캔하세요.');
+  const help = dictLine(lang, SCAN_HELP_KO);
+  const method = dictLine(lang, '스캔방법');
+  const tr = document.getElementById('stepTr');
+  const helpTr = document.getElementById('stepScanTr');
+  const label = document.getElementById('scanHelpLabel');
+  const ok = document.getElementById('stepOk');
+  const modal = document.getElementById('stepModal');
+  if (tr) {
+    tr.textContent = msg;
+    tr.classList.toggle('hidden', !msg);
+  }
+  if (helpTr) {
+    helpTr.innerHTML = escHtml(help).replace(/\n/g, '<br>');
+    helpTr.classList.toggle('hidden', !help);
+  }
+  if (label) label.textContent = method ? '스캔방법 / ' + method : '스캔방법';
+  if (ok && modal && modal.dataset.act === 'scan') {
+    const scanWord = dictLine(scanButtonLang(), '스캔하기');
+    ok.innerHTML = scanWord ? '스캔하기<div class="tr-sub" style="color:#fff;font-weight:700;">' + escHtml(scanWord) + '</div>' : '스캔하기';
+  }
+  const vi = document.getElementById('stepLangVi');
+  const my = document.getElementById('stepLangMy');
+  if (vi) { vi.style.color = lang === 'vi' ? '#6B2C91' : '#888'; vi.style.fontWeight = lang === 'vi' ? '700' : '500'; vi.style.textDecoration = lang === 'vi' ? 'underline' : 'none'; }
+  if (my) { my.style.color = lang === 'my' ? '#6B2C91' : '#888'; my.style.fontWeight = lang === 'my' ? '700' : '500'; my.style.textDecoration = lang === 'my' ? 'underline' : 'none'; }
+}
+function pickScanTr(lang) {
+  const next = scanTrLang() === lang ? '' : lang;
+  try {
+    if (next) localStorage.setItem('cu-scan-tr', next);
+    else localStorage.removeItem('cu-scan-tr');
+  } catch (e) {}
+  paintScanTr();
+}
+document.getElementById('stepLangVi').onclick = () => pickScanTr('vi');
+document.getElementById('stepLangMy').onclick = () => pickScanTr('my');
 document.getElementById('qrHelpBtn').onclick = (e) => {
   e.preventDefault();
   e.stopPropagation();
-  const box = document.querySelector('.qr-help');
-  const showing = box.classList.contains('open') || (box.matches(':hover') && !box.classList.contains('closed'));
-  box.classList.toggle('open', !showing);
-  box.classList.toggle('closed', showing);
-  if (!showing) {
-    try { localStorage.setItem('cu-scan-help_' + koreaNow().date, '1'); } catch (err) {}
-    paintScanHelp();
-  }
+  const body = document.getElementById('stepScanBody');
+  if (!body) return;
+  const opening = body.classList.contains('hidden');
+  body.classList.toggle('hidden');
+  if (!opening) return;
+  try { localStorage.setItem('cu-scan-help_' + koreaNow().date, '1'); } catch (err) {}
+  paintScanHelp();
 };
-paintScanHelp();
-document.querySelector('.qr-help-pop').onclick = (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  const box = document.querySelector('.qr-help');
-  box.classList.remove('open');
-  box.classList.add('closed');
-};
-document.querySelector('.qr-help').addEventListener('mouseleave', () => {
-  document.querySelector('.qr-help').classList.remove('closed');
-});
 document.getElementById('clockInBtn').onclick = () => {
   recallClock();
   if (clockInRecord && clockInRecord.at && clockFits(clockInRecord)) {
@@ -4838,8 +4887,6 @@ async function endWorkTest() {
   if (shiftSelect) shiftSelect.value = '';
   document.getElementById('testBar').classList.add('hidden');
   document.getElementById('clockRow').classList.remove('hidden');
-  const help = document.querySelector('.qr-help');
-  if (help) help.classList.remove('hidden');
   checklistContainer.innerHTML = '';
   reportScreen.classList.add('hidden');
   adminScreen.classList.remove('hidden');
