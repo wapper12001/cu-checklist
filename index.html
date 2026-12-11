@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v249">
+<meta name="cu-version" content="v250">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -72,6 +72,8 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-size: 14px; 
 .edit-head { background: #F3E9F8; color: #6B2C91; display: flex; align-items: center; gap: 6px; padding: 10px 12px; font-weight: 700; }
 .edit-body { padding: 0 10px 10px; }
 .item-desc { font-size: 13px; color: #555; margin: 4px 0 8px; white-space: pre-wrap; }
+.desc-line { margin: 0 0 8px; }
+.desc-gap { height: 8px; }
 @keyframes desc-glow {
   0%, 100% { box-shadow: 0 0 0 0 rgba(107, 44, 145, 0.2); background: #fff; }
   50% { box-shadow: 0 0 0 4px rgba(107, 44, 145, 0.35); background: #ffe56a; }
@@ -146,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v249 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v250 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -869,20 +871,78 @@ function trText(ko) {
   return I18N[reportLang][ko] || '';
 }
 let i18nByKo = {};
+function hangulCount(s) {
+  const found = String(s || '').match(/[가-힣]/g);
+  return found ? found.length : 0;
+}
+function translationOk(ko, text) {
+  if (!text || !String(text).trim()) return false;
+  const src = hangulCount(ko);
+  if (src < 2) return true;
+  return hangulCount(text) * 2 < src;
+}
+function trScore(ko, row) {
+  if (!row) return -1;
+  let score = 0;
+  ['vi', 'my'].forEach(lang => {
+    const text = row[lang] || '';
+    if (!text) return;
+    score += 5;
+    if (translationOk(ko, text)) score += 30;
+    score -= hangulCount(text);
+  });
+  return score;
+}
+function seedLineTranslations(ko, row) {
+  const lines = String(ko || '').split('\n');
+  if (lines.length < 2 || !row) return;
+  const vis = String(row.vi || '').split('\n');
+  const mys = String(row.my || '').split('\n');
+  if (vis.length !== lines.length || mys.length !== lines.length) return;
+  lines.forEach((line, i) => {
+    const key = line.trim();
+    if (!key) return;
+    const part = { vi: (vis[i] || '').trim(), my: (mys[i] || '').trim() };
+    if (!translationOk(key, part.vi) || !translationOk(key, part.my)) return;
+    const prev = i18nByKo[key];
+    if (!prev || trScore(key, part) > trScore(key, prev)) i18nByKo[key] = part;
+  });
+}
+function absorbTr(ko, row) {
+  ko = (ko || '').trim();
+  if (!ko || !row) return;
+  const next = { vi: row.vi || '', my: row.my || '' };
+  if (row.bad) next.bad = true;
+  const prev = i18nByKo[ko];
+  if (!prev || trScore(ko, next) >= trScore(ko, prev)) i18nByKo[ko] = next;
+  seedLineTranslations(ko, i18nByKo[ko]);
+}
 try {
   const savedTr = JSON.parse(localStorage.getItem('cu-i18n') || '{}');
-  Object.keys(savedTr).forEach(k => { i18nByKo[k] = savedTr[k]; });
+  Object.keys(savedTr).forEach(k => absorbTr(k, savedTr[k]));
 } catch (e) {}
 function storedTr(ko) {
   const row = i18nByKo[(ko || '').trim()];
   if (!row || !reportLang) return '';
   return row[reportLang] || '';
 }
+function usableStored(ko) {
+  const text = storedTr(ko);
+  if (!text || !translationOk(ko, text)) return '';
+  return text;
+}
 function biHtml(ko) {
   const main = escHtml(ko).replace(/\n/g, '<br>');
-  const t = trText(ko) || storedTr(ko);
+  const t = trText(ko) || usableStored(ko);
   if (!t) return main;
   return main + '<div class="tr-sub">' + escHtml(t).replace(/\n/g, '<br>') + '</div>';
+}
+function descHtmlOf(desc) {
+  return String(desc || '').split('\n').map(line => {
+    if (!line.trim()) return '<div class="desc-gap"></div>';
+    const key = line.trim();
+    return '<div class="desc-line" data-tr="' + encodeURIComponent(key) + '">' + biHtml(key) + '</div>';
+  }).join('');
 }
 function trBlock(ko) {
   const text = String(ko == null ? '' : ko);
@@ -931,13 +991,16 @@ async function ensureTranslation(ko) {
   ko = (ko || '').trim();
   if (!ko) return null;
   const have = i18nByKo[ko];
-  if (have && have.vi && have.my) return have;
+  const viOk = !!(have && translationOk(ko, have.vi));
+  const myOk = !!(have && translationOk(ko, have.my));
+  if (have && have.vi && have.my && (have.bad || (viOk && myOk))) return have;
   if (trWait[ko]) return trWait[ko];
   trWait[ko] = (async () => {
-    const vi = (have && have.vi) || await translateKo(ko, 'vi');
-    const my = (have && have.my) || await translateKo(ko, 'my');
+    const vi = viOk ? have.vi : await translateKo(ko, 'vi');
+    const my = myOk ? have.my : await translateKo(ko, 'my');
     const row = { vi, my };
-    i18nByKo[ko] = row;
+    if (!translationOk(ko, vi) || !translationOk(ko, my)) row.bad = true;
+    absorbTr(ko, row);
     try { localStorage.setItem('cu-i18n', JSON.stringify(i18nByKo)); } catch (e) {}
     const { error } = await supabase.from('checklist_items').insert({
       store_name: '__i18n__',
@@ -949,32 +1012,39 @@ async function ensureTranslation(ko) {
       photo_required: false
     });
     if (error) console.error(error);
-    return row;
+    return i18nByKo[ko];
   })();
   try { return await trWait[ko]; } finally { delete trWait[ko]; }
+}
+function hasOwnTr(node) {
+  return [...node.children].some(el => el.classList && el.classList.contains('tr-sub'));
 }
 async function fillMissingTranslations(root) {
   const lang = reportLang;
   if (!lang) return;
   const scope = root || checklistContainer;
   if (!scope) return;
-  const nodes = [...scope.querySelectorAll('[data-tr]')];
-  for (const node of nodes) {
-    if (node.querySelector('.tr-sub')) continue;
-    let ko = '';
-    try { ko = decodeURIComponent(node.getAttribute('data-tr') || ''); } catch (e) { ko = ''; }
-    if (!ko.trim()) continue;
-    try {
-      const row = await ensureTranslation(ko);
-      if (reportLang !== lang || !node.isConnected || node.querySelector('.tr-sub')) continue;
-      const t = row && row[lang];
-      if (!t) continue;
-      const div = document.createElement('div');
-      div.className = 'tr-sub';
-      div.textContent = t;
-      node.appendChild(div);
-    } catch (e) {}
+  const nodes = [...scope.querySelectorAll('[data-tr]')].filter(node => !hasOwnTr(node));
+  let cursor = 0;
+  async function one() {
+    while (cursor < nodes.length) {
+      const node = nodes[cursor++];
+      let ko = '';
+      try { ko = decodeURIComponent(node.getAttribute('data-tr') || ''); } catch (e) { ko = ''; }
+      if (!ko.trim()) continue;
+      try {
+        const row = await ensureTranslation(ko);
+        if (reportLang !== lang || !node.isConnected || hasOwnTr(node)) continue;
+        const t = row && row[lang];
+        if (!t) continue;
+        const div = document.createElement('div');
+        div.className = 'tr-sub';
+        div.textContent = t;
+        node.appendChild(div);
+      } catch (e) {}
+    }
   }
+  await Promise.all([one(), one(), one(), one()]);
 }
 const checklistContainer = document.getElementById('checklistContainer');
 const storeInfo = document.getElementById('storeInfo');
@@ -1023,7 +1093,7 @@ async function loadData(forAdmin) {
         }
         try {
           const o = JSON.parse(it.description || '{}');
-          if (o.ko) i18nByKo[o.ko] = { vi: o.vi || '', my: o.my || '' };
+          if (o.ko) absorbTr(o.ko, o);
         } catch (err) {}
         return;
       }
@@ -2533,7 +2603,7 @@ function renderChecklist() {
       desc = '지정 휴게장소: 시식대 의자, 오피스나 창고 의자, 외부 시식대 의자.\n지정 휴게 장소 밖에서는 쉬지 않습니다.\n카운터에서 휴식하거나 휴대폰을 쓰지 않습니다.\n휴대폰 등 업무 외 행동은 휴게장소에서 합니다.';
     }
     if (isClockItem(item.title)) desc = '';
-    const descHtml = biHtml(desc);
+    const descHtml = descHtmlOf(desc);
     const photoRow = needsPhoto(id) && !isClockItem(item.title) ? `
         <div class="btn-row">
           <button type="button" class="btn-photo">📷 ${biHtml('사진찍기')}</button>
@@ -2548,7 +2618,7 @@ function renderChecklist() {
         <div class="item-title"><span class="item-no">${index + 1}</span><span style="flex:1; min-width:0;">${biHtml(item.title)}</span>
           ${desc ? `<button class="btn btn-secondary${descSeen ? '' : ' desc-new'}" style="margin-left:8px; padding:4px 8px; font-size:12px;" data-action="toggle-desc">${biHtml('상세보기')}${descSeen ? '' : `<span class="desc-badge">${descBadge}</span>`}</button>` : ''}
         </div>
-        <div class="item-desc hidden" data-tr="${encodeURIComponent(desc)}">${descHtml}</div>
+        <div class="item-desc hidden">${descHtml}</div>
         <div class="done-check"><input type="checkbox" class="done-cb" ${ok ? 'checked' : ''}><span>${biHtml('완료')}</span><span class="done-time" id="done-time-${id}" style="white-space:pre-line;">${timeHtml(id, sv.reported && sv.reportedAt ? sv.reportedAt : '')}</span></div>
         ${isClockItem(item.title) ? clockDetailHtml() : ''}
         <label>${biHtml('메모')}</label><textarea>${sv.memo||''}</textarea>
