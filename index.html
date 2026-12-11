@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v244">
+<meta name="cu-version" content="v247">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -103,8 +103,10 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-size: 14px; 
 .type-row label:has(input:checked) { background: #6B2C91; color: #fff; border-color: #6B2C91; }
 .bottom-bar button { width: 100%; padding: 14px; font-size: 16px; }
 .hidden { display: none !important; }
-.secret-area { height: 48px; margin-top: 24px; text-align: center; color: #888; font-size: 14px; padding: 10px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.secret-area { width: fit-content; margin: 8px auto 0; padding: 2px 4px; text-align: center; color: #888; font-size: 14px; line-height: 1.2; cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.secret-area:active { color: #888; background: transparent; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 200; }
+#pwModal { z-index: 500; }
 .modal-content { background: white; padding: 20px; border-radius: 12px; width: 92%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
 .shift-block { border: 1px solid #eee; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
 .info-line { font-size: 14px; margin: 4px 0; }
@@ -144,7 +146,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v244 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v247 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -445,7 +447,8 @@ if (document.documentElement.classList.contains('inapp')) {
     <button type="button" class="btn-primary" id="stepOk" style="width:100%;">확인</button>
     <div id="stepScanHelp" class="hidden" style="margin-top:8px;">
       <button type="button" class="btn btn-secondary desc-new" id="qrHelpBtn" style="width:100%;"><span id="scanHelpLabel">스캔방법</span> <span class="desc-badge" id="scanHelpBadge">새 안내</span></button>
-      <div id="stepLangRow" style="display:flex; justify-content:flex-end; gap:12px; margin-top:4px;">
+      <div id="stepLangRow" style="position:relative; display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:4px; min-height:22px;">
+        <div class="secret-area" id="stepSecret" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); margin:0;">CU</div>
         <button type="button" id="stepLangVi" style="background:transparent; border:0; padding:2px 0; margin:0; color:#888; font-size:12px; font-weight:500;">Tiếng Việt</button>
         <button type="button" id="stepLangMy" style="background:transparent; border:0; padding:2px 0; margin:0; color:#888; font-size:12px; font-weight:500;">မြန်မာ</button>
       </div>
@@ -466,6 +469,7 @@ if (document.documentElement.classList.contains('inapp')) {
     <video id="qrVideo" playsinline autoplay muted style="width:100%; background:#111; border-radius:8px;"></video>
     <button type="button" class="btn-secondary" id="qrPhotoBtn" style="width:100%; margin-top:8px;" data-ko="사진으로 읽기">사진으로 읽기</button>
     <button class="btn-secondary" id="cancelBarcode" style="width:100%; margin-top:8px;" data-ko="취소">취소</button>
+    <div class="secret-area">CU</div>
     <input id="qrPhoto" type="file" accept="image/*" capture="environment" class="hidden">
   </div>
 </div>
@@ -1905,6 +1909,8 @@ function openStep(act, text) {
   if (ok) ok.innerHTML = act === 'scan' ? '스캔하기' : biHtml('확인');
   const scanHelp = document.getElementById('stepScanHelp');
   if (scanHelp) scanHelp.classList.toggle('hidden', act !== 'scan');
+  const stepSecret = document.getElementById('stepSecret');
+  if (stepSecret) stepSecret.classList.toggle('hidden', act !== 'scan');
   if (act !== 'scan') {
     const body = document.getElementById('stepScanBody');
     if (body) body.classList.add('hidden');
@@ -4749,22 +4755,28 @@ checkAllDone();
 if (!localStorage.getItem('cu-access-code')) promptFirstStep();
 
 // ===== 숨김 관리자 (10번) =====
-document.getElementById('secretArea').addEventListener('click', function(e) {
-  e.preventDefault();
-  clickCount++;
-  clearTimeout(clickTimer);
-  clickTimer = setTimeout(() => { clickCount = 0; }, 2500);
-  if (clickCount >= 10) {
-    clickCount = 0;
-    document.getElementById('pwModal').classList.remove('hidden');
-    document.getElementById('adminPw').value = '';
-    document.getElementById('pwMsg').textContent = '';
-    document.getElementById('adminPw').focus();
-  }
+document.querySelectorAll('.secret-area').forEach(el => {
+  el.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    clickCount++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => { clickCount = 0; }, 2500);
+    if (clickCount >= 10) {
+      clickCount = 0;
+      document.getElementById('pwModal').classList.remove('hidden');
+      document.getElementById('adminPw').value = '';
+      document.getElementById('pwMsg').textContent = '';
+      document.getElementById('adminPw').focus();
+    }
+  });
 });
 document.getElementById('confirmPw').onclick = () => {
   if (document.getElementById('adminPw').value === ADMIN_PASSWORD) {
     document.getElementById('pwModal').classList.add('hidden');
+    document.getElementById('stepModal').classList.add('hidden');
+    document.getElementById('barcodeModal').classList.add('hidden');
+    stopQr();
     enterAdmin();
   } else {
     document.getElementById('pwMsg').textContent = '비밀번호가 틀렸습니다.';
