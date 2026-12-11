@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v243">
+<meta name="cu-version" content="v244">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -144,7 +144,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v243 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v244 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -905,6 +905,7 @@ if (langSelect) {
     reportLang = langSelect.value;
     localStorage.setItem('cu-report-lang', reportLang);
     applyStaticLang();
+    paintScanTr();
     refreshTranslatedPopups();
     if (currentStore && allData[currentStore]) updateManagerInfo(allData[currentStore]);
     if (shiftSelect.value) renderChecklist();
@@ -1891,7 +1892,10 @@ function openStep(act, text) {
   if (modalOpen('barcodeModal') || modalOpen('dressModal') || modalOpen('sendNowModal')) return;
   const msg = text || gapMessage(act);
   if (!msg) return;
-  if (!modal.classList.contains('hidden') && modal.dataset.act === act) return;
+  if (!modal.classList.contains('hidden') && modal.dataset.act === act) {
+    if (act === 'scan') paintScanTr();
+    return;
+  }
   modal.dataset.act = act;
   document.getElementById('stepText').innerHTML = act === 'scan' ? escHtml(msg) : trBlock(msg);
   const photo = document.getElementById('stepPhoto');
@@ -4542,6 +4546,12 @@ const SCAN_HELP_KO = 'CU스쿨 Chatbot이라는 화면의 작은 QR을 터치하
 function scanTrLang() {
   try { return localStorage.getItem('cu-scan-tr') || ''; } catch (e) { return ''; }
 }
+function scanButtonLang() {
+  const picked = scanTrLang();
+  if (picked === 'vi' || picked === 'my') return picked;
+  if (reportLang === 'vi' || reportLang === 'my') return reportLang;
+  return '';
+}
 function dictLine(lang, ko) {
   return (lang && I18N[lang] && I18N[lang][ko]) || '';
 }
@@ -4565,8 +4575,8 @@ function paintScanTr() {
   }
   if (label) label.textContent = method ? '스캔방법 / ' + method : '스캔방법';
   if (ok && modal && modal.dataset.act === 'scan') {
-    const scanWord = dictLine(lang, '스캔하기');
-    ok.innerHTML = scanWord ? '스캔하기<div class="tr-sub">' + escHtml(scanWord) + '</div>' : '스캔하기';
+    const scanWord = dictLine(scanButtonLang(), '스캔하기');
+    ok.innerHTML = scanWord ? '스캔하기<div class="tr-sub" style="color:#fff;font-weight:700;">' + escHtml(scanWord) + '</div>' : '스캔하기';
   }
   const vi = document.getElementById('stepLangVi');
   const my = document.getElementById('stepLangMy');
