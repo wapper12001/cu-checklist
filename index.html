@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v245">
+<meta name="cu-version" content="v246">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -103,8 +103,8 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-size: 14px; 
 .type-row label:has(input:checked) { background: #6B2C91; color: #fff; border-color: #6B2C91; }
 .bottom-bar button { width: 100%; padding: 14px; font-size: 16px; }
 .hidden { display: none !important; }
-.secret-area { height: 48px; margin-top: 24px; text-align: center; color: #888; font-size: 14px; padding: 10px; cursor: pointer; user-select: none; -webkit-user-select: none; }
-.secret-mini { height: auto; margin-top: 18px; padding: 2px 0 0; font-size: 11px; color: #c8c8c8; line-height: 1; }
+.secret-area { width: fit-content; margin: 8px auto 0; padding: 2px 4px; text-align: center; color: #888; font-size: 14px; line-height: 1.2; cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.secret-area:active { color: #888; background: transparent; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 200; }
 #pwModal { z-index: 500; }
 .modal-content { background: white; padding: 20px; border-radius: 12px; width: 92%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
@@ -146,7 +146,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v245 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v246 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -459,7 +459,7 @@ if (document.documentElement.classList.contains('inapp')) {
     </div>
     <button type="button" class="btn-secondary hidden" id="stepPhoto" style="width:100%; margin-top:8px;" data-ko="사진으로 읽기">사진으로 읽기</button>
     <button type="button" class="btn-secondary" id="stepClose" style="width:100%; margin-top:8px;" data-ko="닫기">닫기</button>
-    <div class="secret-area secret-mini hidden" id="stepSecret">CU</div>
+    <div class="secret-area hidden" id="stepSecret">CU</div>
   </div>
 </div>
 <div id="barcodeModal" class="modal hidden">
@@ -469,7 +469,7 @@ if (document.documentElement.classList.contains('inapp')) {
     <video id="qrVideo" playsinline autoplay muted style="width:100%; background:#111; border-radius:8px;"></video>
     <button type="button" class="btn-secondary" id="qrPhotoBtn" style="width:100%; margin-top:8px;" data-ko="사진으로 읽기">사진으로 읽기</button>
     <button class="btn-secondary" id="cancelBarcode" style="width:100%; margin-top:8px;" data-ko="취소">취소</button>
-    <div class="secret-area secret-mini">CU</div>
+    <div class="secret-area">CU</div>
     <input id="qrPhoto" type="file" accept="image/*" capture="environment" class="hidden">
   </div>
 </div>
