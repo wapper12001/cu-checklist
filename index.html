@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v248">
+<meta name="cu-version" content="v249">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -146,7 +146,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v248 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v249 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -4168,18 +4168,6 @@ document.getElementById('dressOk').onclick = () => {
   document.getElementById('dressModal').classList.add('hidden');
   if (clockInRecord) {
     clockInRecord.dressOk = true;
-    if (testMode && clockInRecord.qr === 'TEST') {
-      clockInRecord.sent = true;
-      writeClockLock(clockInRecord);
-      showClockIn();
-      paintClock(clockInRecord.at);
-      paintScanHelp();
-      saveProgress();
-      renderChecklist();
-      syncDoneBorders();
-      checkAllDone();
-      return;
-    }
     writeClockLock(clockInRecord);
   }
   offerClockSend();
@@ -4855,8 +4843,13 @@ function beginWorkTest() {
 function testClockIn() {
   if (!testMode) return;
   staffName.value = '테스트';
-  if (clockInRecord && clockInRecord.at && clockInRecord.sent && clockFits(clockInRecord)) {
-    alert('이미 ' + clockInRecord.at + '에 출근했습니다.');
+  const existing = adoptClock(null);
+  if (existing && existing.at) {
+    if (existing.sent) {
+      paintClock(existing.at);
+      alert('이미 ' + existing.at + '에 출근했습니다.');
+    } else offerClockSend();
+    paintScanHelp();
     return;
   }
   clockInRecord = {
@@ -4866,17 +4859,17 @@ function testClockIn() {
     date: (reportDate && reportDate.value) || koreaNow().date,
     name: '테스트',
     shift: shiftSelect.value,
-    period: workPeriod.value.trim(),
-    sent: false,
-    dressOk: false
+    period: workPeriod.value.trim()
   };
-  const dress = document.getElementById('dressModal');
-  const step = document.getElementById('stepModal');
-  if (step) step.classList.add('hidden');
-  if (dress) {
-    dress.classList.remove('hidden');
-    fillMissingTranslations(dress);
-  }
+  writeClockLock(clockInRecord);
+  showClockIn();
+  paintClock(clockInRecord.at);
+  paintScanHelp();
+  saveProgress();
+  renderChecklist();
+  syncDoneBorders();
+  checkAllDone();
+  offerClockSend();
 }
 function clearTestLocal(store) {
   const encoded = encodeURIComponent('테스트');
