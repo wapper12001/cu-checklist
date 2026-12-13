@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v250">
+<meta name="cu-version" content="v251">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v250 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v251 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1242,7 +1242,15 @@ function resetStoreCode() {
   if (line) line.classList.add('hidden');
 }
 const savedAccessCode = localStorage.getItem('cu-access-code') || '';
-if (savedAccessCode) enterStoreCode(savedAccessCode, true).then(ok => { if (ok !== true) promptFirstStep(); });
+if (savedAccessCode) {
+  const openSaved = (left) => {
+    enterStoreCode(savedAccessCode, true).then(ok => {
+      if (ok === true) return;
+      if (left > 0) setTimeout(() => openSaved(left - 1), 1200);
+    });
+  };
+  openSaved(2);
+}
 reportDate.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 reportDate.dataset.prev = reportDate.value;
 
@@ -1996,13 +2004,16 @@ function openStep(act, text) {
 let clockEntering = false;
 function promptFirstStep() {
   if (clockEntering) return;
+  const savedClock = readLastClock();
+  if (savedClock && savedClock.at && !namesConflict(savedClock.name, staffName.value.trim())) fillClockForm(savedClock);
   recallClock();
   const report = document.getElementById('reportScreen');
   if (report && report.classList.contains('hidden')) return;
   if (modalOpen('barcodeModal') || modalOpen('dressModal') || modalOpen('sendNowModal')) return;
   const gap = firstGap();
   const modal = document.getElementById('stepModal');
-  if (gap !== 'scan' && gap !== 'report') {
+  const alreadyIn = !!(clockInRecord && clockInRecord.at && clockFits(clockInRecord));
+  if ((gap !== 'scan' && gap !== 'report') || alreadyIn) {
     if (modal && (modal.dataset.act === 'scan' || modal.dataset.act === 'report')) modal.classList.add('hidden');
     return;
   }
@@ -2011,7 +2022,7 @@ function promptFirstStep() {
 function entryGaps() {
   const gaps = [];
   if (!currentStore) gaps.push('점포');
-  if (currentStore && !clockReady()) gaps.push('출근');
+  if (currentStore && !(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) gaps.push('출근');
   if (!document.querySelector('input[name="workType"]:checked')) gaps.push('교육/수습/정식');
   if (!shiftSelect.value) gaps.push('근무타입');
   if (!staffName.value.trim()) gaps.push('이름');
@@ -2198,6 +2209,8 @@ function resumeWork() {
   nameLock = false;
   if (saved.shift && [...shiftSelect.options].some(opt => opt.value === saved.shift)) {
     shiftSelect.value = saved.shift;
+    shiftSelect.dataset.prev = saved.shift;
+    recallClock();
     renderChecklist();
     checkAllDone();
   } else onIdentityInput();
@@ -4409,15 +4422,23 @@ function recallClock() {
   if (!result && currentStore && reportDate.value) {
     const prefix = 'cuclock_' + currentStore + '_';
     const date = reportDate.value;
+    const formEmpty = !staffName.value.trim() && !workPeriod.value.trim();
     let found = null;
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k || k.indexOf(prefix) !== 0 || k.indexOf('_' + date) < 0) continue;
       const row = readStore(k);
-      if (!clockFits(row)) continue;
+      if (!row || !row.at) continue;
+      if (formEmpty) {
+        if (row.store && row.store !== currentStore) continue;
+        if (row.date && row.date !== date) continue;
+      } else if (!clockFits(row)) continue;
       found = preferClock(found, row);
     }
-    if (found) {
+    const last = readLastClock();
+    if (last && (formEmpty || clockFits(last) || !namesConflict(last.name, staffName.value.trim()))) found = preferClock(found, last);
+    if (found && formEmpty) fillClockForm(found);
+    if (found && clockFits(found)) {
       clockInRecord = found;
       result = found;
     }
@@ -4480,6 +4501,7 @@ function writeClockLock(record) {
   const period = (next.period || '').trim();
   const key = 'cuclock_' + currentStore + '_' + shift + '_' + next.date + (name ? '_' + encodeURIComponent(name) : '') + (period ? '_' + encodeURIComponent(period) : '');
   try { localStorage.setItem(key, JSON.stringify(next)); } catch (e) {}
+  try { localStorage.setItem('cu-clock-last', JSON.stringify(next)); } catch (e) {}
   clockInRecord = next;
 }
 function adoptClock(savedClock) {
@@ -4513,10 +4535,35 @@ function clockFits(row) {
   const shift = shiftSelect.value;
   if (namesConflict(row.name, name)) return false;
   if (row.shift && shift && row.shift !== shift) return false;
-  if (row.period && period && row.period !== period) return false;
+  if (row.period && period && !samePeriod(row.period, period)) return false;
   if (!name && !period) return !row.name && !row.period;
   if (!name && row.name) return false;
   return true;
+}
+function samePeriod(a, b) {
+  if (a === b) return true;
+  const ra = parseWorkRange(a);
+  const rb = parseWorkRange(b);
+  return !!(ra && rb && ra.start === rb.start && ra.end === rb.end);
+}
+function readLastClock() {
+  const row = readStore('cu-clock-last');
+  if (!row || !row.at) return null;
+  const date = (reportDate && reportDate.value) || '';
+  if (date && row.date && row.date !== date) return null;
+  if (row.store && currentStore && row.store !== currentStore) return null;
+  return row;
+}
+function fillClockForm(row) {
+  if (!row) return;
+  nameLock = true;
+  if (!staffName.value.trim() && row.name) staffName.value = row.name;
+  if (!workPeriod.value.trim() && row.period) applyPeriodToSelects(row.period);
+  if (!shiftSelect.value && row.shift && [...shiftSelect.options].some(opt => opt.value === row.shift)) {
+    shiftSelect.value = row.shift;
+    shiftSelect.dataset.prev = row.shift;
+  }
+  nameLock = false;
 }
 function askLine(ko) {
   const extra = trText(ko);
