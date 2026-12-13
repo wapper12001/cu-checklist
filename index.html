@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v252">
+<meta name="cu-version" content="v253">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v252 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v253 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -187,7 +187,6 @@ if (document.documentElement.classList.contains('inapp')) {
         <select id="workStart" aria-label="시작"></select>
         <select id="workEnd" aria-label="종료"></select>
       </div>
-      <button type="button" class="btn-primary hidden" id="periodApply" style="width:100%; margin-top:8px;" data-ko="이 시간으로 바꾸기">이 시간으로 바꾸기</button>
       <input type="hidden" id="workPeriod">
       <div id="storeInfo" style="margin-top:8px; font-size:13px; color:#666;"></div>
     </div>
@@ -384,7 +383,7 @@ if (document.documentElement.classList.contains('inapp')) {
   <div class="modal-content">
     <p id="periodAskText" style="font-size:16px; font-weight:700; color:#6B2C91; line-height:1.5; margin:0 0 14px;"></p>
     <button type="button" class="btn-secondary" id="periodAskNo" style="width:100%;" data-ko="아니오">아니오</button>
-    <button type="button" class="btn-primary" id="periodAskYes" style="width:100%; margin-top:8px;" data-ko="예">예</button>
+    <button type="button" class="btn-primary" id="periodAskYes" style="width:100%; margin-top:8px;" data-ko="확인">확인</button>
   </div>
 </div>
 <div id="reportAsk" class="modal hidden">
@@ -1277,19 +1276,18 @@ function clockLabel(mins) {
 let periodSilent = false;
 let periodAsk = '';
 let periodAskOpened = 0;
-function refreshPeriodButton() {
-  const btn = document.getElementById('periodApply');
-  if (!btn) return;
+function refreshPeriodButton() {}
+function syncWorkPeriod() {
+  if (periodSilent) return;
   const start = workStart.value;
   const end = workEnd.value;
   const next = start && end ? start + '-' + end : '';
-  btn.classList.toggle('hidden', !(next && next !== workPeriod.value));
-}
-function syncWorkPeriod() {
-  if (periodSilent) return;
-  periodAsk = '';
-  document.getElementById('periodAsk').classList.add('hidden');
-  refreshPeriodButton();
+  if (!next || samePeriod(next, workPeriod.value)) {
+    periodAsk = '';
+    document.getElementById('periodAsk').classList.add('hidden');
+    return;
+  }
+  askPeriodConfirm(next);
 }
 function restorePeriodSelects() {
   const range = parseWorkRange(workPeriod.value);
@@ -1311,7 +1309,7 @@ function askPeriodConfirm(next) {
   const hours = range ? Math.round(shiftMinutes(range) / 60 * 10) / 10 : 0;
   const text = Number.isInteger(hours) ? String(hours) : String(hours);
   const parts = next.split('-');
-  document.getElementById('periodAskText').innerHTML = trBlock(parts[0] + '–' + parts[1] + ', ' + text + '시간. 맞는지 확인하세요.');
+  document.getElementById('periodAskText').innerHTML = trBlock(parts[0] + '–' + parts[1] + ', ' + text + '시간. 이 근무시간이 맞습니까?');
   fillMissingTranslations(document.getElementById('periodAsk'));
   const yes = document.getElementById('periodAskYes');
   const no = document.getElementById('periodAskNo');
@@ -1380,17 +1378,6 @@ function showPeriodHint() {}
 fillWorkTimes();
 workStart.onchange = syncWorkPeriod;
 workEnd.onchange = syncWorkPeriod;
-document.getElementById('periodApply').onclick = () => {
-  const start = workStart.value;
-  const end = workEnd.value;
-  if (!start || !end) return;
-  const next = start + '-' + end;
-  if (next === workPeriod.value) {
-    refreshPeriodButton();
-    return;
-  }
-  askPeriodConfirm(next);
-};
 document.getElementById('periodAskYes').onclick = acceptPeriodAsk;
 document.getElementById('periodAskNo').onclick = rejectPeriodAsk;
 document.getElementById('periodAsk').onclick = (event) => { if (event.target.id === 'periodAsk') rejectPeriodAsk(); };
