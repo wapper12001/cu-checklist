@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v251">
+<meta name="cu-version" content="v252">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v251 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v252 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1927,12 +1927,13 @@ shiftSelect.onchange = () => {
     shiftSelect.value = next;
   }
   shiftSelect.dataset.prev = shiftSelect.value;
-  if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
+  syncClockSelection();
   renderChecklist();
   checkAllDone();
   saveResume();
   checkVersionAtStart();
   paintScanHelp();
+  promptFirstStep();
 };
 function clockReady() {
   return !!(clockInRecord && clockInRecord.at && clockInRecord.sent && clockFits(clockInRecord));
@@ -2004,8 +2005,6 @@ function openStep(act, text) {
 let clockEntering = false;
 function promptFirstStep() {
   if (clockEntering) return;
-  const savedClock = readLastClock();
-  if (savedClock && savedClock.at && !namesConflict(savedClock.name, staffName.value.trim())) fillClockForm(savedClock);
   recallClock();
   const report = document.getElementById('reportScreen');
   if (report && report.classList.contains('hidden')) return;
@@ -2267,9 +2266,8 @@ function personRecords() {
 let nameLock = false;
 function onIdentityInput() {
   if (nameLock) return false;
-  const released = releaseClockIfIdentityChanged();
-  stampClockIdentity();
-  const done = (value) => { if (released) promptFirstStep(); return value; };
+  syncClockSelection();
+  const done = (value) => { promptFirstStep(); return value; };
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
   if (entryGaps().length) {
@@ -4381,16 +4379,8 @@ function earlierClock(a, b) {
   return am <= bm ? a : b;
 }
 function namesConflict(saved, typed) {
-  if (!saved || !typed || saved === typed) return false;
-  return !(typed.startsWith(saved) || saved.startsWith(typed));
-}
-function longerName(a, b) {
-  const x = String(a || '').trim();
-  const y = String(b || '').trim();
-  if (!x) return y;
-  if (!y) return x;
-  if (x.startsWith(y) || y.startsWith(x)) return x.length >= y.length ? x : y;
-  return y;
+  if (!saved || !typed) return false;
+  return saved !== typed;
 }
 function releaseClockIfIdentityChanged() {
   if (!clockInRecord || !clockInRecord.at) return false;
@@ -4404,14 +4394,20 @@ function stampClockIdentity() {
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
   const shift = shiftSelect.value;
-  if (namesConflict(clockInRecord.name, name)) return;
-  if (clockInRecord.period && period && clockInRecord.period !== period) return;
+  if (clockInRecord.name && name && clockInRecord.name !== name) return;
+  if (clockInRecord.period && period && !samePeriod(clockInRecord.period, period)) return;
   if (clockInRecord.shift && shift && clockInRecord.shift !== shift) return;
   let changed = false;
-  if (name && clockInRecord.name !== name) { clockInRecord.name = name; changed = true; }
+  if (name && !clockInRecord.name && document.activeElement !== staffName) { clockInRecord.name = name; changed = true; }
   if (period && !clockInRecord.period) { clockInRecord.period = period; changed = true; }
   if (shift && !clockInRecord.shift) { clockInRecord.shift = shift; changed = true; }
   if (changed) writeClockLock(clockInRecord);
+}
+function syncClockSelection() {
+  if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
+  if (!(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) recallClock();
+  stampClockIdentity();
+  if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
 }
 function recallClock() {
   let result = null;
@@ -4422,23 +4418,17 @@ function recallClock() {
   if (!result && currentStore && reportDate.value) {
     const prefix = 'cuclock_' + currentStore + '_';
     const date = reportDate.value;
-    const formEmpty = !staffName.value.trim() && !workPeriod.value.trim();
     let found = null;
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k || k.indexOf(prefix) !== 0 || k.indexOf('_' + date) < 0) continue;
       const row = readStore(k);
-      if (!row || !row.at) continue;
-      if (formEmpty) {
-        if (row.store && row.store !== currentStore) continue;
-        if (row.date && row.date !== date) continue;
-      } else if (!clockFits(row)) continue;
+      if (!clockFits(row)) continue;
       found = preferClock(found, row);
     }
     const last = readLastClock();
-    if (last && (formEmpty || clockFits(last) || !namesConflict(last.name, staffName.value.trim()))) found = preferClock(found, last);
-    if (found && formEmpty) fillClockForm(found);
-    if (found && clockFits(found)) {
+    if (last && clockFits(last)) found = preferClock(found, last);
+    if (found) {
       clockInRecord = found;
       result = found;
     }
@@ -4489,11 +4479,11 @@ function writeClockLock(record) {
   const keep = earlierClock(prev, record) || record;
   const next = Object.assign({}, keep, {
     sent: !!((prev && prev.sent) || record.sent),
-    name: longerName(record.name || staffName.value.trim(), keep.name),
-    period: record.period || keep.period || workPeriod.value.trim(),
+    name: (keep.name || record.name || '').trim(),
+    period: keep.period || record.period || '',
     store: keep.store || record.store || currentStore,
     date: keep.date || record.date || reportDate.value,
-    shift: keep.shift || record.shift || shiftSelect.value || '',
+    shift: keep.shift || record.shift || '',
     dressOk: !!((record && record.dressOk) || (keep && keep.dressOk))
   });
   const shift = next.shift || 'none';
@@ -4505,7 +4495,6 @@ function writeClockLock(record) {
   clockInRecord = next;
 }
 function adoptClock(savedClock) {
-  const name = staffName.value.trim();
   const locked = readClockLock();
   const saved = savedClock && savedClock.at && clockFits(savedClock) ? savedClock : null;
   const memory = clockInRecord && clockInRecord.at && clockFits(clockInRecord) ? clockInRecord : null;
@@ -4515,15 +4504,7 @@ function adoptClock(savedClock) {
     if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
     return null;
   }
-  picked = Object.assign({}, picked, {
-    name: longerName(name, picked.name),
-    period: workPeriod.value.trim() || picked.period,
-    shift: picked.shift || shiftSelect.value,
-    store: picked.store || currentStore || '',
-    date: picked.date || (reportDate && reportDate.value) || ''
-  });
   clockInRecord = picked;
-  writeClockLock(picked);
   return picked;
 }
 function clockFits(row) {
@@ -4533,11 +4514,20 @@ function clockFits(row) {
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
   const shift = shiftSelect.value;
-  if (namesConflict(row.name, name)) return false;
-  if (row.shift && shift && row.shift !== shift) return false;
-  if (row.period && period && !samePeriod(row.period, period)) return false;
-  if (!name && !period) return !row.name && !row.period;
-  if (!name && row.name) return false;
+  const finishing = row === clockInRecord && !(row.name && row.shift && row.period);
+  if (finishing) {
+    if (name && row.name && row.name !== name) return false;
+    if (shift && row.shift && row.shift !== shift) return false;
+    if (period && row.period && !samePeriod(row.period, period)) return false;
+    if (!name && row.name) return false;
+    if (!shift && row.shift) return false;
+    if (!period && row.period) return false;
+    return true;
+  }
+  if (!row.name || !row.shift || !row.period) return false;
+  if (row.name !== name) return false;
+  if (row.shift !== shift) return false;
+  if (!samePeriod(row.period, period)) return false;
   return true;
 }
 function samePeriod(a, b) {
@@ -4553,17 +4543,6 @@ function readLastClock() {
   if (date && row.date && row.date !== date) return null;
   if (row.store && currentStore && row.store !== currentStore) return null;
   return row;
-}
-function fillClockForm(row) {
-  if (!row) return;
-  nameLock = true;
-  if (!staffName.value.trim() && row.name) staffName.value = row.name;
-  if (!workPeriod.value.trim() && row.period) applyPeriodToSelects(row.period);
-  if (!shiftSelect.value && row.shift && [...shiftSelect.options].some(opt => opt.value === row.shift)) {
-    shiftSelect.value = row.shift;
-    shiftSelect.dataset.prev = row.shift;
-  }
-  nameLock = false;
 }
 function askLine(ko) {
   const extra = trText(ko);
