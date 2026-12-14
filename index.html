@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v265">
+<meta name="cu-version" content="v266">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v265 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v266 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -5000,12 +5000,27 @@ function shiftLabel(value) {
   const opt = [...shiftSelect.options].find(o => o.value === value);
   return opt ? opt.textContent : (value || '');
 }
+function setupSessionKey() {
+  if (!currentStore || !reportDate.value || !clockInRecord || !clockInRecord.at) return '';
+  return [currentStore, reportDate.value, staffName.value.trim(), workPeriod.value.trim(), clockInRecord.at].join('|');
+}
+function markSetupSession() {
+  const key = setupSessionKey();
+  if (!key) return;
+  try { sessionStorage.setItem('cu-setup-session', key); } catch (e) {}
+}
+function setupSessionOk() {
+  const key = setupSessionKey();
+  if (!key) return false;
+  try { return sessionStorage.getItem('cu-setup-session') === key; } catch (e) { return false; }
+}
 function settleSetup() {
   if (setupState.active) return;
   recallClock();
-  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockInRecord.qr && clockFits(clockInRecord));
+  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockInRecord.qr && clockFits(clockInRecord) && setupSessionOk());
   if (ready) {
     setupDone = true;
+    periodChosen = true;
     paintNewWorkBtn();
     renderChecklist();
     checkAllDone();
@@ -5174,6 +5189,7 @@ function applySetup(s) {
     sent: false
   };
   writeClockLock(clockInRecord, { fresh: true });
+  markSetupSession();
   paintNewWorkBtn();
   renderChecklist();
   saveProgress();
