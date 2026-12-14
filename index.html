@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v261">
+<meta name="cu-version" content="v262">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v261 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v262 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -2714,7 +2714,7 @@ function markMustSeen() {
   try { localStorage.setItem(mustSeenKey(), JSON.stringify(['must'])); } catch (e) {}
 }
 function renderChecklist() {
-  if (!setupDone) {
+  if (!setupDone || setupState.active || !(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) {
     checklistContainer.innerHTML = '<div class="card" id="entryHint" style="line-height:1.6;">' + biHtml('출근 QR부터 확인을 마치면 체크리스트가 나옵니다.') + '</div>';
     delete checklistContainer.dataset.who;
     return;
@@ -4982,7 +4982,8 @@ function shiftLabel(value) {
 }
 function settleSetup() {
   if (setupState.active) return;
-  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim());
+  recallClock();
+  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockFits(clockInRecord));
   if (ready) {
     setupDone = true;
     paintNewWorkBtn();
