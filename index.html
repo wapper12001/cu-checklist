@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v256">
+<meta name="cu-version" content="v257">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v256 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v257 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1344,7 +1344,6 @@ function acceptPeriodAsk() {
   workEnd.value = parts[1];
   workPeriod.value = next;
   periodSilent = false;
-  if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
   refreshPeriodButton();
   if (nameLock) return;
   onIdentityInput();
@@ -1926,7 +1925,6 @@ shiftSelect.onchange = () => {
   saveResume();
   checkVersionAtStart();
   paintScanHelp();
-  promptFirstStep();
 };
 function clockReady() {
   return !!(clockInRecord && clockInRecord.at && clockInRecord.sent && clockFits(clockInRecord));
@@ -1955,6 +1953,7 @@ const gapRank = { scan: 1, report: 1, camera: 1, type: 2, shift: 3, name: 4, per
 function guardField(field) {
   const gap = firstGap();
   if (!gap || gapRank[field] <= gapRank[gap]) return true;
+  if (field === 'shift' || field === 'period' || field === 'type' || field === 'name') return true;
   openStep(gap);
   return false;
 }
@@ -1990,13 +1989,12 @@ function openStep(act, text) {
   paintScanHelp();
   paintScanTr();
   const close = document.getElementById('stepClose');
-  const mustScan = act === 'scan' || act === 'report' || act === 'camera' || act === 'rescan';
-  if (close) close.classList.toggle('hidden', mustScan);
+  if (close) close.classList.remove('hidden');
   modal.classList.remove('hidden');
   fillMissingTranslations(modal);
 }
 let clockEntering = false;
-function promptFirstStep() {
+function promptFirstStep(force) {
   if (clockEntering) return;
   recallClock();
   const report = document.getElementById('reportScreen');
@@ -2006,6 +2004,10 @@ function promptFirstStep() {
   const modal = document.getElementById('stepModal');
   const alreadyIn = !!(clockInRecord && clockInRecord.at && clockFits(clockInRecord));
   if ((gap !== 'scan' && gap !== 'report') || alreadyIn) {
+    if (modal && (modal.dataset.act === 'scan' || modal.dataset.act === 'report')) modal.classList.add('hidden');
+    return;
+  }
+  if (!force) {
     if (modal && (modal.dataset.act === 'scan' || modal.dataset.act === 'report')) modal.classList.add('hidden');
     return;
   }
@@ -2300,7 +2302,7 @@ let nameLock = false;
 function onIdentityInput() {
   if (nameLock) return false;
   syncClockSelection();
-  const done = (value) => { promptFirstStep(); return value; };
+  const done = (value) => { promptFirstStep(false); return value; };
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
   if (entryGaps().length) {
@@ -4461,17 +4463,23 @@ function releaseClockIfIdentityChanged() {
   return true;
 }
 function stampClockIdentity() {
-  if (!clockInRecord || !clockInRecord.at) return;
+  if (!clockInRecord || !clockInRecord.at || !clockFits(clockInRecord)) return;
   const name = staffName.value.trim();
   const period = workPeriod.value.trim();
   const shift = shiftSelect.value;
-  if (clockInRecord.name && name && clockInRecord.name !== name) return;
-  if (clockInRecord.period && period && !samePeriod(clockInRecord.period, period)) return;
-  if (clockInRecord.shift && shift && clockInRecord.shift !== shift) return;
   let changed = false;
-  if (name && !clockInRecord.name && document.activeElement !== staffName) { clockInRecord.name = name; changed = true; }
-  if (period && !clockInRecord.period) { clockInRecord.period = period; changed = true; }
-  if (shift && !clockInRecord.shift) { clockInRecord.shift = shift; changed = true; }
+  if (name && clockInRecord.name !== name && document.activeElement !== staffName) {
+    clockInRecord.name = name;
+    changed = true;
+  }
+  if (period && !samePeriod(clockInRecord.period || '', period)) {
+    clockInRecord.period = period;
+    changed = true;
+  }
+  if (shift && clockInRecord.shift !== shift) {
+    clockInRecord.shift = shift;
+    changed = true;
+  }
   if (changed) writeClockLock(clockInRecord);
 }
 function syncClockSelection() {
@@ -4550,11 +4558,11 @@ function writeClockLock(record) {
   const keep = earlierClock(prev, record) || record;
   const next = Object.assign({}, keep, {
     sent: !!((prev && prev.sent) || record.sent),
-    name: (keep.name || record.name || '').trim(),
-    period: keep.period || record.period || '',
+    name: (record.name || keep.name || '').trim(),
+    period: record.period || keep.period || '',
     store: keep.store || record.store || currentStore,
     date: keep.date || record.date || reportDate.value,
-    shift: keep.shift || record.shift || '',
+    shift: record.shift || keep.shift || '',
     dressOk: !!((record && record.dressOk) || (keep && keep.dressOk))
   });
   const shift = next.shift || 'none';
@@ -4583,22 +4591,7 @@ function clockFits(row) {
   if (row.date && reportDate.value && row.date !== reportDate.value) return false;
   if (row.store && currentStore && row.store !== currentStore) return false;
   const name = staffName.value.trim();
-  const period = workPeriod.value.trim();
-  const shift = shiftSelect.value;
-  const finishing = row === clockInRecord && !(row.name && row.shift && row.period);
-  if (finishing) {
-    if (name && row.name && row.name !== name) return false;
-    if (shift && row.shift && row.shift !== shift) return false;
-    if (period && row.period && !samePeriod(row.period, period)) return false;
-    if (!name && row.name) return false;
-    if (!shift && row.shift) return false;
-    if (!period && row.period) return false;
-    return true;
-  }
-  if (!row.name || !row.shift || !row.period) return false;
-  if (row.name !== name) return false;
-  if (row.shift !== shift) return false;
-  if (!sameWorkBlock(row.period, period)) return false;
+  if (row.name && name && row.name !== name) return false;
   return true;
 }
 function shiftOverlapMinutes(a, b) {
