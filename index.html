@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v262">
+<meta name="cu-version" content="v264">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v262 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v264 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1742,9 +1742,25 @@ function scheduleDiscardCheck() {
   clearTimeout(discardTimer);
   discardTimer = setTimeout(checkDiscards, 400);
 }
+function popupsAllowed() {
+  if (!periodChosen || !setupDone || setupState.active) return false;
+  if (modalOpen('setupModal') || modalOpen('dressModal') || modalOpen('barcodeModal') || modalOpen('sendNowModal')) return false;
+  if (!(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) return false;
+  if (!checklistContainer.querySelector('.item')) return false;
+  return true;
+}
+function hideWorkPopups() {
+  ['discardModal', 'midTagModal', 'weatherModal', 'inboundModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+}
 function checkDiscards() {
-  if (firstGap()) {
-    document.getElementById('discardModal').classList.add('hidden');
+  if (!popupsAllowed() || firstGap()) {
+    const discard = document.getElementById('discardModal');
+    if (discard) discard.classList.add('hidden');
+    const mid = document.getElementById('midTagModal');
+    if (mid) mid.classList.add('hidden');
     return;
   }
   const due = dueDiscards();
@@ -1903,7 +1919,7 @@ function checkMidTag() {
   const modal = document.getElementById('midTagModal');
   if (!modal) return;
   const discardOpen = !document.getElementById('discardModal').classList.contains('hidden');
-  if (!midTagDue() || discardOpen) {
+  if (!popupsAllowed() || !midTagDue() || discardOpen) {
     modal.classList.add('hidden');
     return;
   }
@@ -2427,6 +2443,7 @@ function personRecords() {
   return [...byShift.values()];
 }
 let nameLock = false;
+let periodChosen = false;
 let setupDone = false;
 let setupState = { active: false };
 function onIdentityInput() {
@@ -2717,6 +2734,7 @@ function renderChecklist() {
   if (!setupDone || setupState.active || !(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) {
     checklistContainer.innerHTML = '<div class="card" id="entryHint" style="line-height:1.6;">' + biHtml('출근 QR부터 확인을 마치면 체크리스트가 나옵니다.') + '</div>';
     delete checklistContainer.dataset.who;
+    hideWorkPopups();
     return;
   }
   if (entryGaps().length) {
@@ -3451,6 +3469,7 @@ function showTextPopup(prefix, cfg) {
   fillMissingTranslations(document.getElementById(prefix + 'Modal'));
 }
 function maybeConditionPopups() {
+  if (!popupsAllowed()) return;
   const weatherModal = document.getElementById('weatherModal');
   const inboundModal = document.getElementById('inboundModal');
   if (weatherModal && !weatherModal.classList.contains('hidden')) return;
@@ -4852,6 +4871,7 @@ async function finishClockIn(code) {
       at: new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
       qr: String(code || '')
     });
+    hideWorkPopups();
     if (!setupState.dressOk) {
       document.getElementById('setupModal').classList.add('hidden');
       const dress = document.getElementById('dressModal');
@@ -4986,6 +5006,7 @@ function settleSetup() {
   const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockFits(clockInRecord));
   if (ready) {
     setupDone = true;
+    periodChosen = true;
     paintNewWorkBtn();
     renderChecklist();
     checkAllDone();
@@ -4995,6 +5016,13 @@ function settleSetup() {
 }
 function startSetup(mode, prevShift, snap) {
   setupDone = false;
+  periodChosen = false;
+  periodSilent = true;
+  workStart.value = '';
+  workEnd.value = '';
+  workPeriod.value = '';
+  periodSilent = false;
+  hideWorkPopups();
   setupState = {
     active: true,
     mode: mode || 'first',
@@ -5122,6 +5150,7 @@ function applySetup(s) {
   workEnd.value = parts[1];
   workPeriod.value = s.period;
   periodSilent = false;
+  periodChosen = true;
   staffName.value = s.name;
   nameLock = false;
   sessionReported = {};
@@ -5174,6 +5203,7 @@ function cancelNewSetup() {
     document.querySelectorAll('input[name="workType"]').forEach(el => { el.checked = el.value === snap.workType; });
   }
   nameLock = false;
+  periodChosen = !!(snap.period);
   clockInRecord = snap.clock || null;
   sessionReported = snap.sessionReported || {};
   extraReported = snap.extraReported || {};
