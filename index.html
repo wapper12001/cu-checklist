@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v255">
+<meta name="cu-version" content="v256">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v255 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v256 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -2195,6 +2195,7 @@ function recoverToday() {
   const staff = (best.data.staff || '').trim();
   const period = (best.data.period || '').trim();
   if (!staff || !period) return;
+  if (!shiftStillOpen({ store: best.store, shift: best.shift, date: best.date, staff, period })) return;
   try {
     localStorage.setItem('cu-resume', JSON.stringify({
       store: best.store,
@@ -2213,12 +2214,15 @@ function resumeWork() {
   if (!saved || !saved.store || !allData[saved.store]) return;
   if (lockedStore && saved.store !== lockedStore) return;
   const today = koreaNow().date;
-  if (saved.date && saved.date < today && !shiftStillOpen(saved)) {
+  if (saved.period && !shiftStillOpen(saved)) {
     reportDate.value = today;
     reportDate.dataset.prev = today;
     fullReportSent = false;
     try { localStorage.setItem('cu-resume', JSON.stringify({ store: saved.store, shift: '', date: today })); } catch (e) {}
-    onStoreChange();
+    if (saved.store && allData[saved.store]) {
+      storeSelect.value = saved.store;
+      onStoreChange();
+    }
     checkAllDone();
     return;
   }
@@ -2525,8 +2529,10 @@ function loadProgress() {
     const d = progressForCurrent();
     if (!d) return null;
     fullReportSent = !!d.sent;
-    if (d.clockIn && d.clockIn.at) clockInRecord = d.clockIn;
-    adoptClock(d.clockIn);
+    const keep = clockInRecord && clockInRecord.at && clockFits(clockInRecord) ? clockInRecord : null;
+    if (d.clockIn && d.clockIn.at && clockFits(d.clockIn)) clockInRecord = d.clockIn;
+    adoptClock(d.clockIn && clockFits(d.clockIn) ? d.clockIn : null);
+    if ((!clockInRecord || !clockFits(clockInRecord)) && keep) clockInRecord = keep;
     showClockIn();
     if (d.dayMemo && document.getElementById('dayMemo') && !/^퇴근(합니다)?\.?$/.test(d.dayMemo.trim())) {
       document.getElementById('dayMemo').value = d.dayMemo;
