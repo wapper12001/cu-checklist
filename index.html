@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v267">
+<meta name="cu-version" content="v268">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v267 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v268 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1178,7 +1178,13 @@ async function loadData(forAdmin) {
       };
     }
     // 체크리스트 항목 불러오기
-    const { data: items } = await supabase.from('checklist_items').select('*').order('item_order');
+    const items = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error: itemErr } = await supabase.from('checklist_items').select('*').order('item_order', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
+      if (itemErr) throw itemErr;
+      (page || []).forEach(row => items.push(row));
+      if (!page || page.length < 1000) break;
+    }
     (items || []).forEach(it => {
       if (it.store_name === '__i18n__') {
         if (it.shift_key === 'pay') return;
