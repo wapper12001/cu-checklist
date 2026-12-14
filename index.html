@@ -5301,12 +5301,33 @@ document.getElementById('clockInBtn').onclick = () => {
   if (setupState.active) { startClockScan(); return; }
   recallClock();
   if (clockInRecord && clockInRecord.at && clockFits(clockInRecord)) {
-    if (clockInRecord.sent) { alert('이미 ' + clockInRecord.at + '에 출근했습니다.'); return; }
+    if (clockInRecord.sent) {
+      if (!confirm('이미 ' + clockInRecord.at + '에 출근했습니다.\n지우고 다시 출근할까요?')) return;
+      clearTodayClock();
+      startSetup('first');
+      return;
+    }
     offerClockSend();
     return;
   }
   startClockScan();
 };
+function clearTodayClock() {
+  clockInRecord = null;
+  if (!currentStore || !reportDate.value) return;
+  const prefix = 'cuclock_' + currentStore + '_';
+  const mark = '_' + reportDate.value;
+  const drop = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.indexOf(prefix) === 0 && k.indexOf(mark) >= 0) drop.push(k);
+  }
+  drop.forEach(k => localStorage.removeItem(k));
+  try {
+    const last = readStore('cu-clock-last');
+    if (!last || !last.date || last.date === reportDate.value) localStorage.removeItem('cu-clock-last');
+  } catch (e) {}
+}
 async function startClockScan() {
   const modal = document.getElementById('barcodeModal');
   const msg = document.getElementById('qrMsg');
