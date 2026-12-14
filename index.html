@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v260">
+<meta name="cu-version" content="v261">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v260 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v261 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -4390,8 +4390,10 @@ function clockDetailHtml() {
 }
 function clockShareText() {
   if (!clockInRecord || !clockInRecord.at) return '';
-  const name = staffName.value.trim();
-  return `출근 보고\n점포: ${clockInRecord.store || currentStore || ''}\n출근 시간: ${clockInRecord.at}${name ? '\n근무자: ' + name : ''}`;
+  const name = staffName.value.trim() || clockInRecord.name || '';
+  const shift = shiftLabel(shiftSelect.value || clockInRecord.shift || '');
+  const period = (workPeriod.value || clockInRecord.period || '').trim();
+  return `출근 보고\n점포: ${clockInRecord.store || currentStore || ''}\n출근 시간: ${clockInRecord.at}${name ? '\n근무자: ' + name : ''}${shift ? '\n근무타입: ' + shift : ''}${period ? '\n근무시간대: ' + period : ''}`;
 }
 let clockSharing = false;
 async function shareClockIn(isSms) {
@@ -5148,6 +5150,7 @@ function applySetup(s) {
   saveProgress();
   saveResume();
   checkAllDone();
+  offerClockSend();
 }
 function cancelNewSetup() {
   const snap = setupState.snap;
