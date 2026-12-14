@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v266">
+<meta name="cu-version" content="v267">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v266 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v267 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -5067,6 +5067,7 @@ function parkScanHelp() {
   if (help) help.classList.add('hidden');
 }
 function openSetupStep() {
+  if (adminIsOpen()) return;
   const modal = document.getElementById('setupModal');
   const title = document.getElementById('setupTitle');
   const body = document.getElementById('setupBody');
@@ -5329,6 +5330,7 @@ function clearTodayClock() {
   } catch (e) {}
 }
 async function startClockScan() {
+  if (adminIsOpen()) return;
   const modal = document.getElementById('barcodeModal');
   const msg = document.getElementById('qrMsg');
   modal.classList.remove('hidden');
@@ -5481,12 +5483,22 @@ document.querySelectorAll('.secret-area').forEach(el => {
     }
   });
 });
+function adminIsOpen() {
+  const admin = document.getElementById('adminScreen');
+  const edit = document.getElementById('editScreen');
+  return !!((admin && !admin.classList.contains('hidden')) || (edit && !edit.classList.contains('hidden')));
+}
+function hideWorkerModals() {
+  ['setupModal', 'dressModal', 'barcodeModal', 'stepModal', 'sendNowModal', 'discardModal', 'midTagModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  if (typeof stopQr === 'function') stopQr();
+}
 document.getElementById('confirmPw').onclick = () => {
   if (document.getElementById('adminPw').value === ADMIN_PASSWORD) {
     document.getElementById('pwModal').classList.add('hidden');
-    document.getElementById('stepModal').classList.add('hidden');
-    document.getElementById('barcodeModal').classList.add('hidden');
-    stopQr();
+    hideWorkerModals();
     enterAdmin();
   } else {
     document.getElementById('pwMsg').textContent = '비밀번호가 틀렸습니다.';
@@ -5498,6 +5510,7 @@ document.getElementById('backFromAdmin').onclick = () => {
   adminScreen.classList.add('hidden');
   editScreen.classList.add('hidden');
   reportScreen.classList.remove('hidden');
+  if (setupState.active) openSetupStep();
   checkAllDone();
 };
 
@@ -5514,11 +5527,13 @@ function clearAdminView() {
   sessionStorage.removeItem(ADMIN_VIEW_KEY);
 }
 async function enterAdmin() {
+  hideWorkerModals();
   reportScreen.classList.add('hidden');
   bottomBar.classList.add('hidden');
   if (reportFields()) reportFields().classList.add('hidden');
   const box = document.querySelector('.container');
   if (box) box.style.paddingBottom = '';
+  adminScreen.classList.remove('hidden');
   try { await loadData(true); }
   catch (e) { alert('데이터를 불러오지 못했습니다.'); return; }
   if (!editScreen.classList.contains('hidden')) return;
