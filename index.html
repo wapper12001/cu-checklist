@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v264">
+<meta name="cu-version" content="v265">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v264 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v265 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1745,7 +1745,7 @@ function scheduleDiscardCheck() {
 function popupsAllowed() {
   if (!periodChosen || !setupDone || setupState.active) return false;
   if (modalOpen('setupModal') || modalOpen('dressModal') || modalOpen('barcodeModal') || modalOpen('sendNowModal')) return false;
-  if (!(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) return false;
+  if (!(clockInRecord && clockInRecord.at && clockInRecord.qr && clockFits(clockInRecord))) return false;
   if (!checklistContainer.querySelector('.item')) return false;
   return true;
 }
@@ -5003,10 +5003,9 @@ function shiftLabel(value) {
 function settleSetup() {
   if (setupState.active) return;
   recallClock();
-  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockFits(clockInRecord));
+  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockInRecord.qr && clockFits(clockInRecord));
   if (ready) {
     setupDone = true;
-    periodChosen = true;
     paintNewWorkBtn();
     renderChecklist();
     checkAllDone();
@@ -5203,7 +5202,7 @@ function cancelNewSetup() {
     document.querySelectorAll('input[name="workType"]').forEach(el => { el.checked = el.value === snap.workType; });
   }
   nameLock = false;
-  periodChosen = !!(snap.period);
+  periodChosen = !!snap.periodChosen;
   clockInRecord = snap.clock || null;
   sessionReported = snap.sessionReported || {};
   extraReported = snap.extraReported || {};
@@ -5226,7 +5225,8 @@ function beginNewWork() {
     clock: clockInRecord ? Object.assign({}, clockInRecord) : null,
     sessionReported: Object.assign({}, sessionReported),
     extraReported: JSON.parse(JSON.stringify(extraReported || {})),
-    fullReportSent: fullReportSent
+    fullReportSent: fullReportSent,
+    periodChosen: periodChosen
   };
   sessionReported = {};
   extraReported = {};
