@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v257">
+<meta name="cu-version" content="v258">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v257 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v258 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1327,7 +1327,13 @@ function acceptPeriodAsk() {
   if (!next) return;
   const prevPeriod = workPeriod.value.trim();
   const shiftNow = shiftSelect.value;
-  if (prevPeriod && next !== prevPeriod && blockHasWork(shiftNow, prevPeriod)) {
+  if (isFreshWork(clockInRecord, shiftNow, next)) {
+    if (!confirm(askLine('새 근무입니다. 앞 근무는 남고, 출근 QR을 다시 찍습니다.'))) {
+      restorePeriodSelects();
+      return;
+    }
+    saveProgress();
+  } else if (prevPeriod && next !== prevPeriod && blockHasWork(shiftNow, prevPeriod)) {
     const target = blockSaved(shiftNow, next);
     const msg = target
       ? '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.'
@@ -1345,6 +1351,12 @@ function acceptPeriodAsk() {
   workPeriod.value = next;
   periodSilent = false;
   refreshPeriodButton();
+  if (isFreshWork(clockInRecord, shiftNow, next)) {
+    clockInRecord = null;
+    if (!nameLock) onIdentityInput();
+    promptFirstStep(true);
+    return;
+  }
   if (nameLock) return;
   onIdentityInput();
   if (!shiftSelect.value) scheduleDiscardCheck();
@@ -1908,6 +1920,20 @@ shiftSelect.onchange = () => {
     return;
   }
   const period = workPeriod.value.trim();
+  if (prev && next !== prev && isFreshWork(clockInRecord, next, period)) {
+    shiftSelect.value = prev;
+    saveProgress();
+    if (!confirm(askLine('새 근무입니다. 앞 근무는 남고, 출근 QR을 다시 찍습니다.'))) return;
+    shiftSelect.value = next;
+    shiftSelect.dataset.prev = next;
+    clockInRecord = null;
+    renderChecklist();
+    checkAllDone();
+    saveResume();
+    paintScanHelp();
+    promptFirstStep(true);
+    return;
+  }
   if (prev && next !== prev && blockHasWork(prev, period)) {
     shiftSelect.value = prev;
     saveProgress();
@@ -1926,6 +1952,24 @@ shiftSelect.onchange = () => {
   checkVersionAtStart();
   paintScanHelp();
 };
+function periodOverlaps(a, b) {
+  if (!a || !b) return false;
+  if (samePeriod(a, b)) return true;
+  return sameWorkBlock(a, b);
+}
+function clockHome(row) {
+  return {
+    shift: (row && (row.homeShift || row.shift)) || '',
+    period: (row && (row.homePeriod || row.period)) || ''
+  };
+}
+function isFreshWork(row, shift, period) {
+  const home = clockHome(row);
+  if (!row || !row.at || !home.shift || !home.period || !shift || !period) return false;
+  if (shift === home.shift) return false;
+  if (periodOverlaps(home.period, period)) return false;
+  return true;
+}
 function clockReady() {
   return !!(clockInRecord && clockInRecord.at && clockInRecord.sent && clockFits(clockInRecord));
 }
@@ -4472,12 +4516,19 @@ function stampClockIdentity() {
     clockInRecord.name = name;
     changed = true;
   }
+  if (!clockInRecord.homeShift && shift) clockInRecord.homeShift = shift;
+  if (!clockInRecord.homePeriod && period) clockInRecord.homePeriod = period;
+  if (isFreshWork(clockInRecord, shift, period)) return;
   if (period && !samePeriod(clockInRecord.period || '', period)) {
     clockInRecord.period = period;
     changed = true;
   }
   if (shift && clockInRecord.shift !== shift) {
     clockInRecord.shift = shift;
+    changed = true;
+  }
+  if (period && periodOverlaps(clockInRecord.homePeriod, period)) {
+    clockInRecord.homePeriod = period;
     changed = true;
   }
   if (changed) writeClockLock(clockInRecord);
@@ -4563,6 +4614,8 @@ function writeClockLock(record) {
     store: keep.store || record.store || currentStore,
     date: keep.date || record.date || reportDate.value,
     shift: record.shift || keep.shift || '',
+    homeShift: record.homeShift || keep.homeShift || record.shift || keep.shift || '',
+    homePeriod: record.homePeriod || keep.homePeriod || record.period || keep.period || '',
     dressOk: !!((record && record.dressOk) || (keep && keep.dressOk))
   });
   const shift = next.shift || 'none';
@@ -4592,6 +4645,7 @@ function clockFits(row) {
   if (row.store && currentStore && row.store !== currentStore) return false;
   const name = staffName.value.trim();
   if (row.name && name && row.name !== name) return false;
+  if (isFreshWork(row, shiftSelect.value, workPeriod.value.trim())) return false;
   return true;
 }
 function shiftOverlapMinutes(a, b) {
@@ -4700,7 +4754,9 @@ async function finishClockIn(code) {
     date: (reportDate && reportDate.value) || koreaNow().date,
     name: staffName.value.trim(),
     shift: shiftSelect.value,
-    period: workPeriod.value.trim()
+    period: workPeriod.value.trim(),
+    homeShift: shiftSelect.value,
+    homePeriod: workPeriod.value.trim()
   };
   writeClockLock(clockInRecord);
   showClockIn();
