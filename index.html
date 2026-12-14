@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v258">
+<meta name="cu-version" content="v261">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v258 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v261 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -158,6 +158,7 @@ if (document.documentElement.classList.contains('inapp')) {
         <button type="button" class="btn-primary" id="testClockBtn" style="flex:1; margin:0;" data-ko="테스트 출근">테스트 출근</button>
         <button type="button" class="btn-secondary" id="testEndBtn" style="margin:0; white-space:nowrap;" data-ko="테스트 끝내기">테스트 끝내기</button>
       </div>
+      <button type="button" class="btn-secondary hidden" id="newWorkBtn" style="width:100%; margin:0 0 8px;" data-ko="새 근무 시작">새 근무 시작</button>
       <div id="clockRow" style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
         <button class="btn-primary" id="clockInBtn" type="button" style="flex:1; margin:0;">출근 (QR 스캔)</button>
       </div>
@@ -441,6 +442,15 @@ if (document.documentElement.classList.contains('inapp')) {
     <button type="button" class="btn-secondary" id="sentAskNo" style="width:100%; margin-top:8px;" data-ko="아직 안 보냈어요">아직 안 보냈어요</button>
   </div>
 </div>
+<div id="setupModal" class="modal hidden">
+  <div class="modal-content">
+    <p id="setupTitle" style="font-size:17px; font-weight:700; line-height:1.45; margin:0 0 10px;"></p>
+    <div id="setupBody"></div>
+    <p id="setupErr" style="color:#b00020; min-height:1.2em; margin:8px 0;"></p>
+    <button type="button" class="btn-primary" id="setupYes" style="width:100%;">확인</button>
+    <button type="button" class="btn-secondary" id="setupNo" style="width:100%; margin-top:8px;">아니오</button>
+  </div>
+</div>
 <div id="stepModal" class="modal hidden">
   <div class="modal-content">
     <p id="stepText" style="font-size:16px; font-weight:700; line-height:1.5; margin:0 0 8px;"></p>
@@ -498,6 +508,71 @@ if (document.documentElement.classList.contains('inapp')) {
 
 <script src="areas.js"></script>
 <script>
+function setupAdvance(state, event) {
+  const s = Object.assign({}, state);
+  s.error = '';
+  if (!s.active) return s;
+  if (event.type === 'scan') {
+    if (!event.store) { s.error = 'store'; return s; }
+    if (!event.at) { s.error = 'time'; return s; }
+    s.store = event.store;
+    s.clockAt = event.at;
+    s.clockQr = event.qr || '';
+    s.step = 'store';
+    return s;
+  }
+  if (event.type === 'rescan') { s.step = 'scan'; return s; }
+  if (s.step === 'store' && event.type === 'yes') { s.step = 'shift'; return s; }
+  if (s.step === 'shift' && event.type === 'yes') {
+    if (!event.shift) { s.error = 'shift'; return s; }
+    s.shift = event.shift;
+    s.step = 'shiftAsk';
+    return s;
+  }
+  if (s.step === 'shiftAsk' && event.type === 'no') { s.step = 'shift'; return s; }
+  if (s.step === 'shiftAsk' && event.type === 'yes') {
+    if (s.mode === 'new' && s.prevShift && s.shift === s.prevShift) {
+      s.error = 'same-type';
+      s.step = 'shift';
+      return s;
+    }
+    s.step = 'period';
+    return s;
+  }
+  if (s.step === 'period' && event.type === 'no') { s.step = 'shift'; return s; }
+  if (s.step === 'period' && event.type === 'yes') {
+    if (!event.period || !/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(event.period)) { s.error = 'period'; return s; }
+    s.period = event.period;
+    s.step = 'periodAsk';
+    return s;
+  }
+  if (s.step === 'periodAsk' && event.type === 'no') { s.step = 'period'; return s; }
+  if (s.step === 'periodAsk' && event.type === 'yes') { s.step = 'name'; return s; }
+  if (s.step === 'name' && event.type === 'no') { s.step = 'period'; return s; }
+  if (s.step === 'name' && event.type === 'yes') {
+    const name = String(event.name || '').trim();
+    if (!name) { s.error = 'name'; return s; }
+    s.name = name;
+    s.step = 'nameAsk';
+    return s;
+  }
+  if (s.step === 'nameAsk' && event.type === 'no') { s.step = 'name'; return s; }
+  if (s.step === 'nameAsk' && event.type === 'yes') { s.step = 'final'; return s; }
+  if (s.step === 'final' && event.type === 'no') { s.step = 'shift'; return s; }
+  if (s.step === 'final' && event.type === 'yes') {
+    if (!s.store || !s.clockAt || !s.shift || !s.period || !s.name) { s.error = 'missing'; return s; }
+    if (s.mode === 'new' && s.prevShift && s.shift === s.prevShift) {
+      s.error = 'same-type';
+      s.step = 'shift';
+      return s;
+    }
+    s.step = 'done';
+    s.done = true;
+    s.active = false;
+    return s;
+  }
+  return s;
+}
 function initApp() {
   if (window.__cuStarted) return;
   window.__cuStarted = true;
@@ -581,6 +656,23 @@ const I18N = {
     '상세보기': 'Xem chi tiết',
     '스캔방법': 'Cách quét',
     '새 근무로 바꿉니다. 출근 보고와 체크리스트를 처음부터 합니다. 앞 근무는 남습니다.': 'Đổi sang ca mới. Chấm công và danh sách việc làm lại từ đầu. Ca trước vẫn được giữ.',
+    '새 근무 시작': 'Bắt đầu ca mới',
+    '앞 근무는 저장하고 새 근무를 시작합니다': 'Ca trước được lưu. Bắt đầu ca mới.',
+    '근무타입을 선택하세요.': 'Hãy chọn ca làm.',
+    '근무타입이 맞나요?': 'Đúng ca này chứ?',
+    '근무시간대를 선택하세요.': 'Hãy chọn giờ làm.',
+    '근무시간대가 맞나요?': 'Đúng giờ này chứ?',
+    '이름을 입력하세요.': 'Hãy nhập tên.',
+    '이름이 맞나요?': 'Đúng tên này chứ?',
+    '이 내용으로 체크리스트를 시작할까요?': 'Bắt đầu danh sách với nội dung này chứ?',
+    '근무타입을 바꿔야 새 근무입니다.': 'Phải đổi ca thì mới là ca mới.',
+    '출근 QR부터 확인을 마치면 체크리스트가 나옵니다.': 'Quét QR và xác nhận xong thì danh sách hiện ra.',
+    '다음': 'Tiếp',
+    '예': 'Có',
+    '아니오': 'Không',
+    '시작': 'Bắt đầu',
+    '다시 스캔': 'Quét lại',
+    '출근 점포': 'Cửa hàng',
     '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.': 'Mở lại ca này. Ca trước vẫn được giữ.',
     '테스트 출근': 'Chấm công thử',
     '테스트 끝내기': 'Kết thúc thử',
@@ -736,6 +828,23 @@ const I18N = {
     '상세보기': 'အသေးစိတ်',
     '스캔방법': 'စကန်နည်း',
     '새 근무로 바꿉니다. 출근 보고와 체크리스트를 처음부터 합니다. 앞 근무는 남습니다.': 'အလုပ်အသစ်သို့ ပြောင်းသည်။ အလုပ်တက်မှတ်တမ်းနှင့် စစ်ဆေးစာရင်းကို အစမှ ပြန်လုပ်ရသည်။ အရင်အလုပ် မှတ်တမ်း မပျက်ပါ။',
+    '새 근무 시작': 'အလုပ်အသစ် စတင်',
+    '앞 근무는 저장하고 새 근무를 시작합니다': 'အရင်အလုပ်ကို သိမ်းပြီး အလုပ်အသစ် စတင်သည်။',
+    '근무타입을 선택하세요.': 'အလုပ်အမျိုးအစား ရွေးပါ။',
+    '근무타입이 맞나요?': 'ဒီအမျိုးအစား မှန်သလား?',
+    '근무시간대를 선택하세요.': 'အလုပ်ချိန် ရွေးပါ။',
+    '근무시간대가 맞나요?': 'ဒီအလုပ်ချိန် မှန်သလား?',
+    '이름을 입력하세요.': 'အမည် ရေးပါ။',
+    '이름이 맞나요?': 'ဒီအမည် မှန်သလား?',
+    '이 내용으로 체크리스트를 시작할까요?': 'ဒီအချက်အလက်နဲ့ စာရင်း စမလား?',
+    '근무타입을 바꿔야 새 근무입니다.': 'အမျိုးအစား ပြောင်းမှ အလုပ်အသစ် ဖြစ်သည်။',
+    '출근 QR부터 확인을 마치면 체크리스트가 나옵니다.': 'QR ဖတ်ပြီး အတည်ပြုမှ စာရင်း ပေါ်သည်။',
+    '다음': 'ရှေ့သို့',
+    '예': 'ဟုတ်ကဲ့',
+    '아니오': 'မဟုတ်ပါ',
+    '시작': 'စတင်',
+    '다시 스캔': 'ပြန်ဖတ်',
+    '출근 점포': 'ဆိုင်',
     '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.': 'ဒီအလုပ်မှတ်တမ်းကို ပြန်ဖွင့်သည်။ အရင်အလုပ် မှတ်တမ်း မပျက်ပါ။',
     '테스트 출근': 'စမ်းအလုပ်တက်',
     '테스트 끝내기': 'စမ်းသပ်မှုပြီး',
@@ -1207,11 +1316,20 @@ function showLockedStore(name) {
   storeSelect.innerHTML = `<option value="${escAttr(name)}">${escHtml(name)}</option>`;
   storeSelect.value = name;
   onStoreChange();
+  if (setupState.active) {
+    renderChecklist();
+    return;
+  }
   resumeWork();
   recallClock();
   renderChecklist();
-  restoreRemoteProgress(name).then(() => { recallClock(); renderChecklist(); promptFirstStep(); });
-  promptFirstStep();
+  restoreRemoteProgress(name).then(() => {
+    if (setupState.active) return;
+    recallClock();
+    renderChecklist();
+    settleSetup();
+  });
+  settleSetup();
 }
 async function enterStoreCode(code, silent) {
   code = String(code || '').trim();
@@ -1325,25 +1443,7 @@ function acceptPeriodAsk() {
   periodAsk = '';
   document.getElementById('periodAsk').classList.add('hidden');
   if (!next) return;
-  const prevPeriod = workPeriod.value.trim();
-  const shiftNow = shiftSelect.value;
-  if (isFreshWork(clockInRecord, shiftNow, next)) {
-    if (!confirm(askLine('새 근무입니다. 앞 근무는 남고, 출근 QR을 다시 찍습니다.'))) {
-      restorePeriodSelects();
-      return;
-    }
-    saveProgress();
-  } else if (prevPeriod && next !== prevPeriod && blockHasWork(shiftNow, prevPeriod)) {
-    const target = blockSaved(shiftNow, next);
-    const msg = target
-      ? '이 근무 기록을 불러옵니다. 앞 근무는 남습니다.'
-      : '새 근무로 바꿉니다. 출근 보고와 체크리스트를 처음부터 합니다. 앞 근무는 남습니다.';
-    if (!confirm(askLine(msg))) {
-      restorePeriodSelects();
-      return;
-    }
-    saveProgress();
-  }
+  if (workPeriod.value.trim() && next !== workPeriod.value.trim()) saveProgress();
   const parts = next.split('-');
   periodSilent = true;
   workStart.value = parts[0];
@@ -1351,12 +1451,6 @@ function acceptPeriodAsk() {
   workPeriod.value = next;
   periodSilent = false;
   refreshPeriodButton();
-  if (isFreshWork(clockInRecord, shiftNow, next)) {
-    clockInRecord = null;
-    if (!nameLock) onIdentityInput();
-    promptFirstStep(true);
-    return;
-  }
   if (nameLock) return;
   onIdentityInput();
   if (!shiftSelect.value) scheduleDiscardCheck();
@@ -1920,18 +2014,9 @@ shiftSelect.onchange = () => {
     return;
   }
   const period = workPeriod.value.trim();
-  if (prev && next !== prev && isFreshWork(clockInRecord, next, period)) {
+  if (setupDone && prev && next !== prev) {
     shiftSelect.value = prev;
-    saveProgress();
-    if (!confirm(askLine('새 근무입니다. 앞 근무는 남고, 출근 QR을 다시 찍습니다.'))) return;
-    shiftSelect.value = next;
-    shiftSelect.dataset.prev = next;
-    clockInRecord = null;
-    renderChecklist();
-    checkAllDone();
-    saveResume();
-    paintScanHelp();
-    promptFirstStep(true);
+    alert(askLine('새 근무는 새 근무 시작으로 합니다.'));
     return;
   }
   if (prev && next !== prev && blockHasWork(prev, period)) {
@@ -2061,7 +2146,6 @@ function entryGaps() {
   const gaps = [];
   if (!currentStore) gaps.push('점포');
   if (currentStore && !(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) gaps.push('출근');
-  if (!document.querySelector('input[name="workType"]:checked')) gaps.push('교육/수습/정식');
   if (!shiftSelect.value) gaps.push('근무타입');
   if (!staffName.value.trim()) gaps.push('이름');
   if (!workPeriod.value.trim()) gaps.push('근무시간대');
@@ -2343,6 +2427,8 @@ function personRecords() {
   return [...byShift.values()];
 }
 let nameLock = false;
+let setupDone = false;
+let setupState = { active: false };
 function onIdentityInput() {
   if (nameLock) return false;
   syncClockSelection();
@@ -2410,6 +2496,10 @@ function progressForCurrent() {
   const near = rows.filter(row => sameWorkBlock((row.data.period || '').trim(), period));
   near.sort((a, b) => (b.data.savedAt || 0) - (a.data.savedAt || 0));
   if (near.length) return near[0].data;
+  if (setupDone && rows.length) {
+    rows.sort((a, b) => (b.data.savedAt || 0) - (a.data.savedAt || 0));
+    return rows[0].data;
+  }
   if (!period && rows.length === 1) return rows[0].data;
   return null;
 }
@@ -2624,6 +2714,11 @@ function markMustSeen() {
   try { localStorage.setItem(mustSeenKey(), JSON.stringify(['must'])); } catch (e) {}
 }
 function renderChecklist() {
+  if (!setupDone) {
+    checklistContainer.innerHTML = '<div class="card" id="entryHint" style="line-height:1.6;">' + biHtml('출근 QR부터 확인을 마치면 체크리스트가 나옵니다.') + '</div>';
+    delete checklistContainer.dataset.who;
+    return;
+  }
   if (entryGaps().length) {
     showEntryGaps();
     return;
@@ -2636,7 +2731,11 @@ function renderChecklist() {
   if (!d.shifts) d.shifts = {};
   const key = shiftSelect.value;
   const who = staffName.value.trim() + '|' + workPeriod.value.trim();
-  const switched = checklistContainer.dataset.who != null && checklistContainer.dataset.who !== who;
+  const oldWho = checklistContainer.dataset.who || '';
+  const oldName = oldWho.split('|')[0] || '';
+  const oldPeriod = oldWho.slice(oldName.length + 1);
+  const extending = !!(oldName && oldName === staffName.value.trim() && periodOverlaps(oldPeriod, workPeriod.value.trim()));
+  const switched = oldWho !== '' && oldWho !== who;
   checklistContainer.dataset.who = who;
   if (!key) {
     checklistContainer.innerHTML = '';
@@ -2652,7 +2751,7 @@ function renderChecklist() {
   }
   const saved = loadProgress();
   adoptClock(saved && saved.clockIn);
-  if (switched && !saved) {
+  if (switched && !saved && !extending) {
     if (!(clockInRecord && clockFits(clockInRecord))) clockInRecord = null;
     sessionReported = {};
     extraReported = {};
@@ -2694,7 +2793,7 @@ function renderChecklist() {
     if (!desc && (item.title || '').trim() === '휴식') {
       desc = '지정 휴게장소: 시식대 의자, 오피스나 창고 의자, 외부 시식대 의자.\n지정 휴게 장소 밖에서는 쉬지 않습니다.\n카운터에서 휴식하거나 휴대폰을 쓰지 않습니다.\n휴대폰 등 업무 외 행동은 휴게장소에서 합니다.';
     }
-    if (isClockItem(item.title)) desc = '';
+    if (isClockItem(item.title) && !desc) desc = '포스 메인 화면 QR코드 아이콘 선택. 우측 근무자 인증용 QR코드 휴대폰 카메라 스캔';
     const descHtml = descHtmlOf(desc);
     const photoRow = needsPhoto(id) && !isClockItem(item.title) ? `
         <div class="btn-row">
@@ -4291,8 +4390,10 @@ function clockDetailHtml() {
 }
 function clockShareText() {
   if (!clockInRecord || !clockInRecord.at) return '';
-  const name = staffName.value.trim();
-  return `출근 보고\n점포: ${clockInRecord.store || currentStore || ''}\n출근 시간: ${clockInRecord.at}${name ? '\n근무자: ' + name : ''}`;
+  const name = staffName.value.trim() || clockInRecord.name || '';
+  const shift = shiftLabel(shiftSelect.value || clockInRecord.shift || '');
+  const period = (workPeriod.value || clockInRecord.period || '').trim();
+  return `출근 보고\n점포: ${clockInRecord.store || currentStore || ''}\n출근 시간: ${clockInRecord.at}${name ? '\n근무자: ' + name : ''}${shift ? '\n근무타입: ' + shift : ''}${period ? '\n근무시간대: ' + period : ''}`;
 }
 let clockSharing = false;
 async function shareClockIn(isSms) {
@@ -4364,6 +4465,11 @@ function offerClockSend() {
 }
 document.getElementById('dressOk').onclick = () => {
   document.getElementById('dressModal').classList.add('hidden');
+  if (setupState.active) {
+    setupState.dressOk = true;
+    openSetupStep();
+    return;
+  }
   if (clockInRecord) {
     clockInRecord.dressOk = true;
     writeClockLock(clockInRecord);
@@ -4603,10 +4709,11 @@ function keepClockRecord(at, extra) {
   writeClockLock(clockInRecord);
   return clockInRecord;
 }
-function writeClockLock(record) {
+function writeClockLock(record, opt) {
   if (!currentStore || !reportDate.value || !record || !record.at) return;
-  const prev = readClockLock();
-  const keep = earlierClock(prev, record) || record;
+  const fresh = !!(opt && opt.fresh);
+  const prev = fresh ? null : readClockLock();
+  const keep = fresh ? record : (earlierClock(prev, record) || record);
   const next = Object.assign({}, keep, {
     sent: !!((prev && prev.sent) || record.sent),
     name: (record.name || keep.name || '').trim(),
@@ -4738,6 +4845,23 @@ async function finishClockIn(code) {
       return;
     }
   }
+  if (setupState.active) {
+    setupState = setupAdvance(setupState, {
+      type: 'scan',
+      store: currentStore,
+      at: new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+      qr: String(code || '')
+    });
+    if (!setupState.dressOk) {
+      document.getElementById('setupModal').classList.add('hidden');
+      const dress = document.getElementById('dressModal');
+      dress.classList.remove('hidden');
+      fillMissingTranslations(dress);
+      return;
+    }
+    openSetupStep();
+    return;
+  }
   const existing = adoptClock(null);
   if (existing && existing.at) {
     if (existing.sent) {
@@ -4848,7 +4972,286 @@ document.getElementById('qrHelpBtn').onclick = (e) => {
   try { localStorage.setItem('cu-scan-help_' + koreaNow().date, '1'); } catch (err) {}
   paintScanHelp();
 };
+function paintNewWorkBtn() {
+  const btn = document.getElementById('newWorkBtn');
+  if (btn) btn.classList.toggle('hidden', !setupDone);
+}
+function shiftLabel(value) {
+  const opt = [...shiftSelect.options].find(o => o.value === value);
+  return opt ? opt.textContent : (value || '');
+}
+function settleSetup() {
+  if (setupState.active) return;
+  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim());
+  if (ready) {
+    setupDone = true;
+    paintNewWorkBtn();
+    renderChecklist();
+    checkAllDone();
+    return;
+  }
+  startSetup('first');
+}
+function startSetup(mode, prevShift, snap) {
+  setupDone = false;
+  setupState = {
+    active: true,
+    mode: mode || 'first',
+    step: 'scan',
+    prevShift: prevShift || '',
+    shift: '',
+    period: '',
+    name: '',
+    clockAt: '',
+    clockQr: '',
+    store: currentStore || '',
+    snap: snap || null,
+    error: '',
+    done: false
+  };
+  paintNewWorkBtn();
+  renderChecklist();
+  openSetupStep();
+}
+function parkScanHelp() {
+  const help = document.getElementById('stepScanHelp');
+  const content = document.querySelector('#stepModal .modal-content');
+  if (help && content && help.parentElement !== content) {
+    const close = document.getElementById('stepClose');
+    if (close && close.parentElement === content) content.insertBefore(help, close);
+    else content.appendChild(help);
+  }
+  if (help) help.classList.add('hidden');
+}
+function openSetupStep() {
+  const modal = document.getElementById('setupModal');
+  const title = document.getElementById('setupTitle');
+  const body = document.getElementById('setupBody');
+  const err = document.getElementById('setupErr');
+  const yes = document.getElementById('setupYes');
+  const no = document.getElementById('setupNo');
+  if (!modal || !title || !body || !yes || !no) return;
+  parkScanHelp();
+  const errorText = {
+    'same-type': '근무타입을 바꿔야 새 근무입니다.',
+    shift: '근무타입을 선택하세요.',
+    period: '근무시간대를 선택하세요.',
+    name: '이름을 입력하세요.',
+    store: '점포를 확인하지 못했습니다. 다시 스캔하세요.',
+    time: '출근 시각을 읽지 못했습니다. 다시 스캔하세요.',
+    missing: '빠진 항목이 있습니다.'
+  }[setupState.error] || '';
+  if (err) err.innerHTML = errorText ? biHtml(errorText) : '';
+  no.classList.remove('hidden');
+  const step = setupState.step;
+  if (step === 'scan') {
+    title.innerHTML = biHtml('출근 QR을 스캔하세요.');
+    body.innerHTML = '';
+    yes.innerHTML = biHtml('스캔하기');
+    if (setupState.mode === 'new') no.innerHTML = biHtml('취소');
+    else no.classList.add('hidden');
+    const help = document.getElementById('stepScanHelp');
+    if (help) {
+      help.classList.remove('hidden');
+      body.appendChild(help);
+    }
+    paintScanHelp();
+    paintScanTr();
+  } else if (step === 'store') {
+    title.innerHTML = biHtml('출근 점포');
+    body.innerHTML = '<div style="font-size:20px;font-weight:700;color:#6B2C91;">' + escHtml(currentStore || setupState.store || '') + '</div>';
+    yes.innerHTML = biHtml('다음');
+    no.innerHTML = biHtml('다시 스캔');
+  } else if (step === 'shift') {
+    title.innerHTML = biHtml('근무타입을 선택하세요.');
+    body.innerHTML = '<select id="setupShift" style="width:100%;padding:10px;font-size:16px;">' + [...shiftSelect.options].map(o => '<option value="' + escAttr(o.value) + '">' + escHtml(o.textContent) + '</option>').join('') + '</select>';
+    const sel = document.getElementById('setupShift');
+    if (sel && setupState.shift) sel.value = setupState.shift;
+    yes.innerHTML = biHtml('확인');
+    no.innerHTML = setupState.mode === 'new' ? biHtml('취소') : biHtml('다시 스캔');
+  } else if (step === 'shiftAsk') {
+    title.innerHTML = biHtml('근무타입이 맞나요?');
+    body.innerHTML = '<div style="font-size:18px;font-weight:700;">' + escHtml(shiftLabel(setupState.shift)) + '</div>';
+    yes.innerHTML = biHtml('예');
+    no.innerHTML = biHtml('아니오');
+  } else if (step === 'period') {
+    title.innerHTML = biHtml('근무시간대를 선택하세요.');
+    body.innerHTML = '<div style="display:flex;gap:8px;"><select id="setupStart" style="flex:1;padding:10px;font-size:16px;">' + workStart.innerHTML + '</select><select id="setupEnd" style="flex:1;padding:10px;font-size:16px;">' + workEnd.innerHTML + '</select></div>';
+    const bits = (setupState.period || '').split('-');
+    const a = document.getElementById('setupStart');
+    const b = document.getElementById('setupEnd');
+    if (a && bits[0]) a.value = bits[0];
+    if (b && bits[1]) b.value = bits[1];
+    yes.innerHTML = biHtml('확인');
+    no.innerHTML = biHtml('아니오');
+  } else if (step === 'periodAsk') {
+    title.innerHTML = biHtml('근무시간대가 맞나요?');
+    body.innerHTML = '<div style="font-size:18px;font-weight:700;">' + escHtml(setupState.period) + '</div>';
+    yes.innerHTML = biHtml('예');
+    no.innerHTML = biHtml('아니오');
+  } else if (step === 'name') {
+    title.innerHTML = biHtml('이름을 입력하세요.');
+    body.innerHTML = '<input id="setupName" style="width:100%;padding:10px;font-size:16px;" value="' + escAttr(setupState.name || '') + '">';
+    yes.innerHTML = biHtml('확인');
+    no.innerHTML = biHtml('아니오');
+  } else if (step === 'nameAsk') {
+    title.innerHTML = biHtml('이름이 맞나요?');
+    body.innerHTML = '<div style="font-size:18px;font-weight:700;">' + escHtml(setupState.name) + '</div>';
+    yes.innerHTML = biHtml('예');
+    no.innerHTML = biHtml('아니오');
+  } else if (step === 'final') {
+    title.innerHTML = biHtml('이 내용으로 체크리스트를 시작할까요?');
+    body.innerHTML = '<div style="line-height:1.7;font-size:16px;">' + escHtml(currentStore || setupState.store || '') + '<br>' + escHtml(shiftLabel(setupState.shift)) + '<br>' + escHtml(setupState.period) + '<br>' + escHtml(setupState.name) + '</div>';
+    yes.innerHTML = biHtml('시작');
+    no.innerHTML = biHtml('아니오');
+  }
+  fillMissingTranslations(modal);
+  modal.classList.remove('hidden');
+}
+function applySetup(s) {
+  setupDone = true;
+  setupState = { active: false };
+  document.getElementById('setupModal').classList.add('hidden');
+  nameLock = true;
+  shiftSelect.value = s.shift;
+  shiftSelect.dataset.prev = s.shift;
+  const parts = s.period.split('-');
+  periodSilent = true;
+  workStart.value = parts[0];
+  workEnd.value = parts[1];
+  workPeriod.value = s.period;
+  periodSilent = false;
+  staffName.value = s.name;
+  nameLock = false;
+  sessionReported = {};
+  extraReported = {};
+  currentPhotos = {};
+  savedHasPhoto = {};
+  fullReportSent = false;
+  const memo = document.getElementById('dayMemo');
+  if (memo) memo.value = '';
+  delete checklistContainer.dataset.who;
+  clockInRecord = {
+    at: s.clockAt,
+    qr: s.clockQr || '',
+    store: currentStore || s.store || '',
+    date: (reportDate && reportDate.value) || koreaNow().date,
+    name: s.name,
+    shift: s.shift,
+    period: s.period,
+    homeShift: s.shift,
+    homePeriod: s.period,
+    dressOk: true,
+    sent: false
+  };
+  writeClockLock(clockInRecord, { fresh: true });
+  paintNewWorkBtn();
+  renderChecklist();
+  saveProgress();
+  saveResume();
+  checkAllDone();
+  offerClockSend();
+}
+function cancelNewSetup() {
+  const snap = setupState.snap;
+  setupState = { active: false };
+  document.getElementById('setupModal').classList.add('hidden');
+  stopQr();
+  document.getElementById('barcodeModal').classList.add('hidden');
+  if (!snap) return;
+  setupDone = true;
+  nameLock = true;
+  shiftSelect.value = snap.shift || '';
+  shiftSelect.dataset.prev = snap.shift || '';
+  staffName.value = snap.name || '';
+  periodSilent = true;
+  workStart.value = snap.start || '';
+  workEnd.value = snap.end || '';
+  workPeriod.value = snap.period || '';
+  periodSilent = false;
+  if (snap.workType) {
+    document.querySelectorAll('input[name="workType"]').forEach(el => { el.checked = el.value === snap.workType; });
+  }
+  nameLock = false;
+  clockInRecord = snap.clock || null;
+  sessionReported = snap.sessionReported || {};
+  extraReported = snap.extraReported || {};
+  fullReportSent = !!snap.fullReportSent;
+  renderChecklist();
+  paintNewWorkBtn();
+  checkAllDone();
+}
+function beginNewWork() {
+  if (!setupDone) return;
+  if (!confirm(askLine('앞 근무는 저장하고 새 근무를 시작합니다'))) return;
+  saveProgress();
+  const snap = {
+    shift: shiftSelect.value,
+    period: workPeriod.value.trim(),
+    name: staffName.value.trim(),
+    start: workStart.value,
+    end: workEnd.value,
+    workType: (document.querySelector('input[name="workType"]:checked') || {}).value || '',
+    clock: clockInRecord ? Object.assign({}, clockInRecord) : null,
+    sessionReported: Object.assign({}, sessionReported),
+    extraReported: JSON.parse(JSON.stringify(extraReported || {})),
+    fullReportSent: fullReportSent
+  };
+  sessionReported = {};
+  extraReported = {};
+  currentPhotos = {};
+  savedHasPhoto = {};
+  fullReportSent = false;
+  const memo = document.getElementById('dayMemo');
+  if (memo) memo.value = '';
+  clockInRecord = null;
+  nameLock = true;
+  shiftSelect.value = '';
+  staffName.value = '';
+  periodSilent = true;
+  workStart.value = '';
+  workEnd.value = '';
+  workPeriod.value = '';
+  periodSilent = false;
+  nameLock = false;
+  delete checklistContainer.dataset.who;
+  startSetup('new', snap.shift, snap);
+}
+function onSetupYes() {
+  const step = setupState.step;
+  if (step === 'scan') { startClockScan(); return; }
+  const event = { type: 'yes' };
+  if (step === 'shift') event.shift = (document.getElementById('setupShift') || {}).value || '';
+  if (step === 'period') {
+    const a = (document.getElementById('setupStart') || {}).value || '';
+    const b = (document.getElementById('setupEnd') || {}).value || '';
+    event.period = a && b ? a + '-' + b : '';
+  }
+  if (step === 'name') event.name = (document.getElementById('setupName') || {}).value || '';
+  const next = setupAdvance(setupState, event);
+  setupState = next;
+  if (next.done) applySetup(next);
+  else openSetupStep();
+}
+function onSetupNo() {
+  const step = setupState.step;
+  if ((step === 'scan' || step === 'shift') && setupState.mode === 'new' && step !== 'shiftAsk') {
+    if (step === 'shift' || step === 'scan') { cancelNewSetup(); return; }
+  }
+  if (step === 'store' || step === 'scan' || (step === 'shift' && setupState.mode !== 'new')) {
+    setupState = setupAdvance(setupState, { type: 'rescan' });
+    openSetupStep();
+    startClockScan();
+    return;
+  }
+  setupState = setupAdvance(setupState, { type: 'no' });
+  openSetupStep();
+}
+document.getElementById('setupYes').onclick = onSetupYes;
+document.getElementById('setupNo').onclick = onSetupNo;
+document.getElementById('newWorkBtn').onclick = beginNewWork;
 document.getElementById('clockInBtn').onclick = () => {
+  if (setupState.active) { startClockScan(); return; }
   recallClock();
   if (clockInRecord && clockInRecord.at && clockFits(clockInRecord)) {
     if (clockInRecord.sent) { alert('이미 ' + clockInRecord.at + '에 출근했습니다.'); return; }
@@ -4917,7 +5320,8 @@ async function startClockScan() {
 document.getElementById('cancelBarcode').onclick = () => {
   stopQr();
   document.getElementById('barcodeModal').classList.add('hidden');
-  promptFirstStep();
+  if (setupState.active) openSetupStep();
+  else promptFirstStep();
 };
 document.getElementById('stepClose').onclick = () => {
   document.getElementById('stepModal').classList.add('hidden');
@@ -4990,7 +5394,7 @@ document.getElementById('stepOk').onclick = () => {
   else if (act === 'period') workStart.focus();
 };
 checkAllDone();
-if (!localStorage.getItem('cu-access-code')) promptFirstStep();
+if (!localStorage.getItem('cu-access-code')) startSetup('first');
 
 // ===== 숨김 관리자 (10번) =====
 document.querySelectorAll('.secret-area').forEach(el => {
