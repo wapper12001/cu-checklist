@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v268">
+<meta name="cu-version" content="v269">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v268 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v269 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -3687,13 +3687,32 @@ function getItemData(id) {
 
 async function stampCaption(file, text, index) {
   const img = await createImageBitmap(file);
-  const lines = text.split('\n');
   const fontSize = Math.max(32, Math.round(img.width / 18));
-  const bar = fontSize * lines.length + 36;
   const canvas = document.createElement('canvas');
   canvas.width = img.width;
-  canvas.height = img.height + bar;
   const ctx = canvas.getContext('2d');
+  ctx.font = fontSize + 'px sans-serif';
+  const maxWidth = canvas.width - 40;
+  const lines = [];
+  String(text || '').split('\n').forEach(raw => {
+    const line = raw || ' ';
+    if (ctx.measureText(line).width <= maxWidth) {
+      lines.push(line);
+      return;
+    }
+    let cur = '';
+    for (const ch of line) {
+      const next = cur + ch;
+      if (cur && ctx.measureText(next).width > maxWidth) {
+        lines.push(cur);
+        cur = ch;
+      } else cur = next;
+    }
+    if (cur) lines.push(cur);
+  });
+  if (!lines.length) lines.push(' ');
+  const bar = fontSize * lines.length + 36;
+  canvas.height = img.height + bar;
   ctx.fillStyle = '#111';
   ctx.fillRect(0, 0, canvas.width, bar);
   ctx.drawImage(img, 0, bar);
@@ -3751,9 +3770,13 @@ async function finishShare(files) {
     window.removeEventListener('pagehide', noteHide);
   }
 }
+function withItemMemo(text, memo) {
+  const note = (memo || '').trim();
+  return note ? text + '\n메모: ' + note : text;
+}
 async function shareItem(id, isSms) {
   const d = getItemData(id); if (!d) return;
-  const text = `업무: ${d.title}\n상태: 완료`;
+  const text = withItemMemo(`업무: ${d.title}\n상태: 완료`, d.memo);
   if (!d.photos.length || !navigator.share) {
     alert(notice('사진이 없습니다.'));
     return;
@@ -3940,6 +3963,7 @@ function makeSummary() {
     const extra = extraReported[reportKey(it.id)] || [];
     sum += `\n\n업무: ${d?.title || it.title}\n상태: ${d && d.done ? '완료' : '미완료'}\n보고 완료 : ${at}`;
     extra.forEach(t => { sum += `\n추가 보고 : ${t}`; });
+    if (d && d.memo) sum += `\n메모: ${d.memo}`;
   });
   const memo = document.getElementById('dayMemo')?.value.trim() || '';
   const pay = readPay();
