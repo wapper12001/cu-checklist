@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v270">
+<meta name="cu-version" content="v271">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v270 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v271 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1330,9 +1330,8 @@ function showLockedStore(name) {
   recallClock();
   renderChecklist();
   restoreRemoteProgress(name).then(() => {
-    if (setupState.active) return;
+    if (setupState.active && setupState.mode === 'new') return;
     recallClock();
-    renderChecklist();
     settleSetup();
   });
   settleSetup();
@@ -2541,8 +2540,38 @@ function lockWork(ms) {
 function workLocked() {
   return Date.now() < workLockUntil;
 }
+function usableClock(saved) {
+  recallClock();
+  const row = findShiftRecord(saved);
+  const fromProgress = row && row.clockIn && row.clockIn.at ? row.clockIn : null;
+  const local = clockInRecord && clockInRecord.at ? clockInRecord : null;
+  let clock = preferClock(local, fromProgress);
+  if (!clock || !clock.at) return null;
+  clock = Object.assign({}, clock);
+  const pick = (key, fallback) => clock[key] || (fromProgress && fromProgress[key]) || (local && local[key]) || fallback || '';
+  clock.name = pick('name', saved.staff);
+  clock.shift = pick('shift', saved.shift);
+  clock.period = pick('period', saved.period);
+  clock.homeShift = pick('homeShift', clock.shift || saved.shift);
+  clock.homePeriod = pick('homePeriod', clock.period || saved.period);
+  clock.store = pick('store', currentStore);
+  clock.date = pick('date', saved.date || reportDate.value);
+  clock.qr = pick('qr', '');
+  clock.sent = !!((local && local.sent) || (fromProgress && fromProgress.sent) || clock.sent);
+  clock.dressOk = !!((local && local.dressOk) || (fromProgress && fromProgress.dressOk) || clock.dressOk);
+  return clock;
+}
+function closeFirstSetup() {
+  if (!setupState.active || setupState.mode === 'new') return;
+  setupState = { active: false };
+  const modal = document.getElementById('setupModal');
+  if (modal) modal.classList.add('hidden');
+  if (typeof stopQr === 'function') stopQr();
+  const barcode = document.getElementById('barcodeModal');
+  if (barcode) barcode.classList.add('hidden');
+}
 function restoreOpenShift() {
-  if (!currentStore || setupState.active) return false;
+  if (!currentStore || (setupState.active && setupState.mode === 'new')) return false;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('cu-resume') || 'null'); } catch (e) { saved = null; }
   if (!saved || saved.store !== currentStore || !saved.staff || !saved.period || !saved.shift) return false;
@@ -2562,11 +2591,14 @@ function restoreOpenShift() {
     document.querySelectorAll('input[name="workType"]').forEach(el => { el.checked = el.value === saved.workType; });
   }
   nameLock = false;
-  recallClock();
-  if (!(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) return false;
+  const clock = usableClock(saved);
+  if (!clock || !clockFits(clock)) return false;
+  clockInRecord = clock;
+  writeClockLock(clockInRecord);
   setupDone = true;
   periodChosen = true;
   markSetupSession();
+  closeFirstSetup();
   paintNewWorkBtn();
   renderChecklist();
   checkAllDone();
@@ -2630,6 +2662,18 @@ function saveProgress() {
     };
   });
   if (!(clockInRecord && clockInRecord.at) && prevData.clockIn && prevData.clockIn.at) clockInRecord = prevData.clockIn;
+  if (clockInRecord && clockInRecord.at) {
+    const period = workPeriod.value.trim();
+    const shift = shiftSelect.value;
+    const name = staffName.value.trim();
+    if (name && !clockInRecord.name) clockInRecord.name = name;
+    if (shift && !clockInRecord.shift) clockInRecord.shift = shift;
+    if (period && !clockInRecord.period) clockInRecord.period = period;
+    if (shift && !clockInRecord.homeShift) clockInRecord.homeShift = shift;
+    if (period && !clockInRecord.homePeriod) clockInRecord.homePeriod = period;
+    if (!clockInRecord.store) clockInRecord.store = currentStore;
+    if (!clockInRecord.date) clockInRecord.date = reportDate.value;
+  }
   data.clockIn = clockInRecord && clockInRecord.at ? clockInRecord : null;
   try {
     const name = staffName.value.trim();
@@ -2724,12 +2768,13 @@ document.addEventListener('visibilitychange', () => {
   } else {
     applyPendingShare();
     flushPayQueue();
+    if (currentStore && checklistContainer && !checklistContainer.querySelector('.item') && !(setupState.active && setupState.mode === 'new')) settleSetup();
   }
 });
 window.addEventListener('pageshow', (e) => {
   applyPendingShare();
   flushPayQueue();
-  if (e.persisted && currentStore && checklistContainer && !checklistContainer.querySelector('.item')) restoreOpenShift();
+  if (currentStore && checklistContainer && !checklistContainer.querySelector('.item') && !(setupState.active && setupState.mode === 'new')) settleSetup();
 });
 window.addEventListener('online', () => flushPayQueue());
 function loadProgress() {
@@ -3271,6 +3316,7 @@ function itemById(id) {
   return visibleItems(shift).find(it => String(it.id) === String(id));
 }
 function missMessage(miss) {
+  if (miss.includes('출근보고')) return '출근 QR을 보고하세요.';
   if (miss.includes('출근')) return '출근 QR을 스캔하세요.';
   if (miss.includes('사진')) return '사진이 없습니다.';
   if (miss.includes('보고')) return '카톡 또는 문자 보고가 안 됐습니다.';
@@ -3343,7 +3389,10 @@ function isClockItem(title) {
 function requiredMissing(id) {
   const it = itemById(id);
   if (it && isClockItem(it.title)) {
-    if (clockInRecord && clockInRecord.at && clockInRecord.sent) return [];
+    const el = document.querySelector('.item[data-id="' + String(id).replace(/"/g, '') + '"]');
+    const reported = !!(sessionReported[reportKey(id)] || (el && el.dataset.reported === '1' && el.dataset.reportedAt));
+    if ((clockInRecord && clockInRecord.at && (clockInRecord.sent || reported)) || reported) return [];
+    if (clockInRecord && clockInRecord.at) return ['출근보고'];
     return ['출근'];
   }
   if (!needsPhoto(id)) return [];
@@ -4810,7 +4859,7 @@ function readClockLock() {
     const row = readStore(k);
     if (!row || !row.at) continue;
     if (!clockFits(row)) continue;
-    found = earlierClock(found, row);
+    found = preferClock(found, row);
   }
   return found;
 }
@@ -4832,16 +4881,20 @@ function writeClockLock(record, opt) {
   if (!currentStore || !reportDate.value || !record || !record.at) return;
   const fresh = !!(opt && opt.fresh);
   const prev = fresh ? null : readClockLock();
-  const keep = fresh ? record : (earlierClock(prev, record) || record);
+  const keep = fresh ? record : (preferClock(prev, record) || record);
+  const other = keep === record ? prev : record;
+  const pick = (key, fallback) => (record && record[key]) || (other && other[key]) || (keep && keep[key]) || fallback || '';
   const next = Object.assign({}, keep, {
-    sent: !!((prev && prev.sent) || record.sent),
-    name: (record.name || keep.name || '').trim(),
-    period: record.period || keep.period || '',
-    store: keep.store || record.store || currentStore,
-    date: keep.date || record.date || reportDate.value,
-    shift: record.shift || keep.shift || '',
-    homeShift: record.homeShift || keep.homeShift || record.shift || keep.shift || '',
-    homePeriod: record.homePeriod || keep.homePeriod || record.period || keep.period || '',
+    at: (keep && keep.at) || record.at,
+    sent: !!((record && record.sent) || (prev && prev.sent) || (keep && keep.sent)),
+    qr: pick('qr'),
+    name: String(pick('name')).trim(),
+    period: pick('period'),
+    store: pick('store', currentStore),
+    date: pick('date', reportDate.value),
+    shift: pick('shift'),
+    homeShift: pick('homeShift', pick('shift')),
+    homePeriod: pick('homePeriod', pick('period')),
     dressOk: !!((record && record.dressOk) || (keep && keep.dressOk))
   });
   const shift = next.shift || 'none';
@@ -4856,8 +4909,8 @@ function adoptClock(savedClock) {
   const locked = readClockLock();
   const saved = savedClock && savedClock.at && clockFits(savedClock) ? savedClock : null;
   const memory = clockInRecord && clockInRecord.at && clockFits(clockInRecord) ? clockInRecord : null;
-  let picked = earlierClock(locked, saved);
-  picked = earlierClock(picked, memory);
+  let picked = preferClock(locked, saved);
+  picked = preferClock(picked, memory);
   if (!picked) {
     if (clockInRecord && !clockFits(clockInRecord)) clockInRecord = null;
     return null;
@@ -5108,25 +5161,34 @@ function markSetupSession() {
   const key = setupSessionKey();
   if (!key) return;
   try { sessionStorage.setItem('cu-setup-session', key); } catch (e) {}
+  try { localStorage.setItem('cu-setup-session', key); } catch (e) {}
 }
 function setupSessionOk() {
   const key = setupSessionKey();
   if (!key) return false;
-  try { return sessionStorage.getItem('cu-setup-session') === key; } catch (e) { return false; }
+  let saved = '';
+  try { saved = sessionStorage.getItem('cu-setup-session') || ''; } catch (e) {}
+  if (saved !== key) {
+    try { saved = localStorage.getItem('cu-setup-session') || ''; } catch (e) { saved = ''; }
+  }
+  return saved === key;
 }
 function settleSetup() {
-  if (setupState.active) return;
+  if (setupState.active && setupState.mode === 'new') return;
   recallClock();
-  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockInRecord.qr && clockFits(clockInRecord) && setupSessionOk());
+  if (restoreOpenShift()) return;
+  const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockFits(clockInRecord) && (setupSessionOk() || clockInRecord.sent || clockInRecord.qr));
   if (ready) {
     setupDone = true;
     periodChosen = true;
+    markSetupSession();
+    closeFirstSetup();
     paintNewWorkBtn();
     renderChecklist();
     checkAllDone();
     return;
   }
-  if (restoreOpenShift()) return;
+  if (setupState.active) return;
   startSetup('first');
 }
 function startSetup(mode, prevShift, snap) {
@@ -5618,14 +5680,20 @@ document.getElementById('backFromAdmin').onclick = () => {
 const ADMIN_VIEW_KEY = 'cu_admin_view';
 let restoringAdmin = false;
 function readAdminView() {
-  try { return JSON.parse(sessionStorage.getItem(ADMIN_VIEW_KEY) || 'null'); } catch (e) { return null; }
+  try {
+    const raw = localStorage.getItem(ADMIN_VIEW_KEY) || sessionStorage.getItem(ADMIN_VIEW_KEY);
+    return JSON.parse(raw || 'null');
+  } catch (e) { return null; }
 }
 function saveAdminView(patch) {
   const cur = readAdminView() || {};
-  sessionStorage.setItem(ADMIN_VIEW_KEY, JSON.stringify(Object.assign({ on: true }, cur, patch)));
+  const next = JSON.stringify(Object.assign({ on: true }, cur, patch));
+  try { localStorage.setItem(ADMIN_VIEW_KEY, next); } catch (e) {}
+  try { sessionStorage.setItem(ADMIN_VIEW_KEY, next); } catch (e) {}
 }
 function clearAdminView() {
-  sessionStorage.removeItem(ADMIN_VIEW_KEY);
+  try { localStorage.removeItem(ADMIN_VIEW_KEY); } catch (e) {}
+  try { sessionStorage.removeItem(ADMIN_VIEW_KEY); } catch (e) {}
 }
 async function enterAdmin() {
   hideWorkerModals();
