@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v271">
+<meta name="cu-version" content="v272">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v271 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v272 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -2298,12 +2298,22 @@ function findShiftRecord(saved) {
   if (samePersonRecord(legacy, saved)) return legacy;
   return null;
 }
-function shiftStillOpen(saved) {
+function workCount(data) {
+  const items = data && data.items || {};
+  return Object.keys(items).filter(id => items[id] && (items[id].done || items[id].reported || items[id].reportedAt)).length;
+}
+function recordLooksFinished(data) {
+  if (!data || !data.sent) return false;
+  const items = data.items || {};
+  const ids = Object.keys(items);
+  if (!ids.length) return false;
+  const done = ids.filter(id => items[id] && (items[id].done || items[id].reported)).length;
+  return done >= ids.length && !!(data.dayMemo && String(data.dayMemo).trim());
+}
+function shiftWindowOpen(saved) {
   const now = koreaNow();
   const range = parseWorkRange((saved && saved.period) || '');
   if (!range || !saved || !saved.date) return false;
-  const own = findShiftRecord(saved);
-  if (own && own.sent) return false;
   if (range.start > range.end) {
     if (now.date === saved.date) return true;
     if (now.date === addDays(saved.date, 1)) return now.minutes <= 12 * 60;
@@ -2313,6 +2323,52 @@ function shiftStillOpen(saved) {
   if (now.date === addDays(saved.date, 1) && range.start <= 90 && now.minutes <= range.end + 60) return true;
   if (now.date === saved.date) return now.minutes <= range.end + 60;
   return false;
+}
+function recoverOpenProgress() {
+  if (!currentStore) return;
+  const now = koreaNow();
+  const today = now.date;
+  const yday = addDays(today, -1);
+  let best = null;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || key.indexOf('prog_') !== 0) continue;
+    const matched = key.match(/^prog_(.+)_([A-Za-z]\d)_(\d{4}-\d{2}-\d{2})(?:_.*)?$/);
+    if (!matched || matched[1] !== currentStore) continue;
+    if (matched[3] !== today && matched[3] !== yday) continue;
+    const data = readStore(key);
+    if (!data || recordLooksFinished(data)) continue;
+    const staff = (data.staff || '').trim();
+    const period = (data.period || '').trim();
+    if (!staff || !period || !workCount(data)) continue;
+    const probe = { store: currentStore, shift: matched[2], date: matched[3], staff, period };
+    if (!shiftWindowOpen(probe)) continue;
+    const n = workCount(data);
+    if (!best || n > best.n || (n === best.n && (data.savedAt || 0) > (best.savedAt || 0))) {
+      best = { probe, n, savedAt: data.savedAt || 0, workType: data.workType || '' };
+    }
+  }
+  if (!best) return;
+  let cur = null;
+  try { cur = JSON.parse(localStorage.getItem('cu-resume') || 'null'); } catch (e) { cur = null; }
+  const curData = cur && cur.staff ? findShiftRecord(cur) : null;
+  if (cur && cur.staff && cur.period && cur.shift && shiftWindowOpen(cur) && workCount(curData) >= best.n) return;
+  try {
+    localStorage.setItem('cu-resume', JSON.stringify({
+      store: best.probe.store,
+      shift: best.probe.shift,
+      date: best.probe.date,
+      staff: best.probe.staff,
+      period: best.probe.period,
+      workType: best.workType
+    }));
+  } catch (e) {}
+}
+function shiftStillOpen(saved) {
+  if (!shiftWindowOpen(saved)) return false;
+  const own = findShiftRecord(saved);
+  if (own && recordLooksFinished(own)) return false;
+  return true;
 }
 function checklistHasProgress() {
   if (document.querySelector('.item .done-cb:checked')) return true;
@@ -2367,6 +2423,7 @@ function recoverToday() {
 }
 function resumeWork() {
   recoverToday();
+  recoverOpenProgress();
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('cu-resume') || 'null'); } catch (e) { saved = null; }
   if (!saved || !saved.store || !allData[saved.store]) return;
@@ -2572,6 +2629,7 @@ function closeFirstSetup() {
 }
 function restoreOpenShift() {
   if (!currentStore || (setupState.active && setupState.mode === 'new')) return false;
+  recoverOpenProgress();
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('cu-resume') || 'null'); } catch (e) { saved = null; }
   if (!saved || saved.store !== currentStore || !saved.staff || !saved.period || !saved.shift) return false;
@@ -2602,6 +2660,7 @@ function restoreOpenShift() {
   paintNewWorkBtn();
   renderChecklist();
   checkAllDone();
+  maybeShowReportAsk();
   return true;
 }
 function saveProgress() {
@@ -2616,7 +2675,7 @@ function saveProgress() {
     dayMemo: document.getElementById('dayMemo')?.value || '',
     pay: readPay(),
     workType: (document.querySelector('input[name="workType"]:checked') || {}).value || '',
-    sent: fullReportSent,
+    sent: fullReportSent && reportReallyDone(),
     shiftKind: shiftStoreKind(parseWorkRange(workPeriod.value)),
     payDate: payDateFor(parseWorkRange(workPeriod.value), reportDate.value),
     clockIn: null,
@@ -2735,7 +2794,7 @@ async function restoreRemoteProgress(storeName) {
   rows.forEach(row => {
     let obj = null;
     try { obj = JSON.parse(row.description || 'null'); } catch (e) { obj = null; }
-    if (!obj || obj.sent) return;
+    if (!obj) return;
     const parts = String(row.title || '').split('|');
     const saved = {
       store: storeName,
@@ -2745,7 +2804,8 @@ async function restoreRemoteProgress(storeName) {
       period: parts.slice(3).join('|') || obj.period || ''
     };
     if (!saved.date || !saved.shift || !saved.staff || !saved.period) return;
-    if (saved.date < today && !shiftStillOpen(saved)) return;
+    if (recordLooksFinished(obj)) return;
+    if (saved.date < today && !shiftWindowOpen(saved)) return;
     const named = 'prog_' + storeName + '_' + saved.shift + '_' + saved.date + '_' + encodeURIComponent(saved.staff) + '_' + encodeURIComponent(saved.period);
     const local = readStore(named);
     if (local && (local.savedAt || 0) >= (obj.savedAt || 0)) return;
@@ -4260,10 +4320,19 @@ sendReportBtn.onclick = async () => {
     alert('전체 보고를 보내지 못했습니다. 한 번만 다시 눌러 주세요.');
   }
 };
+function reportReallyDone() {
+  if (!checklistContainer || !checklistContainer.querySelector('.item')) return false;
+  if (collectMissing().length) return false;
+  if (!document.getElementById('dayMemo')?.value.trim()) return false;
+  if (!document.querySelector('input[name="workType"]:checked')) return false;
+  return true;
+}
 function markReportSent() {
+  if (!reportReallyDone()) return false;
   fullReportSent = true;
   saveWorkCalendar();
   saveProgress();
+  return true;
 }
 const REPORT_PENDING = 'cu-report-pending';
 function readPending() {
@@ -4273,7 +4342,13 @@ function rememberPending(sum) {
   const store = allData[currentStore] || {};
   localStorage.setItem(REPORT_PENDING, JSON.stringify({
     sum,
-    phone: String(store.phone || '').replace(/-/g, '')
+    phone: String(store.phone || '').replace(/-/g, ''),
+    at: Date.now(),
+    date: (reportDate && reportDate.value) || '',
+    store: currentStore || '',
+    name: staffName.value.trim(),
+    period: workPeriod.value.trim(),
+    shift: shiftSelect.value || ''
   }));
 }
 function clearPending() {
@@ -4334,10 +4409,18 @@ async function shareReportText(sum) {
 }
 document.getElementById('reportAskOk').onclick = async () => {
   if (Date.now() - reportAskOpened < 1000) return;
+  if (!reportReallyDone()) {
+    hideReportAsk();
+    clearPending();
+    fullReportSent = false;
+    saveProgress();
+    alert(notice('아직 끝나지 않은 업무가 있습니다. 체크리스트로 돌아갑니다.'));
+    return;
+  }
   const pending = readPending();
   hideReportAsk();
   clearPending();
-  markReportSent();
+  if (!markReportSent()) return;
   try {
     localStorage.setItem('cu-report-finished_' + (reportDate.value || '') + '_' + (currentStore || '') + '_' + staffName.value.trim() + '_' + workPeriod.value.trim(), '1');
   } catch (e) {}
@@ -4349,7 +4432,17 @@ document.getElementById('reportAskRetry').onclick = () => {
   fullReportSent = false;
   saveProgress();
 };
-if (readPending()) showReportAsk();
+function pendingMatchesShift() {
+  const p = readPending();
+  if (!p || !p.sum || !p.at || Date.now() - p.at > 3 * 60 * 60 * 1000) return false;
+  if (!p.date) return reportReallyDone();
+  return p.store === currentStore && p.date === reportDate.value && p.name === staffName.value.trim() && p.period === workPeriod.value.trim();
+}
+function maybeShowReportAsk() {
+  if (!readPending()) return;
+  if (pendingMatchesShift() && reportReallyDone()) showReportAsk();
+  else clearPending();
+}
 async function putPayRow(row) {
   const found = await supabase.from('pay_records').select('id')
     .eq('store_name', row.store_name)
@@ -4755,10 +4848,12 @@ function sameStoreCode(a, b) {
   return !!xz && xz === yz;
 }
 function qrDateOk(ymd) {
-  const today = koreaNow().date.replace(/-/g, '');
-  if (ymd.length === 8) return ymd === today;
-  if (ymd.length === 6) return ymd === today.slice(2);
-  return false;
+  const now = koreaNow();
+  const today = now.date.replace(/-/g, '');
+  const yday = addDays(now.date, -1).replace(/-/g, '');
+  const same = (day) => (ymd.length === 8 && ymd === day) || (ymd.length === 6 && ymd === day.slice(2));
+  if (same(today)) return true;
+  return now.minutes <= 12 * 60 && same(yday);
 }
 function earlierClock(a, b) {
   if (!a || !a.at) return b && b.at ? b : null;
@@ -5316,6 +5411,18 @@ function openSetupStep() {
   modal.classList.remove('hidden');
 }
 function applySetup(s) {
+  if (setupState.mode !== 'new') {
+    recoverOpenProgress();
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('cu-resume') || 'null'); } catch (e) { saved = null; }
+    if (saved && saved.staff && shiftWindowOpen(saved) && workCount(findShiftRecord(saved)) > 0) {
+      setupState = { active: false };
+      const modal = document.getElementById('setupModal');
+      if (modal) modal.classList.add('hidden');
+      restoreOpenShift();
+      return;
+    }
+  }
   setupDone = true;
   setupState = { active: false };
   document.getElementById('setupModal').classList.add('hidden');
