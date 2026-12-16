@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v269">
+<meta name="cu-version" content="v270">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v269 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v270 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -1402,7 +1402,10 @@ let periodAsk = '';
 let periodAskOpened = 0;
 function refreshPeriodButton() {}
 function syncWorkPeriod() {
-  if (periodSilent) return;
+  if (periodSilent || workLocked()) {
+    if (workLocked()) restorePeriodSelects();
+    return;
+  }
   const start = workStart.value;
   const end = workEnd.value;
   const next = start && end ? start + '-' + end : '';
@@ -2030,6 +2033,10 @@ function updateManagerInfo(d) {
 
 shiftSelect.onchange = () => {
   const prev = shiftSelect.dataset.prev || '';
+  if (workLocked()) {
+    shiftSelect.value = prev;
+    return;
+  }
   const next = shiftSelect.value;
   if (!guardField('shift')) {
     shiftSelect.value = prev;
@@ -2453,7 +2460,7 @@ let periodChosen = false;
 let setupDone = false;
 let setupState = { active: false };
 function onIdentityInput() {
-  if (nameLock) return false;
+  if (nameLock || workLocked()) return false;
   syncClockSelection();
   const done = (value) => { promptFirstStep(false); return value; };
   const name = staffName.value.trim();
@@ -2526,9 +2533,51 @@ function progressForCurrent() {
   if (!period && rows.length === 1) return rows[0].data;
   return null;
 }
+let workLockUntil = 0;
+function lockWork(ms) {
+  const until = Date.now() + ms;
+  if (until > workLockUntil) workLockUntil = until;
+}
+function workLocked() {
+  return Date.now() < workLockUntil;
+}
+function restoreOpenShift() {
+  if (!currentStore || setupState.active) return false;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('cu-resume') || 'null'); } catch (e) { saved = null; }
+  if (!saved || saved.store !== currentStore || !saved.staff || !saved.period || !saved.shift) return false;
+  if (!shiftStillOpen(saved)) return false;
+  nameLock = true;
+  if (saved.date) {
+    reportDate.value = saved.date;
+    reportDate.dataset.prev = saved.date;
+  }
+  staffName.value = saved.staff;
+  applyPeriodToSelects(saved.period);
+  if ([...shiftSelect.options].some(opt => opt.value === saved.shift)) {
+    shiftSelect.value = saved.shift;
+    shiftSelect.dataset.prev = saved.shift;
+  }
+  if (saved.workType) {
+    document.querySelectorAll('input[name="workType"]').forEach(el => { el.checked = el.value === saved.workType; });
+  }
+  nameLock = false;
+  recallClock();
+  if (!(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) return false;
+  setupDone = true;
+  periodChosen = true;
+  markSetupSession();
+  paintNewWorkBtn();
+  renderChecklist();
+  checkAllDone();
+  return true;
+}
 function saveProgress() {
   if (!currentStore || !shiftSelect.value || !reportDate.value) return;
   const prevData = progressForCurrent() || {};
+  const domItems = checklistContainer ? checklistContainer.querySelectorAll('.item') : [];
+  const prevCount = prevData.items ? Object.keys(prevData.items).length : 0;
+  if (!domItems.length && prevCount) return;
   const data = {
     staff: staffName.value,
     period: workPeriod.value,
@@ -2677,7 +2726,11 @@ document.addEventListener('visibilitychange', () => {
     flushPayQueue();
   }
 });
-window.addEventListener('pageshow', () => { applyPendingShare(); flushPayQueue(); });
+window.addEventListener('pageshow', (e) => {
+  applyPendingShare();
+  flushPayQueue();
+  if (e.persisted && currentStore && checklistContainer && !checklistContainer.querySelector('.item')) restoreOpenShift();
+});
 window.addEventListener('online', () => flushPayQueue());
 function loadProgress() {
   fullReportSent = false;
@@ -2737,13 +2790,17 @@ function markMustSeen() {
   try { localStorage.setItem(mustSeenKey(), JSON.stringify(['must'])); } catch (e) {}
 }
 function renderChecklist() {
-  if (!setupDone || setupState.active || !(clockInRecord && clockInRecord.at && clockFits(clockInRecord))) {
+  const live = checklistContainer.querySelector('.item');
+  const clockOk = !!(clockInRecord && clockInRecord.at && clockFits(clockInRecord));
+  if (!setupDone || setupState.active || !clockOk) {
+    if (live && !setupState.active) return;
     checklistContainer.innerHTML = '<div class="card" id="entryHint" style="line-height:1.6;">' + biHtml('출근 QR부터 확인을 마치면 체크리스트가 나옵니다.') + '</div>';
     delete checklistContainer.dataset.who;
     hideWorkPopups();
     return;
   }
   if (entryGaps().length) {
+    if (checklistContainer.querySelector('.item') && workLocked()) return;
     showEntryGaps();
     return;
   }
@@ -3550,6 +3607,7 @@ function addPhotoFile(id, file) {
   persistItemPhotos(id);
 }
 function takePhotoByFile(id) {
+  lockWork(4000);
   const inp = document.createElement('input');
   inp.setAttribute('type', 'file');
   inp.setAttribute('accept', 'image/*');
@@ -3560,6 +3618,7 @@ function takePhotoByFile(id) {
     const f = e.target.files && e.target.files[0];
     if (inp.parentNode) inp.parentNode.removeChild(inp);
     addPhotoFile(id, f);
+    lockWork(1200);
     if (f) offerSendNow(id);
   };
   inp.click();
@@ -3596,6 +3655,7 @@ async function openRearStream() {
   return stream;
 }
 function takePhoto(id) {
+  lockWork(4000);
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     takePhotoByFile(id);
     return;
@@ -3628,6 +3688,7 @@ function takePhoto(id) {
     }
     stopCam(stream);
     if (layer.parentNode) layer.parentNode.removeChild(layer);
+    lockWork(1200);
   };
   layer.querySelector('.cam-close').onclick = close;
   layer.querySelector('.cam-shot').onclick = () => {
@@ -3774,28 +3835,37 @@ function withItemMemo(text, memo) {
   const note = (memo || '').trim();
   return note ? text + '\n메모: ' + note : text;
 }
+let shareBusy = false;
 async function shareItem(id, isSms) {
+  if (shareBusy) return;
   const d = getItemData(id); if (!d) return;
-  const text = withItemMemo(`업무: ${d.title}\n상태: 완료`, d.memo);
-  if (!d.photos.length || !navigator.share) {
-    alert(notice('사진이 없습니다.'));
-    return;
-  }
-  if (tooManyPhotos(d.photos.length)) return;
-  let files = d.photos;
+  shareBusy = true;
+  lockWork(4000);
   try {
-    files = [];
-    for (let i = 0; i < d.photos.length; i++) files.push(await stampCaption(d.photos[i], text, i + 1));
-  } catch (e) {}
-  const stamp = rememberShare(id);
-  const sent = await finishShare(files);
-  if (sent === 'sent' || sent === 'left') {
-    if (!sessionReported[reportKey(id)]) markReported(id, stamp);
-    if (sent === 'sent') clearSharePending(id);
-    return;
+    const text = withItemMemo(`업무: ${d.title}\n상태: 완료`, d.memo);
+    if (!d.photos.length || !navigator.share) {
+      alert(notice('사진이 없습니다.'));
+      return;
+    }
+    if (tooManyPhotos(d.photos.length)) return;
+    let files = d.photos;
+    try {
+      files = [];
+      for (let i = 0; i < d.photos.length; i++) files.push(await stampCaption(d.photos[i], text, i + 1));
+    } catch (e) {}
+    const stamp = rememberShare(id);
+    const sent = await finishShare(files);
+    if (sent === 'sent' || sent === 'left') {
+      if (!sessionReported[reportKey(id)]) markReported(id, stamp);
+      if (sent === 'sent') clearSharePending(id);
+      return;
+    }
+    clearSharePending(id);
+    if (sent === 'fail') alert(notice('사진을 보내지 못했습니다.'));
+  } finally {
+    shareBusy = false;
+    lockWork(1200);
   }
-  clearSharePending(id);
-  if (sent === 'fail') alert(notice('사진을 보내지 못했습니다.'));
 }
 function rememberShare(id) {
   const stamp = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
@@ -5056,6 +5126,7 @@ function settleSetup() {
     checkAllDone();
     return;
   }
+  if (restoreOpenShift()) return;
   startSetup('first');
 }
 function startSetup(mode, prevShift, snap) {
@@ -5259,7 +5330,7 @@ function cancelNewSetup() {
   checkAllDone();
 }
 function beginNewWork() {
-  if (!setupDone) return;
+  if (!setupDone || workLocked()) return;
   if (!confirm(askLine('앞 근무는 저장하고 새 근무를 시작합니다'))) return;
   saveProgress();
   const snap = {
