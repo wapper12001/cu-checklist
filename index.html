@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v274">
+<meta name="cu-version" content="v275">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v274 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v275 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -2677,6 +2677,7 @@ function restoreOpenShift() {
   setupDone = true;
   periodChosen = true;
   markSetupSession();
+  clearSetupDraft();
   closeFirstSetup();
   paintNewWorkBtn();
   renderChecklist();
@@ -2839,11 +2840,13 @@ async function restoreRemoteProgress(storeName) {
   checkAllDone();
 }
 window.addEventListener('pagehide', () => {
+  saveSetupDraft();
   saveProgress();
   saveProgressRemote();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
+    saveSetupDraft();
     saveProgress();
     saveProgressRemote();
   } else {
@@ -4758,6 +4761,7 @@ document.getElementById('dressOk').onclick = () => {
   document.getElementById('dressModal').classList.add('hidden');
   if (setupState.active) {
     setupState.dressOk = true;
+    saveSetupDraft();
     openSetupStep();
     return;
   }
@@ -5149,6 +5153,8 @@ async function finishClockIn(code) {
       at: new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
       qr: String(code || '')
     });
+    if (!setupState.scanDate) setupState.scanDate = koreaNow().date;
+    saveSetupDraft();
     hideWorkPopups();
     if (!setupState.dressOk) {
       document.getElementById('setupModal').classList.add('hidden');
@@ -5298,13 +5304,76 @@ function setupSessionOk() {
   }
   return saved === key;
 }
+function clearSetupDraft() {
+  try { localStorage.removeItem('cu-setup-draft'); } catch (e) {}
+}
+function saveSetupDraft() {
+  const s = setupState;
+  if (testMode || !s || !s.active || s.mode === 'new') return;
+  if (!s.clockAt || !currentStore || !s.step || s.step === 'scan') return;
+  try {
+    localStorage.setItem('cu-setup-draft', JSON.stringify({
+      store: currentStore,
+      date: s.scanDate || koreaNow().date,
+      step: s.step,
+      shift: s.shift || '',
+      period: s.period || '',
+      name: s.name || '',
+      clockAt: s.clockAt,
+      clockQr: s.clockQr || '',
+      dressOk: !!s.dressOk,
+      mode: 'first'
+    }));
+  } catch (e) {}
+}
+function restoreSetupDraft() {
+  if (testMode || adminIsOpen() || !currentStore || setupState.active) return false;
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem('cu-setup-draft') || 'null'); } catch (e) { draft = null; }
+  if (!draft || !draft.clockAt || !draft.step || draft.step === 'scan') return false;
+  if (draft.store !== currentStore) return false;
+  if (draft.date !== koreaNow().date) { clearSetupDraft(); return false; }
+  setupDone = false;
+  periodChosen = false;
+  setupState = {
+    active: true,
+    mode: 'first',
+    step: draft.step,
+    prevShift: '',
+    shift: draft.shift || '',
+    period: draft.period || '',
+    name: draft.name || '',
+    clockAt: draft.clockAt,
+    clockQr: draft.clockQr || '',
+    store: currentStore,
+    snap: null,
+    error: '',
+    done: false,
+    dressOk: !!draft.dressOk,
+    scanDate: draft.date
+  };
+  if (!setupState.dressOk) {
+    const modal = document.getElementById('setupModal');
+    if (modal) modal.classList.add('hidden');
+    const dress = document.getElementById('dressModal');
+    if (dress) {
+      dress.classList.remove('hidden');
+      fillMissingTranslations(dress);
+    }
+    return true;
+  }
+  openSetupStep();
+  return true;
+}
 function settleSetup() {
   if (testMode) return;
-  if (setupState.active && setupState.mode === 'new') return;
+  if (setupState.active && (setupState.mode === 'new' || setupState.clockAt)) return;
   recallClock();
   if (restoreOpenShift()) return;
+  if (restoreSetupDraft()) return;
   const ready = !!(currentStore && shiftSelect.value && staffName.value.trim() && workPeriod.value.trim() && clockInRecord && clockInRecord.at && clockFits(clockInRecord) && (setupSessionOk() || clockInRecord.sent || clockInRecord.qr));
   if (ready) {
+    clearSetupDraft();
     setupDone = true;
     periodChosen = true;
     markSetupSession();
@@ -5441,9 +5510,11 @@ function openSetupStep() {
   }
   fillMissingTranslations(modal);
   modal.classList.remove('hidden');
+  saveSetupDraft();
 }
 function applySetup(s) {
   const fresh = setupState.mode === 'new';
+  clearSetupDraft();
   setupDone = true;
   setupState = { active: false };
   document.getElementById('setupModal').classList.add('hidden');
@@ -5589,7 +5660,7 @@ function onSetupYes() {
   const next = setupAdvance(setupState, event);
   setupState = next;
   if (next.done) applySetup(next);
-  else openSetupStep();
+  else { saveSetupDraft(); openSetupStep(); }
 }
 function onSetupNo() {
   const step = setupState.step;
@@ -5598,6 +5669,10 @@ function onSetupNo() {
   }
   if (step === 'store' || step === 'scan' || (step === 'shift' && setupState.mode !== 'new')) {
     setupState = setupAdvance(setupState, { type: 'rescan' });
+    setupState.clockAt = '';
+    setupState.clockQr = '';
+    setupState.scanDate = '';
+    clearSetupDraft();
     openSetupStep();
     startClockScan();
     return;
