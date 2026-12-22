@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#652F8D">
+<title>CU 스태프 교육 시뮬레이션</title>
+<style>
+:root{
+  --purple:#652F8D; --purple-d:#4d2270; --purple-l:#f1e9f7; --lime:#A5CF4C; --lime-d:#7fa62f;
+  --bg:#f4f3f7; --card:#fff; --line:#e4e1ea; --ink:#22202a; --muted:#6d6878;
+  --ok:#2e8b3a; --ok-bg:#eaf6e3; --bad:#c8323c; --bad-bg:#fdecee; --amber:#b86e00;
+  --radius:16px; --shadow:0 2px 10px rgba(40,20,60,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Pretendard,"Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:disabled{cursor:not-allowed;opacity:.45}
+input,select{font:inherit}
+.hidden{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:var(--purple);color:#fff;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px}
+.logo .mark{background:#fff;color:var(--purple);border-radius:8px;padding:2px 7px;font-weight:900;font-size:18px;position:relative}
+.logo .mark::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:3px;background:var(--lime);border-radius:2px}
+.topbar .title{font-size:15px;font-weight:600;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .spacer{flex:1}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
+.iconbtn:hover{background:rgba(255,255,255,.25)}
+.homebtn{font-size:14px;font-weight:600}
+
+main{max-width:1240px;margin:0 auto;padding:16px 14px 40px}
+
+/* generic */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:12px;
+  font-weight:700;font-size:16px;border:2px solid transparent;transition:transform .06s, background .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--purple);color:#fff}
+.btn-primary:hover{background:var(--purple-d)}
+.btn-lime{background:var(--lime);color:#2b3a0c}
+.btn-ghost{background:#fff;border-color:var(--purple);color:var(--purple)}
+.btn-soft{background:var(--purple-l);color:var(--purple-d)}
+h1,h2,h3{margin:0}
+
+/* start */
+.hero{background:linear-gradient(135deg,var(--purple) 0%,#7d42a8 60%,#8e55b8 100%);color:#fff;border-radius:20px;padding:26px 22px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:var(--lime);opacity:.25}
+.hero::before{content:"";position:absolute;right:80px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:#fff;opacity:.08}
+.hero .eyebrow{display:inline-block;background:var(--lime);color:#2b3a0c;font-weight:800;border-radius:999px;padding:3px 12px;font-size:13px;margin-bottom:10px}
+.hero h1{font-size:28px;line-height:1.25;font-weight:900}
+.hero p{margin:10px 0 0;opacity:.92;max-width:640px}
+.start-grid{display:grid;gap:16px;margin-top:16px}
+.info-form{padding:18px}
+.info-form h2{font-size:18px;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-weight:700;font-size:14px;color:var(--muted)}
+.field input,.field select{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font-size:16px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--purple)}
+.howto{padding:18px}
+.howto h2{font-size:18px;margin-bottom:10px}
+.howto ol{margin:0;padding-left:20px;color:#3c3846}
+.howto li{margin:4px 0}
+.scn-head{display:flex;align-items:baseline;justify-content:space-between;margin:24px 2px 10px;gap:10px;flex-wrap:wrap}
+.scn-head h2{font-size:20px}
+.scn-head span{color:var(--muted);font-size:14px}
+.scn-list{display:grid;gap:12px}
+.scn-card{display:flex;align-items:center;gap:14px;padding:14px;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:var(--radius);transition:border-color .15s, transform .06s}
+.scn-card:hover{border-color:var(--purple)}
+.scn-card:active{transform:scale(.99)}
+.scn-num{flex:none;width:46px;height:46px;border-radius:14px;background:var(--purple-l);color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.scn-body{flex:1;min-width:0}
+.scn-body b{display:block;font-size:16px}
+.scn-body small{color:var(--muted);font-size:13.5px;display:block;margin-top:2px}
+.scn-go{flex:none;color:var(--purple);font-weight:800;font-size:14px;white-space:nowrap}
+.start-actions{margin-top:20px;display:flex;justify-content:center}
+.start-actions .btn{width:100%;max-width:420px;min-height:56px;font-size:18px}
+.disclaimer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+/* play */
+.play-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.play-head .chip{background:var(--purple);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.play-head h2{font-size:19px}
+.play-head .prog{margin-left:auto;color:var(--muted);font-size:14px;font-weight:600}
+.progress{height:8px;background:#e6e2ec;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:var(--lime);width:0;transition:width .3s}
+.stage{display:grid;gap:14px}
+.counter-area{padding:14px;display:flex;flex-direction:column;gap:12px}
+.customer-row{display:flex;gap:12px;align-items:flex-start}
+.avatar{flex:none;width:120px;height:140px}
+.avatar svg{width:100%;height:100%;display:block}
+.bubble{position:relative;flex:1;min-width:0;background:#fff;border:2px solid var(--purple);border-radius:16px;padding:12px 14px;min-height:70px}
+.bubble::before{content:"";position:absolute;left:-10px;top:26px;border:8px solid transparent;border-right-color:var(--purple);border-left:0}
+.bubble::after{content:"";position:absolute;left:-6px;top:27px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.bubble .who{font-size:12px;font-weight:800;color:var(--purple);margin-bottom:2px}
+.bubble .say{font-size:16px;font-weight:600;word-break:keep-all}
+.counter{background:linear-gradient(#fbfafc,#efeaf4);border:2px dashed #d6cce0;border-radius:14px;padding:10px}
+.counter .lbl{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.counter-items{display:flex;flex-wrap:wrap;gap:10px;min-height:96px}
+.counter-empty{color:var(--muted);font-size:14px;align-self:center;padding:8px}
+.citem{position:relative;width:104px;min-height:104px;background:#fff;border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;transition:transform .1s,border-color .15s}
+.citem:hover:not(:disabled){border-color:var(--purple);transform:translateY(-2px)}
+.citem .emo{font-size:36px;line-height:1.1}
+.citem .nm{font-size:13px;font-weight:700;text-align:center;word-break:keep-all}
+.citem .pr{font-size:12px;color:var(--muted)}
+.citem .tag{position:absolute;top:-8px;right:-6px;background:#e53935;color:#fff;font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px}
+.citem.scanned{opacity:.55;border-style:solid;border-color:var(--lime-d)}
+.citem.scanned::after{content:"스캔됨";position:absolute;inset:auto 6px 6px auto;background:var(--lime-d);color:#fff;font-size:10px;border-radius:5px;padding:0 5px}
+.citem.flash{animation:flash .35s}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(165,207,76,.9)}100%{box-shadow:0 0 0 14px rgba(165,207,76,0)}}
+.task{padding:14px;border-left:6px solid var(--lime)}
+.task .k{font-size:12.5px;font-weight:800;color:var(--purple);letter-spacing:.3px}
+.task .t{font-size:17px;font-weight:800;margin-top:2px;word-break:keep-all}
+.task .hint{font-size:13.5px;color:var(--muted);margin-top:4px}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choice{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15.5px;font-weight:600;word-break:keep-all}
+.choice:hover:not(:disabled){border-color:var(--purple);background:#faf7fc}
+.choice .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--purple-l);color:var(--purple);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+.choice.right{border-color:var(--ok);background:var(--ok-bg)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.feedback{margin-top:12px;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.feedback.ok{background:var(--ok-bg);border:1.5px solid #b9dca9}
+.feedback.bad{background:var(--bad-bg);border:1.5px solid #f2b8bd}
+.feedback .fh{font-weight:900}
+.feedback.ok .fh{color:var(--ok)}
+.feedback.bad .fh{color:var(--bad)}
+.feedback .ft{font-size:14.5px;word-break:keep-all}
+.feedback .btn{align-self:flex-end;min-height:44px}
+.steps-mini{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.steps-mini i{width:22px;height:6px;border-radius:3px;background:#e1dce8}
+.steps-mini i.done{background:var(--lime-d)}
+.steps-mini i.cur{background:var(--purple)}
+
+/* POS */
+.pos{background:#2a2533;border-radius:var(--radius);padding:10px;color:#fff;box-shadow:var(--shadow)}
+.pos-screen{background:#fff;color:var(--ink);border-radius:12px;overflow:hidden;border:3px solid #3d3648}
+.pos-title{background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-weight:800}
+.pos-title .st{font-size:12.5px;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px;font-weight:700}
+.pos-title .st.refund{background:#e53935}
+.pos-list{width:100%;border-collapse:collapse;font-size:14px}
+.pos-list th{background:#f3f0f6;color:var(--muted);font-size:12px;text-align:right;padding:6px 8px;font-weight:700}
+.pos-list th:nth-child(2),.pos-list td:nth-child(2){text-align:left}
+.pos-list td{padding:8px;border-top:1px solid #eee;text-align:right;vertical-align:middle}
+.pos-list tr.selectable td{cursor:pointer}
+.pos-list tr.sel td{background:#fff6d6;box-shadow:inset 3px 0 0 #f0b400}
+.pos-list tr.cancelled td{color:#aaa;text-decoration:line-through}
+.pos-list .empty td{text-align:center;color:#999;padding:22px 8px}
+.badge{display:inline-block;background:#e53935;color:#fff;font-size:11px;font-weight:900;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.badge.free{background:var(--lime-d)}
+.pos-sum{border-top:2px solid #eee;padding:8px 12px;font-size:14px}
+.pos-sum .row{display:flex;justify-content:space-between;padding:2px 0}
+.pos-sum .row.disc{color:#d32f2f}
+.pos-sum .row.total{font-size:22px;font-weight:900;color:var(--purple);border-top:1px dashed #ddd;margin-top:4px;padding-top:6px}
+.pos-flags{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.flag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef5df;color:#4b6614;border:1px solid #cfe3a3}
+.flag.off{background:#f3f1f5;color:#999;border-color:#e4e1ea}
+.pos-msg{margin:0 12px 10px;background:#1f1b27;color:#d9f99d;border-radius:8px;padding:6px 10px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:30px}
+.pos-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.key{min-height:52px;border-radius:10px;background:#f5f3f8;color:#2a2533;font-weight:800;font-size:14px;padding:6px 4px;border-bottom:3px solid #cfc8d8;line-height:1.2;word-break:keep-all}
+.key:hover:not(:disabled){background:#fff}
+.key:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px}
+.key small{display:block;font-weight:600;font-size:11px;color:#6d6878}
+.key.k-cancel{background:#ffe3e5;border-bottom-color:#e7a9ae;color:#a3222c}
+.key.k-pay{background:var(--lime);border-bottom-color:var(--lime-d);color:#243306}
+.key.k-age{background:#fff1cf;border-bottom-color:#e2c178;color:#7a4d00}
+.key.k-refund{background:#ffd9b3;border-bottom-color:#e0a86a;color:#7a3d00}
+.key.on{outline:3px solid var(--lime)}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(20,10,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.modal h3{font-size:19px;margin-bottom:10px}
+.modal .sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.m-actions{display:grid;gap:8px;margin-top:14px}
+.m-actions.two{grid-template-columns:1fr 1fr}
+.pay-total{background:var(--purple-l);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:12px}
+.pay-total b{font-size:22px;color:var(--purple)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f1eef4;border-radius:12px;padding:5px;margin-bottom:12px}
+.tab{min-height:46px;border-radius:9px;font-weight:800;color:var(--muted)}
+.tab[aria-selected=true]{background:#fff;color:var(--purple);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.cash-given{display:flex;align-items:center;gap:10px;background:#eef5df;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:700}
+.cash-given .bill{background:#5b8f3a;color:#fff;border-radius:6px;padding:4px 10px;font-weight:900}
+.amt-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.amt-row label{font-weight:700;flex:none}
+.amt-row input{flex:1;min-width:0;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:18px;text-align:right;font-weight:800}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.quick button{min-height:40px;padding:6px 12px;border-radius:10px;background:#f3f0f6;font-weight:700;border:1.5px solid var(--line)}
+.change-hint{font-size:14px;color:var(--muted);margin-bottom:6px}
+.opt-list{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;font-weight:700;text-align:left;background:#fff}
+.opt[aria-pressed=true]{border-color:var(--purple);background:var(--purple-l)}
+.opt .box{width:22px;height:22px;border-radius:6px;border:2px solid #bbb;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.opt[aria-pressed=true] .box{background:var(--purple);border-color:var(--purple)}
+.radio .box{border-radius:50%}
+.idcard{position:relative;border-radius:14px;padding:14px;background:linear-gradient(135deg,#e8f1fb,#f6ecf7 60%,#eaf6e3);border:2px solid #c9d6ea;display:grid;grid-template-columns:1fr 86px;gap:10px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.6)}
+.idcard .idt{grid-column:1/3;font-weight:900;font-size:17px;letter-spacing:3px;color:#2c4a7c}
+.idcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:14px}
+.idcard dt{color:#556;font-weight:700}
+.idcard dd{margin:0;font-weight:800}
+.idcard .photo{width:86px;height:106px;border-radius:8px;background:#dfe6ef;overflow:hidden;align-self:start}
+.idcard .photo svg{width:100%;height:100%}
+.idcard .mock{position:absolute;right:10px;bottom:6px;font-size:11px;color:#889;font-weight:700}
+.age-rule{margin-top:10px;font-size:13.5px;background:#fff8e6;border:1px solid #f0dca0;border-radius:10px;padding:8px 10px}
+.m-note{margin-top:10px;font-size:14px;border-radius:10px;padding:8px 10px}
+.m-note.bad{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2a2533;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:80;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+
+/* result */
+.result-hero{text-align:center;padding:24px 16px}
+.score-ring{width:150px;height:150px;margin:6px auto 10px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:conic-gradient(var(--lime) calc(var(--p)*1%), #ebe7f0 0);position:relative}
+.score-ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff}
+.score-ring b{position:relative;font-size:44px;font-weight:900;color:var(--purple);line-height:1}
+.score-ring span{position:relative;color:var(--muted);font-size:13px;font-weight:700}
+.grade{font-size:20px;font-weight:900}
+.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bd{padding:14px}
+.bd .h{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.bd .h b{color:var(--purple)}
+.bar{height:10px;background:#ebe7f0;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--purple);border-radius:99px}
+.bd.posacc .bar i{background:var(--lime-d)}
+.summary{margin-top:14px;padding:18px;border:2px solid var(--purple)}
+.summary h3{font-size:17px;color:var(--purple);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.summary h3 .mark{background:var(--purple);color:#fff;border-radius:6px;padding:0 6px;font-size:14px}
+.summary dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
+.summary dt{color:var(--muted);font-weight:700}
+.summary dd{margin:0;font-weight:800}
+.review{margin-top:14px;display:grid;gap:10px}
+.rv{padding:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.rv .st{grid-row:1/3;align-self:start;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:900;white-space:nowrap}
+.rv.pass .st{background:var(--ok-bg);color:var(--ok)}
+.rv.fail .st{background:var(--bad-bg);color:var(--bad)}
+.rv b{font-size:15.5px}
+.rv .tip{font-size:14px;color:#45404f;word-break:keep-all}
+.rv .miss{font-size:13px;color:var(--bad);margin-top:2px}
+.result-actions{display:grid;gap:10px;margin-top:18px}
+
+@media (min-width:760px){
+  .start-grid{grid-template-columns:1fr 1fr}
+  .scn-list{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:34px}
+  .modal-bg{align-items:center;padding:20px}
+  .modal{border-radius:20px}
+  .result-actions{grid-template-columns:1fr 1fr}
+}
+@media (min-width:980px){
+  .stage{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+  .pos{position:sticky;top:76px}
+  .avatar{width:150px;height:175px}
+}
+@media (max-width:420px){
+  .avatar{width:92px;height:110px}
+  .bubble .say{font-size:15px}
+  .citem{width:92px}
+  .key{font-size:13px}
+  .topbar .title{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo"><span class="mark">CU</span></div>
+  <div class="title">스태프 교육 시뮬레이션</div>
+  <div class="spacer"></div>
+  <button class="iconbtn homebtn hidden" id="btnHome" type="button">처음으로</button>
+  <button class="iconbtn" id="btnMute" type="button" aria-label="효과음 끄기" title="효과음 켜기/끄기">🔊</button>
+</header>
+
+<main>
+  <!-- START -->
+  <section id="screenStart">
+    <div class="hero">
+      <span class="eyebrow">신입 스태프 교육용</span>
+      <h1>CU 편의점 접객 · POS 계산<br>시뮬레이션 게임</h1>
+      <p>손님이 들어오면 어떻게 인사하고, 바코드를 찍고, 행사·신분증·거스름돈을 처리하는지 실제 계산대처럼 연습해 보세요. 틀린 선택은 바로 이유와 함께 알려 드립니다.</p>
+    </div>
+    <div class="start-grid">
+      <div class="card info-form">
+        <h2>교육생 정보 <small style="color:var(--muted);font-weight:500">(선택)</small></h2>
+        <div class="field">
+          <label for="traineeName">근무자 이름</label>
+          <input id="traineeName" type="text" maxlength="20" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="storeSel">점포</label>
+          <select id="storeSel">
+            <option value="">선택 안 함</option>
+            <option>소사센터점</option>
+            <option>사랑방점</option>
+            <option>부천IC점</option>
+            <option>중동그린타운점</option>
+            <option>중동롯데점</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btnStartAll" type="button" style="width:100%;min-height:54px;font-size:18px">전체 훈련 시작 (8개 시나리오)</button>
+      </div>
+      <div class="card howto">
+        <h2>이렇게 진행돼요</h2>
+        <ol>
+          <li>손님 말풍선을 보고 알맞은 <b>접객 멘트</b>를 고릅니다.</li>
+          <li>계산대 위 <b>상품을 눌러</b> 바코드를 스캔합니다.</li>
+          <li>모의 POS에서 행사·할인·포인트·신분증 확인·결제를 처리합니다.</li>
+          <li>끝나면 점수와 시나리오별 복습 팁을 확인합니다.</li>
+        </ol>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:13.5px">한 단계에서 처음 한 번에 맞히면 점수를 받습니다. 틀려도 다시 시도해서 끝까지 진행할 수 있어요.</p>
+      </div>
+    </div>
+    <div class="scn-head"><h2>시나리오 목록</h2><span>하나를 눌러 개별 연습도 할 수 있어요</span></div>
+    <div class="scn-list" id="scnList"></div>
+    <p class="disclaimer">※ 교육용 모의 화면입니다. 상품 가격·행사·할인 금액은 연습을 위한 예시이며 실제 매장 POS와 다를 수 있습니다.</p>
+  </section>
+
+  <!-- PLAY -->
+  <section id="screenPlay" class="hidden">
+    <div class="play-head">
+      <span class="chip" id="playChip">시나리오 1</span>
+      <h2 id="playTitle"></h2>
+      <span class="prog" id="playProg"></span>
+    </div>
+    <div class="progress"><i id="playBar"></i></div>
+    <div class="stage">
+      <div style="display:grid;gap:14px">
+        <div class="card counter-area">
+          <div class="customer-row">
+            <div class="avatar" id="avatar" aria-hidden="true"></div>
+            <div class="bubble" aria-live="polite">
+              <div class="who" id="custName">손님</div>
+              <div class="say" id="custSay"></div>
+            </div>
+          </div>
+          <div class="counter">
+            <div class="lbl"><span>계산대 위 상품</span><span id="counterHint">상품을 누르면 스캔됩니다</span></div>
+            <div class="counter-items" id="counterItems"></div>
+          </div>
+        </div>
+        <div class="card task" id="taskCard" aria-live="polite">
+          <div class="k" id="taskKind"></div>
+          <div class="t" id="taskText"></div>
+          <div class="hint" id="taskHint"></div>
+          <div class="choices hidden" id="choices"></div>
+          <div class="feedback hidden" id="feedback"></div>
+          <div class="steps-mini" id="stepsMini"></div>
+        </div>
+      </div>
+
+      <div class="pos" id="posPanel">
+        <div class="pos-screen">
+          <div class="pos-title"><span>CU POS</span><span class="st" id="posStatus">판매 등록</span></div>
+          <table class="pos-list" id="posList">
+            <thead><tr><th>No</th><th>상품명</th><th>수량</th><th>단가</th><th>금액</th></tr></thead>
+            <tbody id="posBody"></tbody>
+          </table>
+          <div class="pos-sum" id="posSum"></div>
+          <div class="pos-flags" id="posFlags"></div>
+          <div class="pos-msg" id="posMsg">상품을 스캔하세요.</div>
+        </div>
+        <div class="pos-keys" id="posKeys"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screenResult" class="hidden">
+    <div class="card result-hero">
+      <div class="score-ring" id="scoreRing"><b id="scoreNum">0</b><span>점 / 100점</span></div>
+      <div class="grade" id="gradeText"></div>
+      <div id="resultSub" style="color:var(--muted);margin-top:4px"></div>
+    </div>
+    <div class="breakdown">
+      <div class="card bd"><div class="h"><span>접객 점수</span><b id="svcScore"></b></div><div class="bar"><i id="svcBar"></i></div></div>
+      <div class="card bd posacc"><div class="h"><span>POS 정확도</span><b id="posScore"></b></div><div class="bar"><i id="posBar"></i></div></div>
+    </div>
+    <div class="card summary" id="summaryCard">
+      <h3><span class="mark">CU</span> 교육 수료 요약</h3>
+      <dl>
+        <dt>점포명</dt><dd id="sumStore"></dd>
+        <dt>근무자 이름</dt><dd id="sumName"></dd>
+        <dt>완료 날짜</dt><dd id="sumDate"></dd>
+        <dt>점수</dt><dd id="sumScore"></dd>
+      </dl>
+    </div>
+    <div class="scn-head"><h2>시나리오별 결과</h2></div>
+    <div class="review" id="reviewList"></div>
+    <div class="result-actions">
+      <button class="btn btn-lime hidden" id="btnRetryWrong" type="button">틀린 시나리오만 다시 풀기</button>
+      <button class="btn btn-primary" id="btnRestart" type="button">처음부터 다시 하기</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg hidden" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------------- utils ---------------- */
+const $ = (s, r=document) => r.querySelector(s);
+const won = n => n.toLocaleString('ko-KR') + '원';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
+const YEAR = 2026; // 교육 기준 연도
+function kstToday(){
+  try { return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date()); }
+  catch(e){ const d=new Date(); return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'; }
+}
+
+/* ---------------- sound ---------------- */
+const Sound = {
+  muted: false, ctx: null,
+  init(){ try{ this.muted = localStorage.getItem('cu_training_mute')==='1'; }catch(e){} this.render(); },
+  ac(){ if(!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if(C) this.ctx = new C(); } if(this.ctx && this.ctx.state==='suspended') this.ctx.resume(); return this.ctx; },
+  tone(freq, dur, type='sine', vol=0.12, delay=0){
+    if(this.muted) return; const ac = this.ac(); if(!ac) return;
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+  },
+  beep(){ this.tone(1800, 0.09, 'square', 0.07); },
+  ok(){ this.tone(880, 0.12, 'sine', 0.12); this.tone(1318, 0.2, 'sine', 0.12, 0.1); },
+  bad(){ this.tone(180, 0.22, 'sawtooth', 0.07); this.tone(140, 0.25, 'sawtooth', 0.07, 0.12); },
+  toggle(){ this.muted = !this.muted; try{ localStorage.setItem('cu_training_mute', this.muted?'1':'0'); }catch(e){} this.render(); if(!this.muted) this.beep(); },
+  render(){ const b=$('#btnMute'); b.textContent = this.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', this.muted ? '효과음 켜기' : '효과음 끄기'); }
+};
+
+let toastTimer=null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.add('hidden'), 2200); }
+
+/* ---------------- avatar ---------------- */
+function avatarSVG(expr, look){
+  const skin = look==='young' ? '#ffe3cf' : '#ffdcc4';
+  const hair = look==='young' ? '#3b2a22' : (look==='refund' ? '#5a3b2a' : '#2c2430');
+  const shirt = look==='young' ? '#5b8def' : (look==='refund' ? '#d98c5f' : '#6cbf8f');
+  let brows='', eyes='', mouth='', extra='';
+  if(expr==='happy'){
+    brows = '<path d="M50 62 q8 -5 16 0" /><path d="M84 62 q8 -5 16 0" />';
+    eyes = '<path d="M52 72 q6 -7 12 0" /><path d="M86 72 q6 -7 12 0" />';
+    mouth = '<path d="M62 88 q13 14 26 0" fill="#b8444f" stroke="#8a2d38"/>';
+    extra = '<ellipse cx="50" cy="84" rx="6" ry="3.5" fill="#ff9aa2" opacity=".6"/><ellipse cx="100" cy="84" rx="6" ry="3.5" fill="#ff9aa2" opacity=".6"/>';
+  } else if(expr==='surprised'){
+    brows = '<path d="M49 57 q8 -6 17 -2" /><path d="M84 55 q9 -4 17 2" />';
+    eyes = '<circle cx="58" cy="72" r="5.5" fill="#2a2230" stroke="none"/><circle cx="92" cy="72" r="5.5" fill="#2a2230" stroke="none"/><circle cx="60" cy="70" r="1.8" fill="#fff" stroke="none"/><circle cx="94" cy="70" r="1.8" fill="#fff" stroke="none"/>';
+    mouth = '<ellipse cx="75" cy="92" rx="6" ry="7.5" fill="#8a2d38"/>';
+    extra = '<path d="M112 50 q5 8 0 12 q-5 -4 0 -12z" fill="#7cc4f0" stroke="none"/>';
+  } else if(expr==='stern'){
+    brows = '<path d="M49 60 l17 6" /><path d="M101 60 l-17 6" />';
+    eyes = '<ellipse cx="58" cy="73" rx="4" ry="3.2" fill="#2a2230" stroke="none"/><ellipse cx="92" cy="73" rx="4" ry="3.2" fill="#2a2230" stroke="none"/>';
+    mouth = '<path d="M64 94 q11 -7 22 0" fill="none"/>';
+  } else {
+    brows = '<path d="M50 61 q8 -3 16 0" /><path d="M84 61 q8 -3 16 0" />';
+    eyes = '<circle cx="58" cy="72" r="3.8" fill="#2a2230" stroke="none"/><circle cx="92" cy="72" r="3.8" fill="#2a2230" stroke="none"/>';
+    mouth = '<path d="M65 90 q10 6 20 0" fill="none"/>';
+  }
+  const hairShape = look==='young'
+    ? '<path d="M36 66 q0 -40 39 -40 q39 0 39 40 q-6 -14 -18 -16 q-10 8 -24 4 q-14 4 -22 -2 q-8 4 -14 14z"/>'
+    : '<path d="M35 70 q-2 -44 40 -44 q42 0 40 44 q-4 -20 -14 -24 q-22 10 -50 2 q-10 6 -16 22z"/>';
+  return '<svg viewBox="0 0 150 180" xmlns="http://www.w3.org/2000/svg" stroke="#3a2c33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M18 180 q4 -40 57 -40 q53 0 57 40z" fill="'+shirt+'"/>'
+    + '<rect x="64" y="118" width="22" height="24" rx="8" fill="'+skin+'"/>'
+    + '<circle cx="37" cy="76" r="7" fill="'+skin+'"/><circle cx="113" cy="76" r="7" fill="'+skin+'"/>'
+    + '<ellipse cx="75" cy="76" rx="39" ry="44" fill="'+skin+'"/>'
+    + '<g fill="'+hair+'" stroke="none">'+hairShape+'</g>'
+    + '<g fill="none" stroke="#3a2c33" stroke-width="2.6">'+brows+eyes+mouth+'</g>'
+    + extra + '</svg>';
+}
+
+/* ---------------- products ---------------- */
+const P = {
+  gimbap:  {id:'gimbap',  name:'참치마요 삼각김밥', price:1200, emo:'🍙'},
+  banana:  {id:'banana',  name:'바나나맛 우유',     price:1800, emo:'🥛'},
+  water:   {id:'water',   name:'생수 500ml',        price:900,  emo:'💧'},
+  cola:    {id:'cola',    name:'콜라 500ml',        price:2200, emo:'🥤', promo:'1+1'},
+  cig:     {id:'cig',     name:'담배',              price:4500, emo:'🚬', age:true},
+  ramen:   {id:'ramen',   name:'컵라면',            price:1500, emo:'🍜'},
+  snack:   {id:'snack',   name:'감자칩',            price:1700, emo:'🥔'},
+  choco:   {id:'choco',   name:'초콜릿',            price:1500, emo:'🍫'},
+  dosirak: {id:'dosirak', name:'제육 도시락',       price:4800, emo:'🍱'},
+  bag:     {id:'bag',     name:'봉투',              price:100,  emo:'🛍️', bag:true},
+};
+
+/* ---------------- scenarios ---------------- */
+// step types: choice | scan | select | key | idcheck | pay | refund
+const SCENARIOS = [
+{ id:1, title:'기본 접객 & 카드 결제', desc:'입장 인사 → 바코드 스캔 → 봉투·영수증 안내 → 카드 결제 → 배웅', look:'normal',
+  review:'밝은 입장 인사, 봉투(100원)·영수증 안내, 배웅 인사까지가 기본 접객입니다.',
+  steps:[
+    {type:'choice', cat:'svc', say:'(손님이 매장에 들어와 삼각김밥과 바나나맛 우유를 계산대에 올려놓는다)', items:['gimbap','banana'],
+     task:'손님이 들어왔습니다. 어떻게 응대할까요?',
+     options:[
+       {t:'어서 오세요, CU입니다! 😊', ok:true, tip:'손님이 들어오면 먼저 밝게 인사합니다. 첫인사가 매장 분위기를 만듭니다.'},
+       {t:'말없이 상품부터 스캔한다', ok:false, tip:'계산보다 인사가 먼저입니다. 눈을 맞추고 "어서 오세요, CU입니다"라고 인사하세요.'},
+       {t:'뭘 사러 오셨어요?', ok:false, tip:'손님에게 캐묻는 듯한 말은 실례가 됩니다. 정해진 인사말로 반갑게 맞이하세요.'}]},
+    {type:'scan', cat:'pos', say:'이거 두 개 계산해 주세요.', items:['gimbap','banana'], need:['gimbap','banana'],
+     task:'계산대 위 상품 2개의 바코드를 스캔하세요.', hint:'상품을 누르거나 POS의 [바코드 스캔] 버튼을 누르세요.',
+     tip:'바코드가 찍히면 "삑" 소리와 함께 목록에 등록됩니다. 상품마다 빠짐없이 스캔하세요.'},
+    {type:'choice', cat:'svc', say:'다 됐어요?',
+     task:'봉투와 영수증을 안내할 차례입니다. 어떻게 말할까요?',
+     options:[
+       {t:'봉투 필요하세요? 봉투는 100원입니다. 영수증 출력해 드릴까요?', ok:true, tip:'봉투는 유상(100원)이므로 먼저 필요한지 묻고, 영수증 출력 여부도 함께 확인합니다.'},
+       {t:'묻지 않고 봉투에 담아 100원을 추가한다', ok:false, tip:'봉투는 손님이 원할 때만 판매합니다. 묻지 않고 추가하면 분쟁이 생길 수 있어요.'},
+       {t:'영수증은 필요 없으시죠?', ok:false, tip:'부정형으로 유도하지 말고 "영수증 출력해 드릴까요?"처럼 중립적으로 물어보세요.'}]},
+    {type:'pay', cat:'pos', say:'봉투는 괜찮아요. 영수증은 주시고, 카드로 할게요.', method:'card', receipt:true,
+     task:'손님 요청대로 영수증을 설정하고 카드 결제를 진행하세요.', hint:'[영수증] 버튼으로 출력 여부를 맞춘 뒤 [결제] → 카드 탭 → 결제 승인',
+     tip:'손님이 영수증을 원하면 출력, 필요 없다고 하면 미출력으로 설정한 뒤 결제합니다.'},
+    {type:'choice', cat:'svc', say:'(결제가 끝나고 손님이 상품을 챙긴다)', expr:'happy',
+     task:'손님을 배웅합니다. 어떻게 말할까요?',
+     options:[
+       {t:'감사합니다, 안녕히 가세요!', ok:true, tip:'결제가 끝나면 감사 인사와 배웅 인사로 마무리합니다.'},
+       {t:'인사 없이 바로 다음 손님을 본다', ok:false, tip:'배웅 인사가 없으면 불친절하게 느껴집니다. 짧게라도 "감사합니다"라고 인사하세요.'},
+       {t:'영수증 가져가세요.', ok:false, tip:'영수증을 건네는 것도 좋지만, 마무리 인사가 빠지면 안 됩니다.'}]}
+  ]},
+
+{ id:2, title:'1+1 행사 상품 안내', desc:'1+1 상품 1개만 가져온 손님에게 추가 증정 안내 → 추가 스캔 → 행사 적용', look:'normal',
+  review:'1+1 상품을 1개만 가져온 손님에게는 하나 더 가져오면 무료라고 먼저 안내합니다. 2개가 스캔되면 행사가 적용됩니다.',
+  steps:[
+    {type:'scan', cat:'pos', say:'안녕하세요, 이 콜라 하나 주세요.', items:['cola'], need:['cola'],
+     task:'손님이 올린 콜라(1+1 행사)를 스캔하세요.', hint:'상품을 눌러 스캔하세요.',
+     tip:'행사 상품은 스캔하면 POS 목록에 1+1 표시가 붙습니다. 행사 표시를 꼭 확인하세요.'},
+    {type:'choice', cat:'svc', say:'이거 하나만요.', expr:'neutral',
+     task:'1+1 행사 상품을 1개만 가져왔습니다. 어떻게 안내할까요?',
+     options:[
+       {t:'이 콜라는 1+1 행사 상품이에요. 하나 더 가져오시면 한 개는 무료입니다!', ok:true, tip:'1+1은 2개를 함께 사야 혜택이 적용됩니다. 손님이 혜택을 놓치지 않도록 먼저 안내하는 것이 좋은 접객입니다.'},
+       {t:'안내 없이 1개 가격 그대로 계산한다', ok:false, tip:'손님이 행사를 모르고 손해를 볼 수 있습니다. 행사 상품은 추가 증정을 안내하세요.'},
+       {t:'1+1이니까 이 콜라 1개를 공짜로 드린다', ok:false, tip:'1+1은 2개를 구매할 때 1개가 무료인 행사입니다. 1개만 사면 정상 가격입니다.'}]},
+    {type:'scan', cat:'pos', say:'아, 그래요? 그럼 하나 더 가져올게요! (콜라 한 개를 더 가져와 올려놓는다)', expr:'surprised', items:['cola','cola2'], need:['cola2'],
+     task:'손님이 추가로 가져온 콜라를 스캔하세요.', hint:'새로 올라온 콜라를 누르세요.',
+     tip:'추가 상품도 반드시 스캔해야 POS가 1+1 수량을 인식합니다.'},
+    {type:'key', cat:'pos', say:'두 개면 하나는 공짜죠?', key:'promo',
+     task:'POS에서 [행사 확인]을 눌러 1+1 적용 금액과 합계를 손님에게 안내하세요.', hint:'POS 아래 [행사 확인] 버튼을 누르세요.',
+     tip:'1+1 적용 시 2개 중 1개 금액이 할인됩니다. 합계를 소리 내어 안내하면 손님이 안심합니다.'},
+    {type:'pay', cat:'pos', say:'카드로 할게요. 영수증은 괜찮아요.', method:'card', receipt:false,
+     task:'영수증 미출력으로 설정하고 카드 결제를 진행하세요.', hint:'[영수증] 상태 확인 → [결제] → 카드',
+     tip:'손님이 영수증이 필요 없다고 하면 미출력으로 두고 결제합니다.'}
+  ]},
+
+{ id:3, title:'술·담배 신분증 확인 (미성년자 판매 거절)', desc:'어려 보이는 손님 → 정중한 신분증 요청 → 신분증 확인 → 판매 거절 → 품목 취소', look:'young',
+  review:'술·담배는 나이와 상관없이 신분증으로 확인합니다. '+YEAR+'년 기준으로 2008년생 이후는 미성년자이므로 판매하지 않고, POS 품목을 취소합니다.',
+  steps:[
+    {type:'choice', cat:'svc', say:'담배 한 갑 주세요. (어려 보이는 손님이 담배를 계산대에 올린다)', items:['cig'],
+     task:'담배 구매를 요청했습니다. 어떻게 응대할까요?',
+     options:[
+       {t:'담배는 신분증 확인이 필요해요. 신분증 좀 보여 주시겠어요?', ok:true, tip:'술·담배는 어려 보이지 않아도 신분증으로 나이를 확인해야 합니다. 정중하게 요청하세요.'},
+       {t:'바로 스캔하고 계산한다', ok:false, tip:'신분증 확인 없이 술·담배를 팔면 법에 따라 처벌받을 수 있습니다.'},
+       {t:'어려 보이시는데 미성년자 아니에요?', ok:false, tip:'외모로 판단하거나 따지듯 묻지 말고, 신분증 제시를 정중히 요청하세요.'}]},
+    {type:'scan', cat:'pos', say:'네, 여기요. (신분증을 꺼낸다)', items:['cig'], need:['cig'],
+     task:'담배를 스캔하세요. 스캔하면 연령 확인 안내가 표시됩니다.', hint:'계산대 위 담배를 누르세요.',
+     tip:'주류·담배처럼 연령 확인이 필요한 상품은 스캔 시 POS에 신분증 확인 안내가 뜹니다.'},
+    {type:'idcheck', cat:'pos', say:'(주민등록증을 건넨다)',
+     task:'[신분증 확인]을 눌러 생년월일을 확인하고, 성인인지 미성년자인지 판별하세요.', hint:'POS [신분증 확인] → 생년 확인 → 판별 선택',
+     tip:YEAR+'년 기준 2007년생까지는 성인, 2008년생부터는 미성년자입니다.',
+     id:{kind:'주민등록증', name:'김○○', birth:'2008.03.15', addr:'경기도 부천시 ○○로 12', issued:'2024.05.02'}},
+    {type:'choice', cat:'svc', say:'왜요? 저 곧 성인 되는데요.', expr:'surprised',
+     task:'미성년자로 확인되었습니다. 어떻게 안내할까요?',
+     options:[
+       {t:'죄송하지만 미성년자에게는 담배를 판매할 수 없어요. 양해 부탁드립니다.', ok:true, tip:'판매 거절은 정중하고 단호하게 합니다. 이유를 설명하면 손님도 납득하기 쉽습니다.'},
+       {t:'곧 성인이면 그냥 팔아 드린다', ok:false, tip:'곧 성인이 되더라도 기준일 현재 미성년자면 판매할 수 없습니다.'},
+       {t:'미성년자는 담배 못 사요. 그냥 가세요.', ok:false, tip:'거절하더라도 무례하게 말하면 분쟁이 됩니다. 정중한 표현을 쓰세요.'}]},
+    {type:'select', cat:'pos', say:'아… 네. (담배를 두고 나간다)', expr:'neutral', target:'cig',
+     task:'POS에 등록된 담배를 취소하세요.', hint:'POS 목록에서 담배 줄을 누른 뒤 [품목 취소]를 누르세요.',
+     tip:'판매하지 않는 상품은 POS에서 해당 품목을 선택해 취소해야 다음 계산에 섞이지 않습니다.'},
+    {type:'choice', cat:'svc', say:'', expr:'neutral',
+     task:'손님이 나가려 합니다. 어떻게 마무리할까요?',
+     options:[
+       {t:'확인해 주셔서 감사합니다. 안녕히 가세요.', ok:true, tip:'판매를 거절한 경우에도 예의 있게 마무리하면 불필요한 갈등을 줄일 수 있습니다.'},
+       {t:'아무 말 없이 다음 손님을 부른다', ok:false, tip:'거절 후에도 짧은 인사로 마무리하는 것이 좋습니다.'}]}
+  ]},
+
+{ id:4, title:'현금 결제 & 거스름돈·현금영수증', desc:'스캔 → 받은 현금 확인 → 정확한 거스름돈 → 현금영수증 확인', look:'normal', cash:10000,
+  review:'받은 금액을 POS에 입력하고 거스름돈을 정확히 계산해 확인하며 드립니다. 현금 결제 시 현금영수증 발행 여부도 확인합니다.',
+  steps:[
+    {type:'scan', cat:'pos', say:'안녕하세요, 이거 계산해 주세요.', items:['ramen','snack'], need:['ramen','snack'],
+     task:'컵라면과 감자칩을 스캔하세요.', hint:'상품을 눌러 스캔하세요.',
+     tip:'모든 상품을 스캔한 뒤 합계를 확인하고 결제를 받습니다.'},
+    {type:'choice', cat:'svc', say:'현금으로 할게요. (10,000원짜리를 낸다)', cashShown:true,
+     task:'손님이 현금을 냈습니다. 어떻게 응대할까요?',
+     options:[
+       {t:'10,000원 받았습니다.', ok:true, tip:'받은 금액을 소리 내어 확인하면 거스름돈 착오와 분쟁을 막을 수 있습니다.'},
+       {t:'말없이 현금을 서랍에 넣는다', ok:false, tip:'받은 금액을 확인하지 않고 넣으면 나중에 "5만 원을 냈다" 같은 분쟁이 생길 수 있습니다.'},
+       {t:'잔돈 있으면 주세요.', ok:false, tip:'먼저 받은 금액을 확인하고, 거스름돈은 정확히 계산해 드리면 됩니다.'}]},
+    {type:'pay', cat:'pos', say:'네.', method:'cash', received:10000, change:6900, receipt:true, cashReceipt:true,
+     task:'현금 결제를 진행하세요. 받은 금액과 거스름돈을 입력하고 현금영수증을 발행합니다.', hint:'[결제] → 현금 탭 → 받은 금액·거스름돈 입력 → 현금영수증 발행 선택',
+     tip:'합계 3,200원을 10,000원으로 계산하면 거스름돈은 6,900원입니다. 현금영수증 발행 여부도 손님에게 확인합니다.'},
+    {type:'choice', cat:'svc', say:'(거스름돈을 기다린다)',
+     task:'거스름돈 6,900원을 드립니다. 어떻게 전달할까요?',
+     options:[
+       {t:'거스름돈 6,900원입니다. 확인해 주세요.', ok:true, tip:'거스름돈은 금액을 말하며 손님이 확인할 수 있게 건넵니다.'},
+       {t:'말없이 계산대 위에 올려 둔다', ok:false, tip:'금액을 말하지 않으면 손님이 틀린 줄 모르고 지나칠 수 있습니다.'},
+       {t:'거스름돈 6,800원입니다. 확인해 주세요.', ok:false, tip:'거스름돈 계산이 틀렸습니다. 10,000 − 3,200 = 6,900원입니다.'}]},
+    {type:'choice', cat:'svc', say:'고맙습니다.', expr:'happy',
+     task:'마무리 인사를 합니다.',
+     options:[
+       {t:'감사합니다, 안녕히 가세요!', ok:true, tip:'현금·카드 모두 마무리 인사로 끝냅니다.'},
+       {t:'다음 분이요!', ok:false, tip:'앞 손님에게 배웅 인사를 먼저 하세요.'}]}
+  ]},
+
+{ id:5, title:'CU 포인트 적립 & 통신사 할인 순서', desc:'결제 전에 CU 포인트 적립과 SKT 할인을 먼저 적용', look:'normal',
+  review:'CU 포인트 적립과 통신사 할인은 결제 전에 적용해야 합니다. 결제가 끝난 뒤에는 적용할 수 없습니다.',
+  steps:[
+    {type:'scan', cat:'pos', say:'안녕하세요, 도시락 하나 주세요.', items:['dosirak'], need:['dosirak'],
+     task:'제육 도시락을 스캔하세요.', hint:'상품을 눌러 스캔하세요.',
+     tip:'스캔 후 합계를 확인하고, 포인트·할인 요청이 있는지 봅니다.'},
+    {type:'choice', cat:'svc', say:'CU 포인트 적립하고, SKT 멤버십 할인도 받을게요.',
+     task:'손님이 포인트 적립과 통신사 할인을 요청했습니다. 어떻게 처리할까요?',
+     options:[
+       {t:'네, 결제 전에 포인트 적립과 SKT 할인 먼저 적용해 드릴게요.', ok:true, tip:'포인트 적립과 통신사 할인은 결제 전에 처리해야 합니다. 결제 후에는 소급 적용이 어렵습니다.'},
+       {t:'결제부터 하고 나중에 적립해 드린다', ok:false, tip:'결제가 끝나면 적립·할인을 적용하기 어렵습니다. 반드시 결제 전에 처리하세요.'},
+       {t:'포인트 카드나 앱은 필요 없으니 그냥 넘어간다', ok:false, tip:'적립은 손님의 CU 멤버십(앱·카드·번호) 확인이 필요합니다.'}]},
+    {type:'key', cat:'pos', say:'앱 적립할게요.', key:'point',
+     task:'[CU 포인트]를 눌러 포인트를 적립하세요.', hint:'POS [CU 포인트] 버튼',
+     tip:'적립이 완료되면 POS에 적립 표시가 남습니다.'},
+    {type:'key', cat:'pos', say:'SKT 할인도요.', key:'telecom',
+     task:'[통신사 할인]을 눌러 SKT 할인을 적용하세요.', hint:'POS [통신사 할인] 버튼',
+     tip:'통신사 할인은 제휴 조건에 따라 금액이 달라집니다. 적용 후 할인된 합계를 확인하세요.'},
+    {type:'pay', cat:'pos', say:'카드로 결제할게요. 영수증 주세요.', method:'card', receipt:true,
+     task:'할인이 반영된 금액으로 카드 결제를 진행하세요.', hint:'합계 확인 → [결제] → 카드',
+     tip:'할인 적용 후 합계가 바뀌었는지 확인하고 결제합니다.'}
+  ]},
+
+{ id:6, title:'결제 도중 단품 취소', desc:'여러 상품 중 하나를 빼 달라는 요청 → 해당 품목만 취소 → 재계산 → 결제', look:'normal',
+  review:'손님이 특정 상품을 빼 달라고 하면 전체 취소가 아니라 해당 품목만 선택해 취소하고, 바뀐 합계를 안내합니다.',
+  steps:[
+    {type:'scan', cat:'pos', say:'안녕하세요.', items:['gimbap','banana','choco'], need:['gimbap','banana','choco'],
+     task:'계산대 위 상품 3개를 모두 스캔하세요.', hint:'상품을 눌러 스캔하세요.',
+     tip:'여러 상품은 하나씩 빠짐없이 스캔합니다.'},
+    {type:'choice', cat:'svc', say:'아, 죄송한데 초콜릿은 빼 주세요.',
+     task:'손님이 초콜릿을 빼 달라고 합니다. 어떻게 응대할까요?',
+     options:[
+       {t:'네, 초콜릿만 취소해 드릴게요.', ok:true, tip:'요청한 상품만 취소한다고 말하면 손님도 안심합니다.'},
+       {t:'이미 찍었으니 그냥 가져가세요.', ok:false, tip:'결제 전이라면 손님 요청에 따라 품목을 취소할 수 있습니다.'},
+       {t:'그럼 전부 취소하고 다시 찍을게요.', ok:false, tip:'전체를 취소하면 시간이 걸리고 실수가 늘어납니다. 해당 품목만 취소하세요.'}]},
+    {type:'select', cat:'pos', say:'네, 부탁해요.', target:'choco',
+     task:'POS 목록에서 초콜릿만 취소하세요.', hint:'초콜릿 줄을 누른 뒤 [품목 취소]',
+     tip:'취소할 줄을 먼저 선택한 뒤 [품목 취소]를 누르면 그 품목만 빠지고 합계가 다시 계산됩니다.'},
+    {type:'pay', cat:'pos', say:'카드로 할게요. 영수증은 괜찮아요.', method:'card', receipt:false,
+     task:'다시 계산된 금액으로 카드 결제를 진행하세요.', hint:'합계 확인 → [결제] → 카드',
+     tip:'취소 후 합계가 맞는지 확인하고 결제합니다.'}
+  ]},
+
+{ id:7, title:'간편식 응대 & 간편결제', desc:'도시락·삼각김밥 데움과 젓가락 확인 → 삼성페이/카카오페이 간편결제', look:'normal',
+  review:'도시락·삼각김밥은 데워 드릴지와 젓가락이 필요한지 물어봅니다. 간편결제는 손님이 말한 결제 수단으로 처리합니다.',
+  steps:[
+    {type:'scan', cat:'pos', say:'안녕하세요, 점심 먹으려고요.', items:['dosirak','gimbap'], need:['dosirak','gimbap'],
+     task:'도시락과 삼각김밥을 스캔하세요.', hint:'상품을 눌러 스캔하세요.',
+     tip:'간편식은 계산 중에 데움 여부를 함께 확인하면 좋습니다.'},
+    {type:'choice', cat:'svc', say:'이거 먹고 갈 거예요.',
+     task:'간편식을 구매한 손님입니다. 어떻게 안내할까요?',
+     options:[
+       {t:'도시락 데워 드릴까요? 젓가락도 필요하세요?', ok:true, tip:'간편식 손님에게는 전자레인지 데움과 나무젓가락 필요 여부를 먼저 물어보면 만족도가 높아집니다.'},
+       {t:'묻지 않고 바로 결제 금액을 말한다', ok:false, tip:'먹고 갈 손님은 데움이나 젓가락이 필요한 경우가 많습니다. 먼저 물어보세요.'},
+       {t:'봉투에 넣어 드릴까요?', ok:false, tip:'봉투 안내도 필요하지만, 간편식은 데움·젓가락 확인이 우선입니다.'}]},
+    {type:'choice', cat:'svc', say:'네, 데워 주시고 젓가락도 주세요. 카카오페이로 결제할게요.',
+     task:'손님 요청을 확인했습니다. 어떻게 답할까요?',
+     options:[
+       {t:'네, 데워 드리고 젓가락 챙겨 드릴게요. 카카오페이로 결제 도와드릴게요.', ok:true, tip:'요청 사항을 복창하면 빠뜨림이 줄고 손님도 확인받았다고 느낍니다.'},
+       {t:'전자레인지는 손님이 직접 하세요.', ok:false, tip:'매장 운영 방식에 따르더라도 무뚝뚝하게 말하지 말고 위치를 친절히 안내하세요.'}]},
+    {type:'pay', cat:'pos', say:'(휴대폰을 꺼낸다)', method:'easy', easy:'카카오페이', receipt:false,
+     task:'간편결제(카카오페이)로 결제를 진행하세요.', hint:'[결제] → 간편결제 탭 → 카카오페이 선택 → 승인',
+     tip:'간편결제는 손님이 말한 결제 수단을 선택하고, 손님 휴대폰의 바코드·QR 또는 NFC로 승인합니다.'},
+    {type:'choice', cat:'svc', say:'고마워요.', expr:'happy',
+     task:'데운 도시락과 젓가락을 드리며 마무리합니다.',
+     options:[
+       {t:'도시락 데워드렸고 젓가락 넣어 드렸어요. 맛있게 드세요, 안녕히 가세요!', ok:true, tip:'처리한 내용을 알려 주고 인사하면 친절한 마무리입니다.'},
+       {t:'네.', ok:false, tip:'짧은 대답보다 챙겨 드린 내용과 인사를 함께 전하세요.'}]}
+  ]},
+
+{ id:8, title:'영수증 지참 미개봉 상품 환불', desc:'정중한 응대 → 영수증·미개봉 확인 → POS 환불 처리', look:'refund',
+  review:'환불은 정중하게 응대하고, 영수증과 상품 상태(미개봉·훼손 여부)를 확인한 뒤 POS에서 환불 처리합니다.',
+  steps:[
+    {type:'choice', cat:'svc', say:'이거 환불하고 싶은데요. (영수증과 바나나맛 우유를 내민다)', items:['banana','receipt'],
+     task:'환불을 요청한 손님입니다. 어떻게 응대할까요?',
+     options:[
+       {t:'네, 확인해 드릴게요. 영수증과 상품 잠시 봐도 될까요?', ok:true, tip:'환불 요청에도 정중하게 응대하고, 영수증과 상품 상태를 확인하겠다고 안내합니다.'},
+       {t:'환불은 안 되는데요.', ok:false, tip:'확인도 하기 전에 거절하면 안 됩니다. 먼저 영수증과 상품 상태를 확인하세요.'},
+       {t:'왜 환불하시는데요?', ok:false, tip:'환불 사유를 따지듯 물으면 불쾌감을 줄 수 있습니다. 필요한 확인만 정중히 하세요.'}]},
+    {type:'choice', cat:'pos', say:'네, 여기 있어요. 아직 안 뜯었어요.',
+     task:'환불 조건을 확인합니다. 무엇을 확인해야 할까요?',
+     options:[
+       {t:'영수증의 구매 내역과 상품이 미개봉 상태인지 확인한다', ok:true, tip:'환불 전에는 영수증으로 구매 내역을 확인하고, 상품이 개봉·훼손되지 않았는지 살펴봅니다.'},
+       {t:'영수증은 보지 않고 상품만 본다', ok:false, tip:'영수증이 없으면 구매 내역 확인이 어렵습니다. 영수증과 상품을 함께 확인하세요.'},
+       {t:'확인 없이 바로 현금을 내준다', ok:false, tip:'확인 없이 환불하면 다른 상품이나 개봉 상품이 섞일 수 있습니다.'}]},
+    {type:'refund', cat:'pos', say:'문제없죠?', target:'banana',
+     task:'POS에서 환불 처리를 완료하세요.', hint:'[환불] → 목록에서 바나나맛 우유 선택 → 환불 확정',
+     tip:'환불 모드에서 해당 상품을 선택하고 결제했던 수단으로 환불 처리합니다. 처리 후 금액을 손님에게 안내합니다.'},
+    {type:'choice', cat:'svc', say:'감사합니다.', expr:'happy',
+     task:'환불이 끝났습니다. 어떻게 마무리할까요?',
+     options:[
+       {t:'환불 처리 완료되었습니다. 이용해 주셔서 감사합니다.', ok:true, tip:'환불 완료를 분명히 알리고 인사로 마무리합니다.'},
+       {t:'다 됐어요.', ok:false, tip:'처리 결과를 분명히 안내하고 감사 인사를 덧붙이세요.'}]}
+  ]}
+];
+
+/* ---------------- state ---------------- */
+const S = {
+  name:'', store:'',
+  queue:[], qi:0, results:{},
+  scn:null, si:0, stepWrong:false,
+  lines:[], counter:[], selected:null,
+  point:false, telecom:false, promoChecked:false, receipt:true, bagOn:false,
+  ageDone:false, paid:false, refunded:false, refundMode:false,
+  expr:'neutral', say:'', lock:false, finishedStep:false
+};
+
+function show(id){
+  clearTimeout(toastTimer); $('#toast').classList.add('hidden'); closeModal();
+  ['screenStart','screenPlay','screenResult'].forEach(x => $('#'+x).classList.toggle('hidden', x!==id));
+  $('#btnHome').classList.toggle('hidden', id==='screenStart');
+  window.scrollTo(0,0);
+}
+
+/* ---------------- start screen ---------------- */
+function renderStart(){
+  const list = $('#scnList');
+  list.innerHTML = SCENARIOS.map(s => '<button class="scn-card" type="button" data-scn="'+s.id+'">'
+    + '<span class="scn-num">'+s.id+'</span>'
+    + '<span class="scn-body"><b>'+esc(s.title)+'</b><small>'+esc(s.desc)+'</small></span>'
+    + '<span class="scn-go">연습 ▶</span></button>').join('');
+  show('screenStart');
+}
+function readInfo(){
+  S.name = $('#traineeName').value.trim();
+  S.store = $('#storeSel').value;
+}
+function startRun(ids){
+  readInfo();
+  S.queue = ids.slice(); S.qi = 0;
+  ids.forEach(i => { delete S.results[i]; });
+  loadScenario(S.queue[0]);
+}
+
+/* ---------------- scenario / steps ---------------- */
+function loadScenario(id){
+  const sc = SCENARIOS.find(s => s.id===id);
+  S.scn = sc; S.si = 0;
+  S.results[id] = {steps: sc.steps.map(st => ({cat: st.cat, ok: null, task: st.task}))};
+  show('screenPlay');
+  enterStep();
+}
+function curStep(){ return S.scn.steps[S.si]; }
+
+function enterStep(){
+  const st = curStep();
+  S.stepWrong = false; S.lock = false; S.finishedStep = false; S.selected = null;
+  if(st.items){
+    S.counter = st.items.map((k, idx) => {
+      if(k==='receipt') return {key:'receipt', uid:'receipt', name:'영수증', price:null, emo:'🧾', receipt:true, scanned:true};
+      const base = P[k.replace(/2$/,'')];
+      return Object.assign({}, base, {uid:k, scanned: S.scn.id===2 && k==='cola' && S.si===2});
+    });
+  }
+  if(st.say !== undefined && st.say !== '') S.say = st.say;
+  S.expr = st.expr || 'neutral';
+  if(S.si===0){
+    S.lines = S.scn.id===8 ? [{id:'banana', name:P.banana.name, price:P.banana.price, qty:1}] : [];
+    S.point=false; S.telecom=false; S.promoChecked=false; S.receipt=true; S.ageDone=false; S.paid=false; S.refunded=false; S.refundMode=false; S.cashShown=false; }
+  if(S.si===0) S.cashShown = false;
+  if(st.cashShown) S.cashShown = true;
+  renderPlay();
+}
+
+function totals(){
+  let sub=0, disc=0;
+  const groups = {};
+  S.lines.forEach(l => { if(l.cancelled) return; sub += l.price*l.qty; if(l.promo==='1+1'){ groups[l.id]=(groups[l.id]||0)+l.qty; } });
+  Object.keys(groups).forEach(id => { const p = S.lines.find(l=>l.id===id).price; disc += Math.floor(groups[id]/2)*p; });
+  if(S.telecom) disc += 1000;
+  return {sub, disc, total: Math.max(0, sub-disc)};
+}
+function activeLines(){ return S.lines.filter(l => !l.cancelled); }
+
+/* ---------------- rendering ---------------- */
+function renderPlay(){
+  const sc = S.scn, st = curStep();
+  const pos = S.queue.indexOf(sc.id)+1;
+  $('#playChip').textContent = '시나리오 ' + sc.id;
+  $('#playTitle').textContent = sc.title;
+  $('#playProg').textContent = pos + ' / ' + S.queue.length + ' · 단계 ' + (S.si+1) + '/' + sc.steps.length;
+  $('#playBar').style.width = (((S.si) / sc.steps.length)*100) + '%';
+  $('#avatar').innerHTML = avatarSVG(S.expr, sc.look);
+  $('#custName').textContent = sc.look==='young' ? '어려 보이는 손님' : '손님';
+  $('#custSay').textContent = S.say || '…';
+
+  // counter
+  const ci = $('#counterItems');
+  const scanStep = st.type==='scan' && !S.finishedStep;
+  let counterHTML = S.counter.map(c => {
+    if(c.receipt) return '<div class="citem" style="border-color:#c9c2d4" data-uid="receipt"><span class="emo">🧾</span><span class="nm">영수증</span><span class="pr">구매 내역</span></div>';
+    return '<button type="button" class="citem'+(c.scanned?' scanned':'')+'" data-uid="'+c.uid+'" '+(c.scanned?'disabled':'')+' aria-label="'+esc(c.name)+' 스캔">'
+      + (c.promo ? '<span class="tag">'+c.promo+'</span>' : '')
+      + '<span class="emo">'+c.emo+'</span><span class="nm">'+esc(c.name)+'</span><span class="pr">'+won(c.price)+'</span></button>';
+  }).join('');
+  $('#counterHint').textContent = scanStep ? '상품을 누르면 스캔됩니다' : (S.cashShown && !S.paid ? '손님이 낸 현금: 10,000원' : '');
+  if(S.cashShown && sc.cash && !S.paid){
+    counterHTML += '<div class="citem" style="border-color:#7fa62f;background:#f3f9e8" data-uid="cash"><span class="emo">💵</span><span class="nm">현금</span><span class="pr">10,000원</span></div>';
+  }
+  ci.innerHTML = counterHTML || '<div class="counter-empty">계산대가 비어 있습니다</div>';
+
+  // task
+  const kindMap = {choice:'💬 접객', scan:'🔎 바코드 스캔', select:'🧾 POS 품목 취소', key:'🧾 POS 조작', idcheck:'🪪 신분증 확인', pay:'💳 결제', refund:'↩️ 환불'};
+  $('#taskKind').textContent = kindMap[st.type] || '';
+  $('#taskText').textContent = st.task;
+  $('#taskHint').textContent = st.hint || (st.type==='choice' ? '알맞은 응대를 골라 보세요.' : '');
+  const ch = $('#choices');
+  if(st.type==='choice'){
+    ch.classList.remove('hidden');
+    ch.innerHTML = st.options.map((o,i) => '<button type="button" class="choice" data-opt="'+i+'"><span class="n">'+(i+1)+'</span><span>'+esc(o.t)+'</span></button>').join('');
+  } else ch.classList.add('hidden');
+  $('#feedback').classList.add('hidden');
+  $('#stepsMini').innerHTML = sc.steps.map((_,i) => '<i class="'+(i<S.si?'done':(i===S.si?'cur':''))+'"></i>').join('');
+
+  renderPOS();
+}
+
+function renderPOS(){
+  const sc = S.scn, st = curStep();
+  const body = $('#posBody');
+  if(!S.lines.length){ body.innerHTML = '<tr class="empty"><td colspan="5">등록된 상품이 없습니다</td></tr>'; }
+  else body.innerHTML = S.lines.map((l,i) => {
+    const selectable = !l.cancelled && !l.bag && (st.type==='select' || st.type==='refund') && !S.finishedStep;
+    return '<tr data-line="'+i+'" class="'+(l.cancelled?'cancelled ':'')+(selectable?'selectable ':'')+(S.selected===i?'sel':'')+'">'
+      + '<td>'+(i+1)+'</td>'
+      + '<td>'+esc(l.name)+(l.promo?'<span class="badge">'+l.promo+'</span>':'')+(l.free?'<span class="badge free">증정</span>':'')+'</td>'
+      + '<td>'+l.qty+'</td><td>'+l.price.toLocaleString('ko-KR')+'</td><td>'+(l.price*l.qty).toLocaleString('ko-KR')+'</td></tr>';
+  }).join('');
+  const t = totals();
+  let promoDisc = 0;
+  const g={}; S.lines.forEach(l=>{ if(!l.cancelled && l.promo==='1+1') g[l.id]=(g[l.id]||0)+l.qty; });
+  Object.keys(g).forEach(id=>{ promoDisc += Math.floor(g[id]/2)*S.lines.find(l=>l.id===id).price; });
+  let sum = '<div class="row"><span>상품 금액</span><span>'+won(t.sub)+'</span></div>';
+  if(promoDisc) sum += '<div class="row disc"><span>1+1 행사 할인</span><span>-'+won(promoDisc)+'</span></div>';
+  if(S.telecom) sum += '<div class="row disc"><span>SKT 통신사 할인</span><span>-'+won(1000)+'</span></div>';
+  sum += '<div class="row total"><span>'+(S.refundMode?'환불 금액':'합계')+'</span><span>'+won(S.refunded ? 0 : t.total)+'</span></div>';
+  $('#posSum').innerHTML = sum;
+
+  const flags = [];
+  flags.push('<span class="flag'+(S.receipt?'':' off')+'">영수증 '+(S.receipt?'출력':'미출력')+'</span>');
+  if(S.point) flags.push('<span class="flag">CU 포인트 적립</span>');
+  if(S.telecom) flags.push('<span class="flag">SKT 할인 적용</span>');
+  if(S.ageDone) flags.push('<span class="flag">신분증 확인 완료</span>');
+  if(S.paid) flags.push('<span class="flag">결제 완료</span>');
+  $('#posFlags').innerHTML = flags.join('');
+  $('#posStatus').textContent = S.refunded ? '환불 완료' : (S.refundMode ? '환불 모드' : (S.paid ? '결제 완료' : '판매 등록'));
+  $('#posStatus').classList.toggle('refund', S.refundMode || S.refunded);
+
+  const keys = [
+    {k:'scan', label:'바코드 스캔', sub:'상품 등록'},
+    {k:'cancel', label:'품목 취소', sub:'선택 줄 취소', cls:'k-cancel'},
+    {k:'promo', label:'행사 확인', sub:'1+1 · 2+1'},
+    {k:'bag', label:'봉투', sub:'100원'},
+    {k:'point', label:'CU 포인트', sub:'적립'},
+    {k:'telecom', label:'통신사 할인', sub:'SKT 등'},
+    {k:'age', label:'신분증 확인', sub:'술·담배', cls:'k-age'},
+    {k:'receipt', label:'영수증', sub:S.receipt?'출력':'미출력'},
+    {k:'refund', label:'환불', sub:'반품 처리', cls:'k-refund'},
+    {k:'pay', label:'결제', sub:'카드·현금·간편', cls:'k-pay'},
+  ];
+  $('#posKeys').innerHTML = keys.map(k => '<button type="button" class="key '+(k.cls||'')+((k.k==='refund'&&S.refundMode)?' on':'')+'" data-key="'+k.k+'">'+k.label+'<small>'+k.sub+'</small></button>').join('');
+}
+function posMsg(m){ $('#posMsg').textContent = m; }
+
+/* ---------------- feedback ---------------- */
+function feedback(ok, title, tip, opts){
+  opts = opts || {};
+  const f = $('#feedback');
+  f.className = 'feedback ' + (ok ? 'ok' : 'bad');
+  let html = '<div class="fh">'+(ok ? '✅ ' : '❌ ') + esc(title)+'</div><div class="ft">💡 '+esc(tip)+'</div>';
+  if(opts.next) html += '<button type="button" class="btn btn-primary" id="btnNext">'+(opts.nextLabel || '다음 단계 ▶')+'</button>';
+  f.innerHTML = html;
+  f.classList.remove('hidden');
+  if(opts.next){ $('#btnNext').onclick = nextStep; }
+  if(ok) Sound.ok(); else Sound.bad();
+}
+function markStep(ok){
+  const r = S.results[S.scn.id].steps[S.si];
+  if(r.ok === null) r.ok = ok;
+}
+function succeed(title, tip){
+  markStep(!S.stepWrong);
+  S.finishedStep = true; S.lock = true;
+  S.expr = 'happy';
+  const last = S.si === S.scn.steps.length-1;
+  const lastScn = S.qi === S.queue.length-1;
+  feedback(true, title || '정확해요!', tip, {next:true, nextLabel: last ? (lastScn ? '결과 보기 ▶' : '다음 시나리오 ▶') : '다음 단계 ▶'});
+  $('#avatar').innerHTML = avatarSVG('happy', S.scn.look);
+  if(curStep().type==='choice') $('#choices').querySelectorAll('.choice').forEach(b => b.disabled = true);
+  renderPOS();
+  $('#counterItems').querySelectorAll('.citem').forEach(b => { if(b.tagName==='BUTTON') b.disabled = true; });
+}
+function fail(title, tip, expr){
+  markStep(false); S.stepWrong = true;
+  feedback(false, title || '다시 생각해 볼까요?', tip);
+  S.expr = expr || 'surprised';
+  $('#avatar').innerHTML = avatarSVG(S.expr, S.scn.look);
+}
+function nextStep(){
+  if(S.si < S.scn.steps.length-1){ S.si++; enterStep(); posMsg('상품을 스캔하세요.'); }
+  else {
+    if(S.qi < S.queue.length-1){ S.qi++; loadScenario(S.queue[S.qi]); posMsg('상품을 스캔하세요.'); }
+    else showResult();
+  }
+}
+
+/* ---------------- actions ---------------- */
+function doScan(uid){
+  if(S.finishedStep) return;
+  const st = curStep();
+  const c = S.counter.find(x => x.uid===uid);
+  if(!c || c.scanned || c.receipt) return;
+  if(st.type !== 'scan'){
+    // scanning outside scan step
+    if(st.type==='choice'){ toast('먼저 손님 응대(접객 선택)를 진행해 주세요.'); }
+    else toast('지금은 스캔할 단계가 아닙니다. 안내된 할 일을 확인해 주세요.');
+    Sound.bad(); return;
+  }
+  if(!st.need.includes(uid)){ toast('이 상품은 지금 스캔할 상품이 아닙니다.'); return; }
+  c.scanned = true;
+  Sound.beep();
+  const line = S.lines.find(l => l.id===c.id && !l.cancelled && !l.bag);
+  if(line) line.qty += 1; else S.lines.push({id:c.id, name:c.name, price:c.price, qty:1, promo:c.promo||null, age:!!c.age});
+  const el = $('#counterItems').querySelector('[data-uid="'+uid+'"]');
+  renderPlayKeepFeedback();
+  const el2 = $('#counterItems').querySelector('[data-uid="'+uid+'"]'); if(el2) el2.classList.add('flash');
+  posMsg('스캔 완료: ' + c.name + (c.age ? '  ※ 연령 확인 상품: 신분증을 확인하세요' : '') + (c.promo ? '  ['+c.promo+' 행사]' : ''));
+  const done = st.need.every(n => (S.counter.find(x => x.uid===n)||{}).scanned);
+  if(done) succeed('스캔 완료!', st.tip);
+}
+function renderPlayKeepFeedback(){
+  const f = $('#feedback'); const wasHidden = f.classList.contains('hidden'); const html = f.innerHTML; const cls = f.className;
+  const choiceState = [...$('#choices').querySelectorAll('.choice')].map(b => ({cls:b.className, dis:b.disabled}));
+  renderPlay();
+  if(!wasHidden){ f.classList.remove('hidden'); f.innerHTML = html; f.className = cls; const nb = $('#btnNext'); if(nb) nb.onclick = nextStep; }
+  choiceState.forEach((s,i) => { const b = $('#choices').querySelectorAll('.choice')[i]; if(b){ b.className = s.cls; b.disabled = s.dis; } });
+}
+
+function onChoice(i, btn){
+  if(S.finishedStep) return;
+  const st = curStep(); const o = st.options[i];
+  if(o.ok){
+    succeed('좋은 응대예요!', o.tip);
+    btn.classList.add('right');
+  } else {
+    btn.classList.add('wrong'); btn.disabled = true;
+    fail('아쉬워요. 다른 응대를 골라 보세요.', o.tip, 'stern');
+  }
+}
+
+function onSelectLine(i){
+  if(S.finishedStep) return;
+  const l = S.lines[i]; if(!l || l.cancelled) return;
+  S.selected = i; renderPlayKeepFeedback();
+  posMsg('선택: ' + l.name);
+}
+function wrongPos(tip, expr){ fail('올바르지 않은 처리예요.', tip, expr); }
+
+function onKey(k){
+  if(S.finishedStep){ if(k!=='receipt') { toast('이 단계는 끝났어요. [다음 단계]를 눌러 주세요.'); } return; }
+  const st = curStep();
+  if(k==='scan'){
+    if(st.type==='scan'){
+      const n = st.need.find(n => !(S.counter.find(x => x.uid===n)||{}).scanned);
+      if(n) doScan(n);
+    } else if(st.type==='choice'){ toast('먼저 손님 응대(접객 선택)를 진행해 주세요.'); }
+    else { toast('지금은 스캔할 단계가 아닙니다.'); }
+    return;
+  }
+  if(k==='receipt'){
+    S.receipt = !S.receipt; Sound.beep(); renderPlayKeepFeedback(); posMsg('영수증 ' + (S.receipt?'출력':'미출력') + '으로 설정');
+    return;
+  }
+  if(k==='bag'){
+    if(S.paid){ toast('결제가 끝난 뒤에는 추가할 수 없습니다.'); return; }
+    if(!S.lines.some(l => l.bag)){ S.lines.push({id:'bag', name:'봉투', price:100, qty:1, bag:true}); posMsg('봉투 100원 추가'); }
+    else { S.lines = S.lines.filter(l => !l.bag); posMsg('봉투 제외'); }
+    Sound.beep(); renderPlayKeepFeedback(); return;
+  }
+  if(k==='cancel'){
+    if(st.type==='select'){
+      if(S.selected===null){ fail('취소할 품목을 먼저 선택하세요.', 'POS 목록에서 취소할 상품 줄을 누른 뒤 [품목 취소]를 누르세요.'); return; }
+      const l = S.lines[S.selected];
+      if(l.id !== st.target){
+        const tn = (S.lines.find(x=>x.id===st.target)||{}).name || '요청한 상품';
+        fail('다른 상품을 선택했어요.', l.name + '이(가) 아니라 손님이 빼 달라고 한 ' + tn + '을(를) 선택해 취소해야 합니다.', 'stern');
+        S.selected = null; renderPlayKeepFeedback(); return;
+      }
+      if(l.qty>1) l.qty -= 1; else l.cancelled = true;
+      S.selected = null; Sound.beep();
+      posMsg('품목 취소: ' + l.name + '  합계 ' + won(totals().total));
+      renderPlayKeepFeedback();
+      succeed('품목 취소 완료!', st.tip + ' 현재 합계는 ' + won(totals().total) + '입니다.');
+      return;
+    }
+    if(S.selected!==null){ toast('이 단계에서는 품목 취소가 필요하지 않습니다.'); return; }
+    toast('취소할 품목 줄을 먼저 선택하세요.'); return;
+  }
+  if(k==='promo'){
+    if(st.type==='key' && st.key==='promo'){
+      const cola = S.lines.filter(l => l.id==='cola' && !l.cancelled).reduce((a,l)=>a+l.qty,0);
+      if(cola < 2){ fail('아직 1+1이 적용되지 않았어요.', '1+1은 같은 상품 2개가 등록되어야 적용됩니다.'); return; }
+      S.promoChecked = true; posMsg('1+1 적용: 콜라 2개 중 1개 무료 → 합계 ' + won(totals().total));
+      renderPlayKeepFeedback(); succeed('행사 적용 확인!', st.tip + ' 합계 ' + won(totals().total)); return;
+    }
+    posMsg('현재 적용 가능한 행사: ' + (S.lines.some(l=>l.promo) ? '1+1 행사 상품 있음' : '없음')); return;
+  }
+  if(k==='point'){
+    if(S.paid){ fail('이미 결제가 끝났어요.', '포인트 적립은 결제 전에 해야 합니다.'); return; }
+    if(st.type==='key' && st.key==='point'){ S.point = true; Sound.beep(); posMsg('CU 포인트 적립 완료'); renderPlayKeepFeedback(); succeed('포인트 적립 완료!', st.tip); return; }
+    if(st.type==='key' && st.key==='telecom' && !S.point){ S.point = true; Sound.beep(); posMsg('CU 포인트 적립 완료'); renderPlayKeepFeedback(); toast('적립도 필요하지만, 손님이 요청한 순서대로 진행해 보세요.'); return; }
+    if(st.type==='choice'){ toast('먼저 손님 응대(접객 선택)를 진행해 주세요.'); return; }
+    toast('이 단계에서는 포인트 적립이 필요하지 않습니다.'); return;
+  }
+  if(k==='telecom'){
+    if(S.paid){ fail('이미 결제가 끝났어요.', '통신사 할인은 결제 전에 적용해야 합니다.'); return; }
+    if(st.type==='key' && st.key==='telecom'){ S.telecom = true; Sound.beep(); posMsg('SKT 통신사 할인 -1,000원 → 합계 ' + won(totals().total)); renderPlayKeepFeedback(); succeed('SKT 할인 적용!', st.tip + ' 합계 ' + won(totals().total)); return; }
+    if(st.type==='choice'){ toast('먼저 손님 응대(접객 선택)를 진행해 주세요.'); return; }
+    toast('이 단계에서는 통신사 할인이 필요하지 않습니다.'); return;
+  }
+  if(k==='age'){
+    if(st.type==='idcheck'){ openIdModal(st); return; }
+    if(st.type==='choice'){ toast('먼저 손님에게 신분증을 정중히 요청해 주세요.'); return; }
+    toast('이 단계에서는 신분증 확인이 필요하지 않습니다.'); return;
+  }
+  if(k==='pay'){
+    if(st.type==='pay'){
+      if(!activeLines().length){ toast('등록된 상품이 없습니다.'); return; }
+      openPayModal(st); return;
+    }
+    if(st.type==='refund' || S.scn.id===8){ toast('환불 상황입니다. [환불] 버튼을 사용하세요.'); return; }
+    // premature payment
+    if(st.type==='key' && (st.key==='point' || st.key==='telecom')){ fail('아직 결제하면 안 돼요.', '포인트 적립과 통신사 할인을 먼저 적용한 뒤 결제해야 합니다.', 'stern'); return; }
+    if(st.type==='select'){ fail('아직 결제하면 안 돼요.', '손님이 빼 달라고 한 상품을 먼저 취소하고 다시 계산한 뒤 결제하세요.', 'stern'); return; }
+    if(st.type==='scan'){ fail('아직 스캔이 끝나지 않았어요.', '모든 상품을 스캔한 뒤 결제합니다.'); return; }
+    if(st.type==='idcheck' || (S.scn.id===3)){ fail('담배는 결제하면 안 돼요.', '미성년자에게 술·담배를 판매할 수 없습니다. 신분증 확인 후 판매를 거절하고 품목을 취소하세요.', 'stern'); return; }
+    toast('지금은 결제 단계가 아닙니다. 안내된 할 일을 먼저 해 주세요.'); return;
+  }
+  if(k==='refund'){
+    if(st.type==='refund'){
+      S.refundMode = true; renderPlayKeepFeedback(); posMsg('[환불 모드] 환불할 상품 줄을 선택하세요.');
+      toast('환불 모드입니다. 목록에서 환불할 상품을 선택하세요.'); return;
+    }
+    const idx = S.scn.steps.indexOf(st);
+    const checkIdx = S.scn.steps.findIndex(x => x.task && x.task.indexOf('환불 조건')===0);
+    if(S.scn.id===8 && idx < checkIdx){ fail('아직 확인 전이에요.', '환불 전에 손님에게 정중히 응대하고 영수증과 상품 상태를 먼저 확인하세요.'); return; }
+    if(S.scn.id===8 && idx === checkIdx){ fail('환불 조건 확인이 먼저예요.', '영수증의 구매 내역과 상품 미개봉 상태를 확인한 뒤 환불 처리합니다.'); return; }
+    toast('이 시나리오에서는 환불을 사용하지 않습니다.'); return;
+  }
+}
+
+/* ---------------- ID modal ---------------- */
+function openModal(html){ $('#modal').innerHTML = html; $('#modalBg').classList.remove('hidden'); }
+function closeModal(){ $('#modalBg').classList.add('hidden'); $('#modal').innerHTML=''; }
+function openIdModal(st){
+  const d = st.id;
+  openModal('<h3>🪪 신분증 확인</h3><div class="sub">손님이 제시한 신분증의 생년월일을 확인하세요.</div>'
+    + '<div class="idcard"><div class="idt">'+esc(d.kind)+'</div>'
+    + '<dl><dt>성명</dt><dd>'+esc(d.name)+'</dd><dt>생년월일</dt><dd data-birth>'+esc(d.birth)+'</dd><dt>주소</dt><dd>'+esc(d.addr)+'</dd><dt>발급일</dt><dd>'+esc(d.issued)+'</dd></dl>'
+    + '<div class="photo">'+avatarSVG('neutral','young')+'</div><div class="mock">교육용 모의 신분증</div></div>'
+    + '<div class="age-rule">판단 기준 ('+YEAR+'년): <b>2007년생까지 성인</b> · <b>2008년생부터 미성년자</b></div>'
+    + '<div id="idNote"></div>'
+    + '<div class="m-actions two"><button type="button" class="btn btn-soft" data-age="adult">성인입니다</button><button type="button" class="btn btn-primary" data-age="minor">미성년자입니다</button></div>'
+    + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>닫기</button></div>');
+  const by = parseInt(d.birth.slice(0,4),10);
+  const minor = by >= 2008;
+  $('#modal').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.close!==undefined){ closeModal(); return; }
+    const a = b.dataset.age; if(!a) return;
+    const correct = (a==='minor') === minor;
+    if(correct){
+      closeModal(); S.ageDone = true; posMsg('신분증 확인: ' + by + '년생 → ' + (minor?'미성년자':'성인'));
+      renderPlayKeepFeedback();
+      succeed(minor ? '미성년자 판별 정확!' : '성인 확인 완료!', st.tip);
+    } else {
+      markStep(false); S.stepWrong = true; Sound.bad();
+      $('#idNote').innerHTML = '<div class="m-note bad">❌ 다시 확인해 보세요. 생년월일 ' + esc(d.birth) + ' → ' + YEAR + '년 기준 ' + (minor?'미성년자':'성인') + '입니다.</div>';
+    }
+  };
+}
+
+/* ---------------- pay modal ---------------- */
+function openPayModal(st){
+  const t = totals();
+  const m = {tab: st.method==='cash' ? 'cash' : (st.method==='easy' ? 'easy' : 'card'), easy:null, cashReceipt:null};
+  function draw(){
+    let body = '';
+    if(m.tab==='card'){
+      body = '<div class="sub">손님이 카드를 단말기에 꽂거나 태그하도록 안내한 뒤 승인합니다.</div>'
+        + '<div class="m-actions"><button type="button" class="btn btn-primary" data-approve="card">카드 결제 승인</button></div>';
+    } else if(m.tab==='cash'){
+      body = (st.received ? '<div class="cash-given"><span class="bill">💵 10,000</span><span>손님이 낸 현금: '+won(st.received)+'</span></div>' : '<div class="sub">손님이 낸 현금을 확인하세요.</div>')
+        + '<div class="amt-row"><label for="cashIn">받은 금액</label><input id="cashIn" type="number" inputmode="numeric" min="0"></div>'
+        + '<div class="change-hint">거스름돈 = 받은 금액 − 합계 '+won(t.total)+'</div>'
+        + '<div class="amt-row"><label for="changeIn">거스름돈</label><input id="changeIn" type="number" inputmode="numeric" min="0"></div>'
+        + '<div class="quick" id="changeQuick">' + [6900,6800,7800,5900].map(v => '<button type="button" data-chg="'+v+'">'+won(v)+'</button>').join('') + '</div>'
+        + '<div style="font-weight:800;margin:6px 0">현금영수증</div>'
+        + '<div class="opt-list" style="grid-template-columns:1fr 1fr;display:grid"><button type="button" class="opt radio" data-cr="yes" aria-pressed="'+(m.cashReceipt===true)+'"><span class="box">'+(m.cashReceipt===true?'✓':'')+'</span>발행</button>'
+        + '<button type="button" class="opt radio" data-cr="no" aria-pressed="'+(m.cashReceipt===false)+'"><span class="box">'+(m.cashReceipt===false?'✓':'')+'</span>발행 안 함</button></div>'
+        + '<div class="m-actions"><button type="button" class="btn btn-primary" data-approve="cash">현금 결제 완료</button></div>';
+    } else {
+      body = '<div class="sub">손님이 요청한 간편결제 수단을 선택하세요.</div><div class="opt-list">'
+        + ['삼성페이','카카오페이','네이버페이'].map(n => '<button type="button" class="opt radio" data-easy="'+n+'" aria-pressed="'+(m.easy===n)+'"><span class="box">'+(m.easy===n?'✓':'')+'</span>'+n+'</button>').join('')
+        + '</div><div class="m-actions"><button type="button" class="btn btn-primary" data-approve="easy">간편결제 승인</button></div>';
+    }
+    const keepCash = $('#cashIn') ? $('#cashIn').value : null, keepChange = $('#changeIn') ? $('#changeIn').value : null;
+    openModal('<h3>결제</h3><div class="pay-total"><span>결제 금액</span><b>'+won(t.total)+'</b></div>'
+      + '<div class="tabs" role="tablist">'
+      + [['card','카드'],['cash','현금'],['easy','간편결제']].map(([k,l]) => '<button type="button" class="tab" role="tab" data-tab="'+k+'" aria-selected="'+(m.tab===k)+'">'+l+'</button>').join('')
+      + '</div>' + body + '<div id="payNote"></div>'
+      + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>취소</button></div>');
+    if(m.tab==='cash'){ if(keepCash!==null) $('#cashIn').value = keepCash; if(keepChange!==null) $('#changeIn').value = keepChange; }
+  }
+  const note = msg => { $('#payNote').innerHTML = '<div class="m-note bad">❌ '+esc(msg)+'</div>'; };
+  draw();
+  $('#modal').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.close!==undefined){ closeModal(); return; }
+    if(b.dataset.tab){ m.tab = b.dataset.tab; draw(); return; }
+    if(b.dataset.chg){ $('#changeIn').value = b.dataset.chg; return; }
+    if(b.dataset.cr){ m.cashReceipt = b.dataset.cr==='yes'; const ci=$('#cashIn').value, ch=$('#changeIn').value; draw(); $('#cashIn').value=ci; $('#changeIn').value=ch; return; }
+    if(b.dataset.easy){ m.easy = b.dataset.easy; draw(); return; }
+    const ap = b.dataset.approve; if(!ap) return;
+    const bad = msg => { markStep(false); S.stepWrong = true; Sound.bad(); note(msg); };
+    if(ap !== st.method){
+      const names = {card:'카드', cash:'현금', easy:'간편결제'};
+      bad('손님은 ' + names[st.method] + (st.easy ? '('+st.easy+')' : '') + '로 결제하겠다고 했습니다. ' + names[st.method] + ' 탭을 선택하세요.'); return;
+    }
+    if(ap==='cash'){
+      const ci = parseInt($('#cashIn').value,10), ch = parseInt($('#changeIn').value,10);
+      if(ci !== st.received){ bad('받은 금액을 확인하세요. 손님이 낸 현금은 ' + won(st.received) + '입니다.'); return; }
+      if(ch !== st.change){ bad('거스름돈이 맞지 않습니다. ' + won(st.received) + ' − ' + won(t.total) + ' = ' + won(st.change) + '입니다.'); return; }
+      if(m.cashReceipt === null){ bad('현금영수증 발행 여부를 선택하세요. 손님은 현금영수증을 요청했습니다.'); return; }
+      if(m.cashReceipt !== !!st.cashReceipt){ bad('손님은 현금영수증을 ' + (st.cashReceipt?'요청했습니다. 발행을 선택하세요.':'원하지 않았습니다.')); return; }
+    }
+    if(ap==='easy' && m.easy !== st.easy){ bad(m.easy ? '손님은 ' + st.easy + '로 결제하겠다고 했습니다.' : '간편결제 수단을 선택하세요.'); return; }
+    if(S.receipt !== st.receipt){ bad('영수증 설정이 손님 요청과 다릅니다. 손님은 영수증을 ' + (st.receipt ? '요청했으니 [영수증]을 출력으로' : '필요 없다고 했으니 [영수증]을 미출력으로') + ' 맞춰 주세요. (결제 창을 닫고 POS [영수증] 버튼으로 변경)'); return; }
+    if(S.lines.some(l => l.bag)){ bad('손님은 봉투를 원하지 않았습니다. [봉투] 버튼으로 봉투를 빼 주세요.'); return; }
+    closeModal(); S.paid = true; Sound.beep();
+    posMsg('결제 완료 (' + ({card:'카드', cash:'현금', easy:st.easy})[ap] + ')  ' + won(t.total));
+    renderPlayKeepFeedback();
+    succeed('결제 완료!', st.tip);
+  };
+}
+
+/* ---------------- refund ---------------- */
+function onRefundLine(i){
+  const st = curStep();
+  if(!S.refundMode){ toast('먼저 POS [환불] 버튼을 눌러 환불 모드로 들어가세요.'); return; }
+  const l = S.lines[i];
+  if(!l){ return; }
+  openModal('<h3>↩️ 환불 확정</h3><div class="pay-total"><span>'+esc(l.name)+' 환불 금액</span><b>'+won(l.price*l.qty)+'</b></div>'
+    + '<div class="sub">결제했던 수단으로 환불합니다. 환불을 확정할까요?</div>'
+    + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>취소</button><button type="button" class="btn btn-primary" data-refund-ok>환불 확정</button></div>');
+  $('#modal').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.close!==undefined){ closeModal(); return; }
+    if(b.dataset.refundOk!==undefined){
+      closeModal(); l.cancelled = true; S.refunded = true; S.refundMode = false; Sound.beep();
+      posMsg('환불 완료: ' + l.name + ' ' + won(l.price));
+      renderPlayKeepFeedback(); succeed('환불 처리 완료!', st.tip);
+    }
+  };
+}
+
+/* ---------------- result ---------------- */
+function showResult(){
+  const ids = S.queue;
+  let svcT=0, svcOk=0, posT=0, posOk=0;
+  const rows = ids.map(id => {
+    const sc = SCENARIOS.find(s => s.id===id);
+    const r = S.results[id];
+    const missed = [];
+    r.steps.forEach(s => { if(s.cat==='svc'){ svcT++; if(s.ok) svcOk++; } else { posT++; if(s.ok) posOk++; } if(!s.ok) missed.push(s.task); });
+    return {sc, pass: missed.length===0, missed};
+  });
+  const total = svcT + posT, ok = svcOk + posOk;
+  const score = total ? Math.round(ok/total*100) : 0;
+  const svc = svcT ? Math.round(svcOk/svcT*100) : 100;
+  const pos = posT ? Math.round(posOk/posT*100) : 100;
+  $('#scoreNum').textContent = score;
+  $('#scoreRing').style.setProperty('--p', score);
+  $('#gradeText').textContent = score===100 ? '완벽해요! 바로 실전 투입 가능 🎉' : score>=80 ? '잘했어요! 조금만 복습하면 완벽해요 👍' : score>=60 ? '좋아요! 틀린 부분을 다시 연습해 봐요 🙂' : '기초부터 차근차근 다시 연습해 봐요 💪';
+  const wrongIds = rows.filter(r => !r.pass).map(r => r.sc.id);
+  $('#resultSub').textContent = ids.length + '개 시나리오 중 ' + (ids.length - wrongIds.length) + '개 한 번에 통과 · 첫 시도 정답 ' + ok + '/' + total + '단계';
+  $('#svcScore').textContent = svc + '점 (' + svcOk + '/' + svcT + ')';
+  $('#svcBar').style.width = svc + '%';
+  $('#posScore').textContent = pos + '점 (' + posOk + '/' + posT + ')';
+  $('#posBar').style.width = pos + '%';
+  $('#sumStore').textContent = S.store || '선택 안 함';
+  $('#sumName').textContent = S.name || '미입력';
+  $('#sumDate').textContent = kstToday();
+  $('#sumScore').textContent = score + '점 / 100점';
+  $('#reviewList').innerHTML = rows.map(r => '<div class="card rv '+(r.pass?'pass':'fail')+'" data-result-scn="'+r.sc.id+'">'
+    + '<span class="st">'+(r.pass?'통과':'실수 있음')+'</span>'
+    + '<b>'+r.sc.id+'. '+esc(r.sc.title)+'</b>'
+    + '<div><div class="tip">💡 '+esc(r.sc.review)+'</div>'
+    + (r.missed.length ? '<div class="miss">틀린 단계: '+r.missed.map(esc).join(' / ')+'</div>' : '')
+    + '</div></div>').join('');
+  const rb = $('#btnRetryWrong');
+  rb.classList.toggle('hidden', wrongIds.length===0);
+  rb.dataset.ids = wrongIds.join(',');
+  show('screenResult');
+}
+
+/* ---------------- events ---------------- */
+$('#scnList').addEventListener('click', e => { const b = e.target.closest('[data-scn]'); if(b) startRun([+b.dataset.scn]); });
+$('#btnStartAll').addEventListener('click', () => startRun(SCENARIOS.map(s => s.id)));
+$('#btnMute').addEventListener('click', () => Sound.toggle());
+$('#btnHome').addEventListener('click', () => { closeModal(); renderStart(); });
+$('#btnRestart').addEventListener('click', () => renderStart());
+$('#btnRetryWrong').addEventListener('click', e => { const ids = e.currentTarget.dataset.ids.split(',').filter(Boolean).map(Number); if(ids.length) startRun(ids); });
+$('#choices').addEventListener('click', e => { const b = e.target.closest('.choice'); if(b && !b.disabled) onChoice(+b.dataset.opt, b); });
+$('#counterItems').addEventListener('click', e => { const b = e.target.closest('.citem'); if(b && b.dataset.uid) doScan(b.dataset.uid); });
+$('#posKeys').addEventListener('click', e => { const b = e.target.closest('.key'); if(b) onKey(b.dataset.key); });
+$('#posBody').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-line]'); if(!tr || S.finishedStep) return;
+  const i = +tr.dataset.line; const st = curStep();
+  if(st.type==='refund'){ onRefundLine(i); return; }
+  if(st.type==='select'){ onSelectLine(i); return; }
+});
+$('#modalBg').addEventListener('click', e => { if(e.target === $('#modalBg')) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+Sound.init();
+renderStart();
+
+window.__cuTraining = { state: S, scenarios: SCENARIOS };
+})();
+</script>
+</body>
+</html>
