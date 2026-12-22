@@ -559,7 +559,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const LI = {ko:'ko', vi:'vi', my:'my'};
 let LANG = 'ko';
 try { const s = localStorage.getItem('cu_training_lang'); if (s && LI[s] !== undefined) LANG = s; } catch(e){}
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&','<':'<','>':'>','"':'"'}[c]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&'+'amp;','<':'&'+'lt;','>':'&'+'gt;','"':'&'+'quot;'}[c]));
 function biSub(loc, ko){ if (LANG==='ko' || !loc || loc===ko) return ''; return '<span class="bi-sub">'+loc+'</span>'; }
 function bt(k){ const v = UI[k]; if(!v) return esc(k); return esc(v.ko) + biSub(esc(v[LANG]), esc(v.ko)); }
 function bl(o){ if(!o) return ''; if(typeof o==='string') return esc(o); const ko = o.ko||''; return esc(ko) + biSub(esc(o[LANG]||''), esc(ko)); }
