@@ -182,7 +182,7 @@ h1,h2,h3{margin:0}
 .flag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef5df;color:#4b6614;border:1px solid #cfe3a3}
 .flag.off{background:#f3f1f5;color:#999;border-color:#e4e1ea}
 .pos-msg{margin:0 12px 10px;background:#1f1b27;color:#d9f99d;border-radius:8px;padding:6px 10px;font-size:13px;min-height:30px}
-.pos-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.pos-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
 .key{min-height:56px;border-radius:10px;background:#f5f3f8;color:#2a2533;font-weight:800;font-size:14px;padding:6px 4px;border-bottom:3px solid #cfc8d8;line-height:1.25;word-break:keep-all}
 .key:hover:not(:disabled){background:#fff}
 .key:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px}
@@ -192,6 +192,17 @@ h1,h2,h3{margin:0}
 .key.k-pay{background:var(--lime);border-bottom-color:var(--lime-d);color:#243306}
 .key.k-age{background:#fff1cf;border-bottom-color:#e2c178;color:#7a4d00}
 .key.k-refund{background:#ffd9b3;border-bottom-color:#e0a86a;color:#7a3d00}
+.key.k-keep{background:#e8e1fb;border-bottom-color:#b7a6e6;color:#4a2f86}
+.key.k-svc{background:#dff1fb;border-bottom-color:#9cc9e3;color:#164a66}
+.citem.special{border-style:dashed}
+.citem.ready{box-shadow:0 0 0 3px rgba(103,50,168,.35)}
+.charge-pad{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0;padding:14px;border-radius:14px;background:#eef6e2;border:2px dashed #8fb53a;font-weight:800}
+.charge-pad .pad{width:92px;height:62px;border-radius:10px;background:#3d3648;position:relative}
+.charge-pad .pad i{position:absolute;left:16px;top:12px;width:60px;height:38px;border-radius:6px;background:#f2c14e;border:2px solid #a67c1a;display:block}
+.charge-pad .pad.off i{opacity:.25}
+.amt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.amt-grid button{min-height:48px;border-radius:10px;background:#f5f3f8;font-weight:800;border-bottom:3px solid #cfc8d8}
+.amt-grid button.sel{background:var(--lime);border-bottom-color:var(--lime-d)}
 .key.on{outline:3px solid var(--lime)}
 
 /* modal */
@@ -318,6 +329,7 @@ h1,h2,h3{margin:0}
   .citem{width:96px}
   .key{font-size:13px}
   .pos-keys{grid-template-columns:repeat(3,1fr)}
+  .key{min-height:50px}
 }
 </style></head>
 <body>
@@ -478,6 +490,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'\u0026amp;','<':'\u00
 const YEAR = 2026;
 
 /* ---------- Korean spoken number reading (poster style: 만·이천·삼백·오십 원) ---------- */
+const SPECIAL = {
+  receipt: {emo:'🧾', nm:'receiptScan', pr:'receiptInfo'},
+  pocket:  {emo:'📱', nm:'pocketItem'},
+  kcoupon: {emo:'🎟️', nm:'kcouponItem'},
+  card:    {emo:'💳', nm:'cardItem'},
+  transit: {emo:'🚌', nm:'transitCard'},
+};
 function koRead(n){
   n = Math.round(n);
   if(n === 0) return '영 원';
@@ -512,7 +531,7 @@ const UI = {
   nameLabel:       ['근무자 이름','Tên nhân viên','ဝန်ထမ်း အမည်'],
   storeLabel:      ['점포','Cửa hàng','ဆိုင်'],
   storeNone:       ['선택 안 함','Không chọn','မရွေးပါ'],
-  startAll:        ['전체 훈련 시작 (10개 시나리오)','Bắt đầu toàn bộ (10 tình huống)','သင်တန်းအားလုံး စတင်ရန် (အခြေအနေ ၁၀ ခု)'],
+  startAll:        ['전체 훈련 시작 (14개 시나리오)','Bắt đầu toàn bộ (14 tình huống)','သင်တန်းအားလုံး စတင်ရန် (အခြေအနေ ၁၄ ခု)'],
   howtoTitle:      ['이렇게 진행돼요','Cách luyện tập','ဤသို့ လုပ်ဆောင်ပါ'],
   howto: [
     ['손님 말풍선을 보고 알맞은 접객 멘트를 고릅니다.','Đọc lời khách trong bong bóng và chọn câu tiếp khách phù hợp.','ဧည့်သည် စကားပုံကို ဖတ်ပြီး သင့်တော်သော ဧည့်ခံစကားကို ရွေးပါ။'],
@@ -547,6 +566,19 @@ const UI = {
   kindPay:         ['💳 결제','💳 Thanh toán','💳 ငွေရှင်းခြင်း'],
   kindRefund:      ['↩️ 환불','↩️ Hoàn tiền','↩️ ငွေပြန်အမ်းခြင်း'],
   kindPack:        ['🛍️ 봉투 담기 · 상품 전달','🛍️ Cho vào túi · trao hàng','🛍️ အိတ်ထည့်ခြင်း · ပစ္စည်းပေးခြင်း'],
+  kindProc:        ['🧾 POS 처리','🧾 Xử lý trên POS','🧾 POS လုပ်ဆောင်ခြင်း'],
+  receiptScan:     ['영수증 (바코드)','Hóa đơn (mã vạch)','ဘောင်ချာ (ဘားကုဒ်)'],
+  pocketItem:      ['포켓CU 바코드','Mã vạch Pocket CU','Pocket CU ဘားကုဒ်'],
+  kcouponItem:     ['키핑쿠폰 바코드','Mã vạch phiếu giữ hàng','သိမ်းဆည်းကူပွန် ဘားကုဒ်'],
+  cardItem:        ['결제했던 카드','Thẻ đã dùng thanh toán','ငွေရှင်းခဲ့သော ကတ်'],
+  transitCard:     ['교통카드','Thẻ giao thông','ယာဉ်ကတ်'],
+  hipassCard:      ['하이패스 카드','Thẻ Hi-pass','Hi-pass ကတ်'],
+  cash20:          ['현금 20,000원','Tiền mặt 20.000 won','ငွေသား 20,000 ဝမ်'],
+  flagKeep:        ['키핑쿠폰 발급','Đã phát phiếu giữ hàng','သိမ်းဆည်းကူပွန် ထုတ်ပြီး'],
+  flagCoupon:      ['키핑쿠폰 사용','Đã dùng phiếu giữ hàng','သိမ်းဆည်းကူပွန် သုံးပြီး'],
+  flagCharge:      ['충전 완료','Đã nạp xong','ငွေဖြည့်ပြီး'],
+  flagCardIn:      ['카드 단말기 꽂힘','Thẻ đã cắm vào máy','ကတ်စက်တွင် ကတ်ထိုးထား'],
+  flagPad:         ['카드 충전 패드에 올림','Thẻ đã đặt lên bộ nạp','ကတ်ကို ငွေဖြည့်စက်ပေါ် တင်ထား'],
   chooseHint:      ['알맞은 응대를 골라 보세요.','Chọn cách tiếp khách phù hợp.','သင့်တော်သော ဧည့်ခံပုံကို ရွေးပါ။'],
   speakTip:        ['🔊 한국어 문장을 눌러 발음을 듣고, 목소리 크게 따라 말해 보세요.','🔊 Nhấn vào câu tiếng Hàn để nghe phát âm, rồi nói to và đọc theo.','🔊 ကိုရီးယားစာကြောင်းကို နှိပ်၍ အသံထွက်ကို နားထောင်ပြီး အသံကျယ်ကျယ် လိုက်ဆိုလေ့ကျင့်ပါ။'],
   ttsNone:         ['이 브라우저는 음성 읽기를 지원하지 않습니다.','Trình duyệt này không hỗ trợ đọc bằng giọng nói.','ဤဘရောက်ဇာသည် အသံဖြင့် ဖတ်ပြခြင်းကို မပံ့ပိုးပါ။'],
@@ -592,6 +624,9 @@ const UI = {
   kReceipt:['영수증','Hóa đơn','ဘောင်ချာ'],
   kRefund: ['환불','Hoàn tiền','ငွေပြန်အမ်း'],
   kPay:    ['결제','Thanh toán','ငွေရှင်း'],
+  kKeep:   ['키핑 발급','Phát phiếu giữ hàng','သိမ်းဆည်းကူပွန် ထုတ်'],
+  kCoupon: ['쿠폰/바코드','Phiếu/mã vạch','ကူပွန်/ဘားကုဒ်'],
+  kTransit:['교통·하이패스','Giao thông·Hi-pass','ယာဉ်ကတ်·Hi-pass'],
   // toasts / generic messages
   firstChoice:   ['먼저 손님 응대(접객 멘트)를 진행해 주세요.','Hãy chọn câu tiếp khách trước.','ဧည့်သည်ကို ဧည့်ခံစကားဖြင့် အရင် ဖြေဆိုပါ။'],
   notScanStep:   ['지금은 스캔할 단계가 아닙니다. 안내된 할 일을 확인해 주세요.','Bây giờ không phải bước quét hàng. Hãy xem việc cần làm.','ယခု စကန်ရမည့် အဆင့် မဟုတ်ပါ။ လုပ်ရမည့်အလုပ်ကို ကြည့်ပါ။'],
@@ -764,6 +799,7 @@ const P = {
   snack:    {id:'snack',    ko:'감자칩',            vi:'Snack khoai tây', my:'အာလူးကြော်', price:1600, emo:'🥔'},
   choco:    {id:'choco',    ko:'초콜릿',            vi:'Sô-cô-la', my:'ချောကလက်', price:1500, emo:'🍫'},
   dosirak:  {id:'dosirak',  ko:'제육 도시락',       vi:'Cơm hộp thịt heo', my:'ဝက်သား ထမင်းဘူး', price:4500, emo:'🍱'},
+  cig2:     {id:'cig2',     ko:'다른 담배',          vi:'Loại thuốc lá khác', my:'အခြား ဆေးလိပ်', price:4500, emo:'🚬', age:true},
 };
 const pname = p => LANG==='ko' ? p.ko : p.ko + ' · ' + (p[LANG] || '');
 
@@ -1124,9 +1160,9 @@ SCENARIOS.push(
   ]},
 
 { id:10, look:'refund',
-  title:{ko:'영수증 지참 미개봉 상품 환불 응대', vi:'Hoàn tiền hàng chưa mở kèm hóa đơn', my:'ဘောင်ချာပါသော မဖွင့်ရသေးသည့် ပစ္စည်း ငွေပြန်အမ်း ဧည့်ခံမှု'},
-  desc:{ko:'정중한 응대 → 영수증·미개봉 상태 확인 → POS 환불 처리 → 정중한 배웅 인사', vi:'Tiếp lịch sự → kiểm tra hóa đơn và hàng chưa mở → hoàn tiền trên POS → chào tạm biệt lịch sự', my:'ယဉ်ကျေးစွာ ဧည့်ခံ → ဘောင်ချာနှင့် မဖွင့်ရသေးကြောင်း စစ် → POS ငွေပြန်အမ်း → ယဉ်ကျေးစွာ နှုတ်ဆက်'},
-  review:{ko:'환불은 정중하게 응대하고, 영수증과 상품 상태(미개봉·훼손 여부)를 확인한 뒤 POS에서 환불 처리합니다.', vi:'Khi hoàn tiền, tiếp khách lịch sự, kiểm tra hóa đơn và tình trạng hàng (chưa mở, không hư hỏng), rồi hoàn tiền trên POS.', my:'ငွေပြန်အမ်းရာတွင် ယဉ်ကျေးစွာ ဧည့်ခံပြီး ဘောင်ချာနှင့် ပစ္စည်းအခြေအနေ (မဖွင့်ရသေး၊ မပျက်စီး) ကို စစ်ပြီးမှ POS တွင် ငွေပြန်အမ်းပါ။'},
+  title:{ko:'영수증 지참 환불 (카드·현금 반품)', vi:'Hoàn tiền kèm hóa đơn (trả hàng thẻ · tiền mặt)', my:'ဘောင်ချာပါသော ငွေပြန်အမ်း (ကတ်·ငွေသား ပြန်ပို့)'},
+  desc:{ko:'정중한 응대 → 영수증·미개봉 확인 → [환불] → 영수증 바코드 스캔 → 원래 카드를 단말기에 직접 꽂기 → 취소 완료 후 카드 꽂은 곳 가리키며 안내 → 배웅', vi:'Tiếp lịch sự → kiểm tra hóa đơn, hàng chưa mở → [환불] → quét mã vạch hóa đơn → khách tự cắm thẻ gốc vào máy → sau khi hủy, chỉ vào chỗ cắm thẻ → chào tạm biệt', my:'ယဉ်ကျေးစွာ ဧည့်ခံ → ဘောင်ချာ၊ မဖွင့်ရသေးကြောင်း စစ် → [환불] → ဘောင်ချာ ဘားကုဒ် စကန် → မူလကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုး → ပယ်ဖျက်ပြီး ကတ်ထိုးထားသည့်နေရာ လက်ညှိုးထိုး → နှုတ်ဆက်'},
+  review:{ko:'환불에는 영수증이 반드시 필요합니다. [환불]을 누르고 영수증 바코드를 스캔한 뒤 전체 환불합니다. 카드 결제 건은 손님이 결제했던 카드를 단말기에 직접 꽂아 취소하고, 끝나면 카드 꽂은 곳을 가리켜 카드를 챙기도록 안내합니다. 현금 결제 건은 현금을 돌려 드립니다.', vi:'Hoàn tiền bắt buộc phải có hóa đơn. Nhấn [환불], quét mã vạch hóa đơn rồi chọn hoàn toàn bộ. Với giao dịch thẻ, khách tự cắm thẻ đã dùng vào máy để hủy; khi xong, chỉ vào chỗ cắm thẻ để khách lấy thẻ. Giao dịch tiền mặt thì trả lại tiền mặt.', my:'ငွေပြန်အမ်းရန် ဘောင်ချာ မဖြစ်မနေ လိုအပ်ပါသည်။ [환불] ကို နှိပ်၍ ဘောင်ချာ ဘားကုဒ်ကို စကန်ပြီး အားလုံး ပြန်အမ်းပါ။ ကတ်ဖြင့် ရှင်းခဲ့လျှင် ဧည့်သည်က ငွေရှင်းခဲ့သော ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုး၍ ပယ်ဖျက်ပြီး ပြီးလျှင် ကတ်ထိုးထားသည့်နေရာကို လက်ညှိုးထိုး၍ ကတ်ယူရန် ပြောပါ။ ငွေသားဖြင့် ရှင်းခဲ့လျှင် ငွေသား ပြန်ပေးပါ။'},
   steps:[
     {type:'choice', cat:'svc', items:['banana','receipt'], say:{ko:'이거 환불하고 싶은데요. (영수증과 바나나맛 우유를 내민다)', vi:'Tôi muốn hoàn tiền món này. (Đưa hóa đơn và sữa chuối)', my:'ဒါလေး ငွေပြန်အမ်းချင်လို့ပါ။ (ဘောင်ချာနှင့် ငှက်ပျောနို့ကို ပေးသည်)'},
      task:{ko:'환불을 요청한 손님입니다. 어떻게 응대할까요?', vi:'Khách yêu cầu hoàn tiền. Bạn tiếp thế nào?', my:'ငွေပြန်အမ်းရန် တောင်းဆိုသော ဧည့်သည် ဖြစ်ပါသည်။ မည်သို့ ဧည့်ခံမလဲ။'},
@@ -1135,21 +1171,224 @@ SCENARIOS.push(
         tip:{ko:'환불 요청에도 정중하게 응대하고, 영수증과 상품 상태를 확인하겠다고 안내합니다.', vi:'Với yêu cầu hoàn tiền cũng tiếp lịch sự, và báo rằng sẽ kiểm tra hóa đơn và tình trạng hàng.', my:'ငွေပြန်အမ်းရန် တောင်းဆိုမှုကိုလည်း ယဉ်ကျေးစွာ ဧည့်ခံပြီး ဘောင်ချာနှင့် ပစ္စည်းအခြေအနေကို စစ်ဆေးမည်ဟု ပြောပါ။'}},
        {ko:'환불은 안 되는데요.', vi:'Không hoàn tiền được đâu.', my:'ငွေပြန်အမ်းလို့ မရဘူး။', tip:{ko:'확인도 하기 전에 거절하면 안 됩니다. 먼저 영수증과 상품 상태를 확인하세요.', vi:'Không được từ chối khi chưa kiểm tra. Hãy kiểm tra hóa đơn và tình trạng hàng trước.', my:'မစစ်ဆေးမီ ငြင်း၍ မရပါ။ ဘောင်ချာနှင့် ပစ္စည်းအခြေအနေကို အရင်စစ်ပါ။'}},
        {ko:'왜 환불하시는데요?', vi:'Sao lại muốn hoàn tiền?', my:'ဘာလို့ ငွေပြန်အမ်းချင်တာလဲ။', tip:{ko:'환불 사유를 따지듯 물으면 불쾌감을 줄 수 있습니다. 필요한 확인만 정중히 하세요.', vi:'Hỏi lý do hoàn tiền như chất vấn có thể làm khách khó chịu. Chỉ lịch sự kiểm tra những gì cần thiết.', my:'ငွေပြန်အမ်းရသည့် အကြောင်းရင်းကို စစ်ဆေးသလို မေးပါက မနှစ်မြို့ဖွယ် ဖြစ်နိုင်ပါသည်။ လိုအပ်သော စစ်ဆေးမှုကိုသာ ယဉ်ကျေးစွာ လုပ်ပါ။'}}]},
-    {type:'choice', cat:'pos', say:{ko:'네, 여기 있어요. 아직 안 뜯었어요.', vi:'Vâng, đây ạ. Tôi chưa mở.', my:'ဟုတ်ကဲ့၊ ဒီမှာပါ။ မဖွင့်ရသေးပါ။'},
+    {type:'choice', cat:'pos', say:{ko:'네, 여기 있어요. 아직 안 뜯었어요. 카드로 결제했어요.', vi:'Vâng, đây ạ. Tôi chưa mở. Tôi đã thanh toán bằng thẻ.', my:'ဟုတ်ကဲ့၊ ဒီမှာပါ။ မဖွင့်ရသေးပါ။ ကတ်နဲ့ ရှင်းခဲ့ပါတယ်။'},
      task:{ko:'환불 조건을 확인합니다. 무엇을 확인해야 할까요?', vi:'Kiểm tra điều kiện hoàn tiền. Cần kiểm tra gì?', my:'ငွေပြန်အမ်းရန် အခြေအနေကို စစ်ဆေးပါ။ ဘာကို စစ်ရမလဲ။'},
      options:[
-       {ko:'영수증의 구매 내역과 상품이 미개봉 상태인지 확인한다', vi:'Kiểm tra chi tiết mua hàng trên hóa đơn và xem hàng còn nguyên chưa mở', my:'ဘောင်ချာရှိ ဝယ်ယူမှု အသေးစိတ်နှင့် ပစ္စည်း မဖွင့်ရသေးကြောင်း စစ်သည်', ok:true,
-        tip:{ko:'환불 전에는 영수증으로 구매 내역을 확인하고, 상품이 개봉·훼손되지 않았는지 살펴봅니다.', vi:'Trước khi hoàn tiền, kiểm tra chi tiết mua hàng trên hóa đơn và xem hàng có bị mở hoặc hư hỏng không.', my:'ငွေမပြန်အမ်းမီ ဘောင်ချာဖြင့် ဝယ်ယူမှုကို စစ်ပြီး ပစ္စည်း ဖွင့်ထားခြင်း၊ ပျက်စီးခြင်း ရှိမရှိ ကြည့်ပါ။'}},
-       {ko:'영수증은 보지 않고 상품만 본다', vi:'Không xem hóa đơn, chỉ xem hàng', my:'ဘောင်ချာ မကြည့်ဘဲ ပစ္စည်းကိုသာ ကြည့်သည်', tip:{ko:'영수증이 없으면 구매 내역 확인이 어렵습니다. 영수증과 상품을 함께 확인하세요.', vi:'Không có hóa đơn thì khó xác nhận mua hàng. Hãy kiểm tra cả hóa đơn và hàng.', my:'ဘောင်ချာ မရှိပါက ဝယ်ယူမှုကို စစ်ရန် ခက်ပါသည်။ ဘောင်ချာနှင့် ပစ္စည်းကို အတူ စစ်ပါ။'}},
-       {ko:'확인 없이 바로 현금을 내준다', vi:'Không kiểm tra, đưa tiền mặt ngay', my:'မစစ်ဆေးဘဲ ငွေသားကို ချက်ချင်း ပေးသည်', tip:{ko:'확인 없이 환불하면 다른 상품이나 개봉 상품이 섞일 수 있습니다.', vi:'Hoàn tiền mà không kiểm tra có thể lẫn hàng khác hoặc hàng đã mở.', my:'မစစ်ဆေးဘဲ ငွေပြန်အမ်းပါက အခြားပစ္စည်း သို့မဟုတ် ဖွင့်ပြီးသား ပစ္စည်း ရောနိုင်ပါသည်။'}}]},
-    {type:'refund', cat:'pos', target:'banana', say:{ko:'문제없죠?', vi:'Không có vấn đề gì chứ?', my:'ပြဿနာ မရှိဘူးနော်။'},
-     task:{ko:'POS에서 환불 처리를 완료하세요.', vi:'Hoàn tất hoàn tiền trên POS.', my:'POS တွင် ငွေပြန်အမ်းမှုကို ပြီးစီးအောင် လုပ်ပါ။'},
-     hint:{ko:'[환불] → 목록에서 바나나맛 우유 선택 → 환불 확정', vi:'[환불] → chọn sữa chuối trong danh sách → xác nhận hoàn tiền', my:'[환불] → စာရင်းမှ ငှက်ပျောနို့ ရွေး → ငွေပြန်အမ်းမှု အတည်ပြု'},
-     tip:{ko:'환불 모드에서 해당 상품을 선택하고 결제했던 수단으로 환불 처리합니다.', vi:'Trong chế độ hoàn tiền, chọn món đó và hoàn theo phương thức đã thanh toán.', my:'ငွေပြန်အမ်းမုဒ်တွင် ထိုပစ္စည်းကို ရွေး၍ ငွေရှင်းခဲ့သော နည်းလမ်းအတိုင်း ပြန်အမ်းပါ။'}},
-    {type:'choice', cat:'svc', expr:'back', say:{ko:'감사합니다. (뒤돌아서 나간다)', vi:'Cảm ơn. (Quay lưng đi ra)', my:'ကျေးဇူးတင်ပါတယ်။ (ကျောခိုင်း၍ ထွက်သွားသည်)'},
+       {ko:'영수증의 구매 내역·결제 수단(카드)과 상품이 미개봉 상태인지 확인한다', vi:'Kiểm tra chi tiết mua hàng, phương thức thanh toán (thẻ) trên hóa đơn và xem hàng còn nguyên chưa mở', my:'ဘောင်ချာရှိ ဝယ်ယူမှု၊ ငွေရှင်းနည်း (ကတ်) နှင့် ပစ္စည်း မဖွင့်ရသေးကြောင်း စစ်သည်', ok:true,
+        tip:{ko:'환불 전에는 영수증으로 구매 내역과 결제 수단을 확인하고, 상품이 개봉·훼손되지 않았는지 살펴봅니다.', vi:'Trước khi hoàn tiền, kiểm tra chi tiết mua hàng và phương thức thanh toán trên hóa đơn, xem hàng có bị mở hoặc hư hỏng không.', my:'ငွေမပြန်အမ်းမီ ဘောင်ချာဖြင့် ဝယ်ယူမှုနှင့် ငွေရှင်းနည်းကို စစ်ပြီး ပစ္စည်း ဖွင့်ထားခြင်း၊ ပျက်စီးခြင်း ရှိမရှိ ကြည့်ပါ။'}},
+       {ko:'영수증은 보지 않고 상품만 본다', vi:'Không xem hóa đơn, chỉ xem hàng', my:'ဘောင်ချာ မကြည့်ဘဲ ပစ္စည်းကိုသာ ကြည့်သည်', tip:{ko:'환불에는 영수증이 반드시 필요합니다. 영수증과 상품을 함께 확인하세요.', vi:'Hoàn tiền bắt buộc phải có hóa đơn. Hãy kiểm tra cả hóa đơn và hàng.', my:'ငွေပြန်အမ်းရန် ဘောင်ချာ မဖြစ်မနေ လိုအပ်ပါသည်။ ဘောင်ချာနှင့် ပစ္စည်းကို အတူ စစ်ပါ။'}},
+       {ko:'확인 없이 바로 현금을 내준다', vi:'Không kiểm tra, đưa tiền mặt ngay', my:'မစစ်ဆေးဘဲ ငွေသားကို ချက်ချင်း ပေးသည်', tip:{ko:'확인 없이 환불하면 안 되고, 카드 결제 건은 현금이 아니라 카드 취소로 환불합니다.', vi:'Không hoàn tiền khi chưa kiểm tra; giao dịch thẻ được hoàn bằng cách hủy thẻ, không phải trả tiền mặt.', my:'မစစ်ဆေးဘဲ ငွေပြန်အမ်း၍ မရပါ။ ကတ်ဖြင့် ရှင်းခဲ့သည်ကို ငွေသားမဟုတ်ဘဲ ကတ်ပယ်ဖျက်၍ ပြန်အမ်းပါ။'}}]},
+    {type:'proc', cat:'pos', act:'refundStart', say:{ko:'문제없죠?', vi:'Không có vấn đề gì chứ?', my:'ပြဿနာ မရှိဘူးနော်။'},
+     task:{ko:'POS에서 [환불]을 눌러 환불을 시작하세요.', vi:'Nhấn [환불] trên POS để bắt đầu hoàn tiền.', my:'POS တွင် [환불] ကို နှိပ်၍ ငွေပြန်အမ်းမှု စတင်ပါ။'},
+     hint:{ko:'POS [환불] 버튼 → 영수증 바코드 스캔 화면', vi:'Nút [환불] trên POS → màn hình quét mã vạch hóa đơn', my:'POS [환불] ခလုတ် → ဘောင်ချာ ဘားကုဒ် စကန် မျက်နှာပြင်'},
+     tip:{ko:'CU POS에서 [환불]을 누르면 영수증 바코드를 스캔하는 화면이 나옵니다.', vi:'Trên POS CU, nhấn [환불] sẽ hiện màn hình quét mã vạch hóa đơn.', my:'CU POS တွင် [환불] ကို နှိပ်လျှင် ဘောင်ချာ ဘားကုဒ် စကန်သည့် မျက်နှာပြင် ပေါ်ပါသည်။'}},
+    {type:'proc', cat:'pos', act:'receiptScan',
+     task:{ko:'손님이 가져온 영수증의 바코드를 스캔하세요.', vi:'Quét mã vạch trên hóa đơn khách mang đến.', my:'ဧည့်သည် ယူလာသော ဘောင်ချာ၏ ဘားကုဒ်ကို စကန်ပါ။'},
+     hint:{ko:'계산대 위 영수증을 누르세요.', vi:'Nhấn vào hóa đơn trên quầy.', my:'ကောင်တာပေါ်ရှိ ဘောင်ချာကို နှိပ်ပါ။'},
+     tip:{ko:'영수증 바코드를 스캔하면 해당 거래 내역이 조회됩니다. 영수증이 없으면 환불이 어렵습니다.', vi:'Quét mã vạch hóa đơn để tra cứu giao dịch đó. Không có hóa đơn thì khó hoàn tiền.', my:'ဘောင်ချာ ဘားကုဒ်ကို စကန်လျှင် ထိုငွေရှင်းမှု အသေးစိတ်ကို ရှာတွေ့ပါသည်။ ဘောင်ချာ မရှိပါက ငွေပြန်အမ်းရန် ခက်ပါသည်။'}},
+    {type:'choice', cat:'svc', say:{ko:'(영수증에 카드 결제라고 되어 있다)', vi:'(Trên hóa đơn ghi thanh toán bằng thẻ)', my:'(ဘောင်ချာတွင် ကတ်ဖြင့် ငွေရှင်းထားကြောင်း ပါသည်)'},
+     task:{ko:'카드로 결제한 거래입니다. 손님에게 어떻게 안내할까요?', vi:'Đây là giao dịch thanh toán bằng thẻ. Bạn hướng dẫn khách thế nào?', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့သော ငွေရှင်းမှု ဖြစ်ပါသည်။ ဧည့်သည်ကို မည်သို့ ပြောမလဲ။'},
+     options:[{say:true, ko:'카드로 결제하셨으니, 결제하셨던 카드를 단말기에 직접 꽂아 주시겠어요?', vi:'Vì anh/chị đã thanh toán bằng thẻ, anh/chị vui lòng tự cắm thẻ đã dùng vào máy được không ạ?', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့၍ ငွေရှင်းခဲ့သော ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုးပေးပါမလား။', ok:true,
+        tip:{ko:'카드 결제 건을 환불할 때는 결제 당시 사용한 카드가 필요합니다. 손님이 단말기에 직접 꽂도록 부드럽게 안내합니다.', vi:'Khi hoàn tiền giao dịch thẻ, cần đúng thẻ đã dùng để thanh toán. Nhẹ nhàng hướng dẫn khách tự cắm thẻ vào máy.', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့သည်ကို ငွေပြန်အမ်းရာတွင် ငွေရှင်းစဉ် သုံးခဲ့သော ကတ် လိုအပ်ပါသည်။ ဧည့်သည်က စက်ထဲ ကိုယ်တိုင် ထိုးရန် ညင်သာစွာ ပြောပါ။'}},
+       {ko:'(카드를 손님에게서 받아 직원이 직접 꽂는다)', vi:'(Nhân viên nhận thẻ từ khách và tự cắm)', my:'(ဧည့်သည်ထံမှ ကတ်ကို ယူ၍ ဝန်ထမ်းက ကိုယ်တိုင် ထိုးသည်)', tip:{ko:'카드는 손님이 단말기에 직접 꽂도록 안내합니다. 직원이 카드를 받아 처리하지 않습니다.', vi:'Hướng dẫn khách tự cắm thẻ vào máy. Nhân viên không nhận thẻ để tự cắm.', my:'ကတ်ကို ဧည့်သည်က စက်ထဲ ကိုယ်တိုင် ထိုးရန် ပြောပါ။ ဝန်ထမ်းက ကတ်ကို ယူ၍ မလုပ်ပါ။'}},
+       {ko:'카드 말고 현금으로 돌려드릴게요.', vi:'Tôi sẽ trả lại bằng tiền mặt thay vì thẻ.', my:'ကတ်အစား ငွေသားဖြင့် ပြန်ပေးပါမယ်။', tip:{ko:'환불은 원래 결제한 수단으로 처리합니다. 카드 결제 건은 같은 카드로 취소합니다.', vi:'Hoàn tiền theo phương thức đã thanh toán ban đầu. Giao dịch thẻ được hủy bằng chính thẻ đó.', my:'ငွေပြန်အမ်းခြင်းကို မူလ ငွေရှင်းခဲ့သော နည်းလမ်းအတိုင်း လုပ်ပါသည်။ ကတ်ဖြင့် ရှင်းခဲ့သည်ကို ထိုကတ်ဖြင့် ပယ်ဖျက်ပါ။'}}]},
+    {type:'proc', cat:'pos', act:'cardInsert', items:['banana','receipt','card'],
+     task:{ko:'손님이 결제했던 카드를 단말기에 직접 꽂도록 기다린 뒤, 카드가 꽂혔는지 확인하세요.', vi:'Chờ khách tự cắm thẻ đã dùng vào máy, rồi kiểm tra thẻ đã được cắm chưa.', my:'ဧည့်သည်က ငွေရှင်းခဲ့သော ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုးသည်အထိ စောင့်ပြီး ကတ်ထိုးပြီးကြောင်း စစ်ပါ။'},
+     hint:{ko:'계산대 위 카드를 누르면 손님이 단말기에 꽂은 것으로 처리됩니다.', vi:'Nhấn vào thẻ trên quầy để tính là khách đã cắm thẻ vào máy.', my:'ကောင်တာပေါ်ရှိ ကတ်ကို နှိပ်ပါက ဧည့်သည် စက်ထဲ ထိုးပြီးသည်ဟု သတ်မှတ်ပါသည်။'},
+     tip:{ko:'카드 환불은 결제에 사용했던 카드를 카드 단말기에 꽂은 상태에서 진행합니다.', vi:'Hoàn tiền thẻ được thực hiện khi thẻ đã dùng thanh toán đang cắm trong máy đọc thẻ.', my:'ကတ်ငွေပြန်အမ်းမှုကို ငွေရှင်းရာတွင် သုံးခဲ့သော ကတ်ကို ကတ်စက်တွင် ထိုးထားသည့် အခြေအနေတွင် လုပ်ဆောင်ပါသည်။'}},
+    {type:'proc', cat:'pos', act:'refundAll',
+     task:{ko:'[전체 환불]로 카드 취소를 완료하세요.', vi:'Hoàn tất hủy thẻ bằng [전체 환불].', my:'[전체 환불] ဖြင့် ကတ်ပယ်ဖျက်မှုကို ပြီးစီးအောင် လုပ်ပါ။'},
+     hint:{ko:'POS [환불] 버튼 → 환불 여부 확인 → [전체 환불]', vi:'Nút [환불] trên POS → xác nhận hoàn tiền → [전체 환불]', my:'POS [환불] ခလုတ် → ငွေပြန်အမ်းမှု အတည်ပြု → [전체 환불]'},
+     tip:{ko:'카드 환불은 환불 여부를 확인한 뒤 [전체 환불]을 선택하면 취소됩니다. 카드 취소 승인 문자는 2~3분 뒤에 올 수 있습니다.', vi:'Hoàn tiền thẻ: xác nhận hoàn tiền rồi chọn [전체 환불] để hủy. Tin nhắn xác nhận hủy thẻ có thể đến sau 2~3 phút.', my:'ကတ်ငွေပြန်အမ်းမှုတွင် ငွေပြန်အမ်းမည်ကို အတည်ပြုပြီး [전체 환불] ကို ရွေးလျှင် ပယ်ဖျက်ပါသည်။ ကတ်ပယ်ဖျက်မှု အတည်ပြု စာတိုသည် ၂~၃ မိနစ်အကြာတွင် ရောက်နိုင်ပါသည်။'}},
+    {type:'choice', cat:'svc', say:{ko:'(취소가 끝났지만 손님이 단말기에 꽂은 카드를 빼지 않고 있다)', vi:'(Đã hủy xong nhưng khách chưa rút thẻ khỏi máy)', my:'(ပယ်ဖျက်ပြီးသော်လည်း ဧည့်သည်က စက်ထဲမှ ကတ်ကို မထုတ်သေးပါ)'},
+     task:{ko:'카드 취소가 끝났습니다. 카드가 단말기에 꽂혀 있습니다. 어떻게 안내할까요?', vi:'Đã hủy thẻ xong. Thẻ vẫn đang cắm trong máy. Bạn nhắc khách thế nào?', my:'ကတ်ပယ်ဖျက်မှု ပြီးပါပြီ။ ကတ်သည် စက်ထဲတွင် ရှိနေပါသည်။ မည်သို့ ပြောမလဲ။'},
+     options:[
+       {say:true, ko:'취소 완료되셨습니다. 카드 챙겨 가세요!', vi:'Đã hủy xong. Anh/chị nhớ lấy thẻ nhé!', my:'ပယ်ဖျက်ပြီးပါပြီ။ ကတ် ယူသွားပါ။', ok:true,
+        tip:{ko:'카드 취소가 끝나면 카드를 두고 가지 않도록 카드가 꽂힌 곳을 가리키며 안내합니다.', vi:'Sau khi hủy thẻ, chỉ vào chỗ cắm thẻ để nhắc khách không bỏ quên thẻ.', my:'ကတ်ပယ်ဖျက်ပြီးလျှင် ကတ်မေ့မကျန်စေရန် ကတ်ထိုးထားသည့်နေရာကို လက်ညှိုးထိုး၍ ပြောပါ။'}},
+       {ko:'(말없이 다음 손님을 기다린다)', vi:'(Im lặng chờ khách tiếp theo)', my:'(စကားမပြောဘဲ နောက်ဧည့်သည်ကို စောင့်သည်)', tip:{ko:'카드를 두고 가시는 분이 많습니다. 카드가 꽂힌 곳을 가리키며 카드를 챙기도록 안내하세요.', vi:'Nhiều khách quên thẻ. Hãy chỉ vào chỗ cắm thẻ và nhắc khách lấy thẻ.', my:'ကတ်မေ့ထားတဲ့ ဧည့်သည်ပါတယ်။ ကတ်ထိုးထားသည့်နေရာကို လက်ညှိုးထိုး၍ ကတ်ယူရန် ပြောပါ။'}}]},
+    {type:'choice', cat:'svc', expr:'back', say:{"ko":"(손님이 뒤돌아서 나간다)","vi":"(Khách quay lưng đi ra)","my":"(ဧည့်သည် ကျောခိုင်း၍ ထွက်သွားသည်)"},
      task:{ko:'환불이 끝났습니다. 어떻게 배웅할까요?', vi:'Đã hoàn tiền xong. Bạn chào tạm biệt thế nào?', my:'ငွေပြန်အမ်းပြီးပါပြီ။ မည်သို့ နှုတ်ဆက်မလဲ။'},
      options:[SAY.bye, SAY.byeNone]}
+  ]},
+
+{ id:11, look:'normal',
+  title:{ko:'키핑하기 — 키핑쿠폰 발급', vi:'Giữ hàng — phát phiếu giữ hàng (키핑쿠폰)', my:'သိမ်းဆည်းခြင်း — သိမ်းဆည်းကူပွန် ထုတ်ပေးခြင်း'},
+  desc:{ko:'1+1 증정품을 나중에 받겠다는 손님 → 상품 스캔 → [키핑 발급] → 포켓CU 바코드 스캔 → 키핑 수량 확인 → 결제 → 쿠폰 발급 안내', vi:'Khách muốn nhận hàng tặng 1+1 sau → quét hàng → [키핑 발급] → quét mã vạch Pocket CU → xác nhận số lượng giữ → thanh toán → báo đã phát phiếu', my:'1+1 လက်ဆောင်ကို နောက်မှ ယူမည့် ဧည့်သည် → ပစ္စည်း စကန် → [키핑 발급] → Pocket CU ဘားကုဒ် စကန် → သိမ်းဆည်းအရေအတွက် စစ် → ငွေရှင်း → ကူပွန် ထုတ်ပြီးကြောင်း ပြော'},
+  review:{ko:'키핑은 1+1/2+1 행사 상품의 증정품을 포켓CU 키핑쿠폰으로 보관하는 서비스입니다. 행사 상품을 스캔한 뒤 [키핑 발급] → 손님 포켓CU 원바코드 스캔 → 키핑 수량 확인 → 결제 순서로 진행하고, 포켓CU 키핑 보관함에 쿠폰이 들어갔는지 확인하도록 안내합니다.', vi:'Giữ hàng là dịch vụ lưu hàng tặng của sản phẩm khuyến mãi 1+1/2+1 thành phiếu giữ hàng trong Pocket CU. Sau khi quét hàng khuyến mãi: [키핑 발급] → quét mã vạch Pocket CU của khách → xác nhận số lượng giữ → thanh toán, rồi nhắc khách kiểm tra phiếu trong Kho giữ hàng Pocket CU.', my:'သိမ်းဆည်းခြင်းသည် 1+1/2+1 ပရိုမိုးရှင်း ပစ္စည်း၏ လက်ဆောင်ကို Pocket CU သိမ်းဆည်းကူပွန်ဖြင့် သိမ်းထားပေးသော ဝန်ဆောင်မှု ဖြစ်ပါသည်။ ပရိုမိုးရှင်း ပစ္စည်းကို စကန်ပြီးနောက် [키핑 발급] → ဧည့်သည်၏ Pocket CU ဘားကုဒ် စကန် → သိမ်းဆည်းအရေအတွက် စစ် → ငွေရှင်း အစဉ်အတိုင်း လုပ်ပြီး Pocket CU သိမ်းဆည်းသေတ္တာတွင် ကူပွန် ရှိမရှိ စစ်ရန် ပြောပါ။'},
+  steps:[
+    {type:'scan', cat:'pos', items:['cola'], need:['cola'], say:{ko:'이 콜라 하나만요. 봉투는 필요 없어요.', vi:'Một lon coca này thôi. Không cần túi.', my:'ဒီကိုလာ တစ်ခုပဲ။ အိတ် မလိုပါ။'},
+     task:{ko:'손님이 가져온 콜라(1+1 행사)를 스캔하세요.', vi:'Quét lon coca (khuyến mãi 1+1) khách mang đến.', my:'ဧည့်သည် ယူလာသော ကိုလာ (1+1 ပရိုမိုးရှင်း) ကို စကန်ပါ။'},
+     tip:{ko:'행사 상품은 스캔하면 POS에 1+1 표시가 붙습니다. 키핑은 1+1/2+1 행사 상품의 증정품에 사용할 수 있습니다.', vi:'Khi quét hàng khuyến mãi, POS hiện dấu 1+1. Giữ hàng dùng cho hàng tặng của sản phẩm 1+1/2+1.', my:'ပရိုမိုးရှင်း ပစ္စည်းကို စကန်လျှင် POS တွင် 1+1 အမှတ်အသား ပေါ်ပါသည်။ သိမ်းဆည်းခြင်းကို 1+1/2+1 ပရိုမိုးရှင်း ပစ္စည်း၏ လက်ဆောင်အတွက် သုံးနိုင်ပါသည်။'}},
+    {type:'choice', cat:'svc', say:{ko:'하나 더 받기엔 짐이 돼서, 하나는 나중에 받으려고요. 키핑 되나요?', vi:'Lấy thêm một lon thì vướng, nên tôi muốn nhận một lon sau. Có giữ hàng được không?', my:'နောက်တစ်ခု ယူရင် လေးလို့ တစ်ခုကို နောက်မှ ယူချင်လို့ပါ။ သိမ်းထားပေးလို့ ရလား။'},
+     task:{ko:'손님이 증정품을 나중에 받고 싶어 합니다. 어떻게 안내할까요?', vi:'Khách muốn nhận hàng tặng sau. Bạn nói thế nào?', my:'ဧည့်သည် လက်ဆောင်ကို နောက်မှ ယူလိုပါသည်။ မည်သို့ ပြောမလဲ။'},
+     options:[
+       {say:true, ko:'네, 키핑해 드리겠습니다. 포켓CU 바코드를 보여 주시겠어요?', vi:'Vâng, tôi sẽ giữ hàng cho anh/chị. Anh/chị cho xem mã vạch Pocket CU được không ạ?', my:'ဟုတ်ကဲ့၊ သိမ်းပေးပါမယ်။ Pocket CU ဘားကုဒ် ပြပေးပါမလား။', ok:true,
+        tip:{ko:'키핑은 포켓CU 앱의 결제/적립 바코드(원바코드)로 발급합니다. 앱이 없으면 휴대폰 번호로 발급할 수도 있습니다.', vi:'Phiếu giữ hàng được phát bằng mã vạch thanh toán/tích điểm (One Barcode) trên app Pocket CU. Nếu không có app, có thể phát bằng số điện thoại.', my:'သိမ်းဆည်းကူပွန်ကို Pocket CU အက်ပ်၏ ငွေရှင်း/ပွိုင့် ဘားကုဒ်ဖြင့် ထုတ်ပေးပါသည်။ အက်ပ် မရှိပါက ဖုန်းနံပါတ်ဖြင့်လည်း ထုတ်ပေးနိုင်ပါသည်။'}},
+       {ko:'(안내 없이 1개 가격만 계산한다)', vi:'(Không hướng dẫn, chỉ tính giá 1 lon)', my:'(မပြောဘဲ ၁ ခုဈေးသာ တွက်သည်)', tip:{ko:'손님이 키핑을 원하면 증정품을 키핑쿠폰으로 발급해 나중에 받을 수 있게 처리합니다.', vi:'Nếu khách muốn giữ hàng, hãy phát phiếu giữ hàng cho hàng tặng để khách nhận sau.', my:'ဧည့်သည် သိမ်းဆည်းလိုပါက လက်ဆောင်ကို သိမ်းဆည်းကူပွန်ဖြင့် ထုတ်ပေး၍ နောက်မှ ယူနိုင်အောင် လုပ်ပါ။'}},
+       {ko:'남은 상품은 매장에 맡겨 두시면 돼요.', vi:'Anh cứ để hàng còn lại ở cửa hàng.', my:'ကျန်တဲ့ ပစ္စည်းကို ဆိုင်မှာ ထားခဲ့လို့ ရတယ်။', tip:{ko:'CU 키핑은 실물 상품을 매장에 맡기는 것이 아니라 포켓CU 키핑쿠폰으로 발급합니다.', vi:'Giữ hàng ở CU không phải gửi hàng thật tại cửa hàng, mà phát phiếu giữ hàng trong Pocket CU.', my:'CU သိမ်းဆည်းခြင်းသည် ပစ္စည်းအစစ်ကို ဆိုင်တွင် အပ်ထားခြင်း မဟုတ်ဘဲ Pocket CU သိမ်းဆည်းကူပွန်ဖြင့် ထုတ်ပေးခြင်း ဖြစ်ပါသည်။'}}]},
+    {type:'proc', cat:'pos', act:'keepIssue', items:['cola','pocket'],
+     task:{ko:'[키핑 발급]을 누른 뒤 손님 휴대폰의 포켓CU 바코드를 스캔하세요.', vi:'Nhấn [키핑 발급], rồi quét mã vạch Pocket CU trên điện thoại khách.', my:'[키핑 발급] ကို နှိပ်ပြီး ဧည့်သည် ဖုန်းရှိ Pocket CU ဘားကုဒ်ကို စကန်ပါ။'},
+     hint:{ko:'POS [키핑 발급] → 계산대 위 포켓CU 바코드 누르기', vi:'POS [키핑 발급] → nhấn mã vạch Pocket CU trên quầy', my:'POS [키핑 발급] → ကောင်တာပေါ်ရှိ Pocket CU ဘားကုဒ်ကို နှိပ်'},
+     tip:{ko:'키핑 발급 순서: 행사 상품 스캔 → POS [키핑 발급] → 손님 휴대폰의 포켓CU 원바코드 스캔 → 키핑 수량 확인.', vi:'Thứ tự phát phiếu giữ hàng: quét hàng khuyến mãi → POS [키핑 발급] → quét One Barcode Pocket CU trên điện thoại khách → xác nhận số lượng giữ.', my:'သိမ်းဆည်းကူပွန် ထုတ်ပုံ: ပရိုမိုးရှင်း ပစ္စည်း စကန် → POS [키핑 발급] → ဧည့်သည် ဖုန်းရှိ Pocket CU ဘားကုဒ် စကန် → သိမ်းဆည်းအရေအတွက် စစ်။'}},
+    {type:'proc', cat:'pos', act:'keepConfirm',
+     task:{ko:'키핑 수량(1개)을 확인하고 [확인]을 누르세요.', vi:'Kiểm tra số lượng giữ (1) và nhấn [확인].', my:'သိမ်းဆည်းအရေအတွက် (၁ ခု) ကို စစ်၍ [확인] ကို နှိပ်ပါ။'},
+     hint:{ko:'키핑 수량을 1로 맞춘 뒤 [확인]', vi:'Đặt số lượng giữ là 1 rồi nhấn [확인]', my:'သိမ်းဆည်းအရေအတွက်ကို ၁ ခု ထားပြီး [확인]'},
+     tip:{ko:'키핑할 증정품 수량을 확인한 뒤 확인을 누르면 키핑쿠폰이 발급됩니다. 1+1은 1개, 2+1은 최대 2개까지 키핑할 수 있습니다.', vi:'Xác nhận số lượng hàng tặng cần giữ rồi nhấn xác nhận để phát phiếu. 1+1 giữ được 1, 2+1 giữ tối đa 2.', my:'သိမ်းဆည်းမည့် လက်ဆောင် အရေအတွက်ကို စစ်ပြီး အတည်ပြုကို နှိပ်လျှင် သိမ်းဆည်းကူပွန် ထုတ်ပေးပါသည်။ 1+1 သည် ၁ ခု၊ 2+1 သည် အများဆုံး ၂ ခုအထိ သိမ်းနိုင်ပါသည်။'}},
+    Object.assign(sayTotal(2200), {say:{ko:'카드로 할게요.', vi:'Tôi trả bằng thẻ.', my:'ကတ်နဲ့ ရှင်းမယ်။'}}),
+    {type:'pay', cat:'pos', method:'card', say:{ko:'(카드를 꺼낸다)', vi:'(Lấy thẻ ra)', my:'(ကတ်ကို ထုတ်သည်)'},
+     task:{ko:'키핑한 증정품을 포함해 1+1 가격으로 카드 결제를 진행하세요. (손님이 단말기에 직접 꽂기)', vi:'Thanh toán thẻ theo giá 1+1, bao gồm hàng tặng đã giữ. (Khách tự cắm thẻ)', my:'သိမ်းဆည်းထားသော လက်ဆောင် အပါအဝင် 1+1 ဈေးဖြင့် ကတ်ငွေရှင်းပါ။ (ဧည့်သည် ကိုယ်တိုင်ထိုး)'},
+     hint:{ko:'[결제] → 카드', vi:'[결제] → Thẻ', my:'[결제] → ကတ်'},
+     tip:{ko:'키핑해도 행사 가격은 그대로 적용됩니다. 1+1이면 2개 값 중 1개 금액을 결제합니다.', vi:'Dù giữ hàng, giá khuyến mãi vẫn được áp dụng. Với 1+1, khách trả tiền 1 trong 2 món.', my:'သိမ်းဆည်းသော်လည်း ပရိုမိုးရှင်းဈေး အတိုင်း သက်ရောက်ပါသည်။ 1+1 ဆိုလျှင် ၂ ခုအနက် ၁ ခုဈေးကို ရှင်းပါသည်။'}},
+    {type:'choice', cat:'svc', say:{ko:'(결제가 끝났다)', vi:'(Đã thanh toán xong)', my:'(ငွေရှင်းပြီးပါပြီ)'},
+     task:{ko:'키핑쿠폰이 발급되었습니다. 손님에게 어떻게 안내할까요?', vi:'Đã phát phiếu giữ hàng. Bạn báo khách thế nào?', my:'သိမ်းဆည်းကူပွန် ထုတ်ပြီးပါပြီ။ ဧည့်သည်ကို မည်သို့ ပြောမလဲ။'},
+     options:[
+       {say:true, ko:'키핑쿠폰 발급해 드렸습니다. 포켓CU 키핑 보관함에서 확인해 주세요.', vi:'Tôi đã phát phiếu giữ hàng. Anh/chị kiểm tra trong Kho giữ hàng của Pocket CU nhé.', my:'သိမ်းဆည်းကူပွန် ထုတ်ပေးပြီးပါပြီ။ Pocket CU သိမ်းဆည်းသေတ္တာတွင် စစ်ကြည့်ပါ။', ok:true,
+        tip:{ko:'발급 후 손님 휴대폰의 포켓CU 키핑 보관함에 쿠폰이 잘 들어갔는지 편하게 확인하도록 안내합니다. 쿠폰은 유효기간이 있습니다.', vi:'Sau khi phát, nhắc khách kiểm tra phiếu đã vào Kho giữ hàng Pocket CU chưa. Phiếu có thời hạn sử dụng.', my:'ထုတ်ပြီးနောက် ဧည့်သည် ဖုန်းရှိ Pocket CU သိမ်းဆည်းသေတ္တာတွင် ကူပွန် ရှိမရှိ စစ်ရန် ပြောပါ။ ကူပွန်တွင် သက်တမ်း ရှိပါသည်။'}},
+       {ko:'(아무 말 없이 상품을 건넨다)', vi:'(Đưa hàng mà không nói gì)', my:'(ဘာမှ မပြောဘဲ ပစ္စည်းကို ပေးသည်)', tip:{ko:'키핑쿠폰이 발급되었는지 손님이 확인할 수 있도록 안내해 주세요.', vi:'Hãy báo để khách kiểm tra phiếu giữ hàng đã được phát hay chưa.', my:'သိမ်းဆည်းကူပွန် ထုတ်ပြီးကြောင်း ဧည့်သည် စစ်နိုင်ရန် ပြောပါ။'}}]},
+    {type:'choice', cat:'svc', say:{ko:'(카드를 챙긴다)', vi:'(Lấy lại thẻ)', my:'(ကတ်ကို ယူသည်)'},
+     task:{ko:'카드 결제 후 안내합니다.', vi:'Nhắc khách sau khi thanh toán thẻ.', my:'ကတ်ငွေရှင်းပြီးနောက် ပြောပါ။'}, options:[SAY.paid, SAY.paidSilent]},
+    {type:'choice', cat:'svc', expr:'back', say:{"ko":"(손님이 뒤돌아서 나간다)","vi":"(Khách quay lưng đi ra)","my":"(ဧည့်သည် ကျောခိုင်း၍ ထွက်သွားသည်)"},
+     task:{ko:'배웅 인사를 합니다.', vi:'Chào tạm biệt khách.', my:'နှုတ်ဆက်ပါ။'}, options:[SAY.bye, SAY.byeNone]}
+  ]},
+
+{ id:12, look:'normal',
+  title:{ko:'키핑쿠폰 사용하기', vi:'Sử dụng phiếu giữ hàng', my:'သိမ်းဆည်းကူပွန် အသုံးပြုခြင်း'},
+  desc:{ko:'키핑쿠폰으로 상품을 찾으러 온 손님 → 해당 상품 먼저 스캔 → 손님 휴대폰의 키핑쿠폰 바코드 스캔 → 0원 처리 → 배웅', vi:'Khách đến nhận hàng bằng phiếu giữ → quét hàng trước → quét mã vạch phiếu giữ trên điện thoại khách → xử lý 0 won → chào tạm biệt', my:'သိမ်းဆည်းကူပွန်ဖြင့် ပစ္စည်းလာယူသော ဧည့်သည် → ပစ္စည်းကို အရင် စကန် → ဧည့်သည် ဖုန်းရှိ သိမ်းဆည်းကူပွန် ဘားကုဒ် စကန် → 0 ဝမ် → နှုတ်ဆက်'},
+  review:{ko:'키핑쿠폰 사용은 해당 상품을 먼저 스캔한 뒤 손님 휴대폰의 키핑쿠폰 바코드를 스캔하면 자동으로 처리됩니다. 상품 금액이 0원이 되는지 확인하세요. 키핑쿠폰으로 받는 상품은 행사 적용이 되지 않습니다.', vi:'Dùng phiếu giữ hàng: quét sản phẩm trước, sau đó quét mã vạch phiếu giữ trên điện thoại khách, hệ thống tự xử lý. Kiểm tra tiền hàng về 0 won. Hàng nhận bằng phiếu giữ không được áp dụng khuyến mãi.', my:'သိမ်းဆည်းကူပွန် သုံးရာတွင် ပစ္စည်းကို အရင် စကန်ပြီး ဧည့်သည် ဖုန်းရှိ သိမ်းဆည်းကူပွန် ဘားကုဒ်ကို စကန်လျှင် အလိုအလျောက် ပြီးပါသည်။ ပစ္စည်းဖိုး 0 ဝမ် ဖြစ်မဖြစ် စစ်ပါ။ သိမ်းဆည်းကူပွန်ဖြင့် ယူသော ပစ္စည်းသည် ပရိုမိုးရှင်း မရပါ။'},
+  steps:[
+    {type:'choice', cat:'svc', items:['cola','kcoupon'], say:{ko:'키핑해 둔 콜라 찾으러 왔어요. (휴대폰을 꺼낸다)', vi:'Tôi đến lấy lon coca đã giữ. (Lấy điện thoại ra)', my:'သိမ်းထားတဲ့ ကိုလာ လာယူတာပါ။ (ဖုန်းကို ထုတ်သည်)'},
+     task:{ko:'키핑쿠폰으로 상품을 찾으러 온 손님입니다. 어떻게 응대할까요?', vi:'Khách đến nhận hàng bằng phiếu giữ. Bạn tiếp thế nào?', my:'သိမ်းဆည်းကူပွန်ဖြင့် ပစ္စည်းလာယူသော ဧည့်သည် ဖြစ်ပါသည်။ မည်သို့ ဧည့်ခံမလဲ။'},
+     options:[
+       {say:true, ko:'네, 키핑쿠폰 확인해 드리겠습니다. 쿠폰 바코드 띄워 주시겠어요?', vi:'Vâng, tôi sẽ kiểm tra phiếu giữ hàng. Anh/chị mở mã vạch phiếu lên giúp tôi nhé?', my:'ဟုတ်ကဲ့၊ သိမ်းဆည်းကူပွန် စစ်ပေးပါမယ်။ ကူပွန် ဘားကုဒ် ဖွင့်ပြပေးပါမလား။', ok:true,
+        tip:{ko:'손님은 포켓CU 앱 결제/적립 화면 아래 키핑쿠폰 목록에서 사용할 쿠폰을 눌러 바코드를 띄웁니다.', vi:'Khách mở danh sách phiếu giữ ở dưới màn hình thanh toán/tích điểm của app Pocket CU, chọn phiếu cần dùng để hiện mã vạch.', my:'ဧည့်သည်သည် Pocket CU အက်ပ် ငွေရှင်း/ပွိုင့် မျက်နှာပြင် အောက်ရှိ သိမ်းဆည်းကူပွန် စာရင်းမှ သုံးမည့် ကူပွန်ကို နှိပ်၍ ဘားကုဒ် ဖွင့်ပြပါသည်။'}},
+       {ko:'키핑한 상품은 돈 내고 다시 사셔야 해요.', vi:'Hàng đã giữ thì phải trả tiền mua lại.', my:'သိမ်းထားတဲ့ ပစ္စည်းကို ပိုက်ဆံပေးပြီး ပြန်ဝယ်ရမယ်။', tip:{ko:'키핑쿠폰은 이미 결제한 증정품을 받는 쿠폰입니다. 다시 결제하지 않도록 쿠폰을 확인해 처리합니다.', vi:'Phiếu giữ hàng dùng để nhận hàng tặng đã thanh toán. Hãy kiểm tra phiếu để khách không phải trả tiền lại.', my:'သိမ်းဆည်းကူပွန်သည် ငွေရှင်းပြီးသား လက်ဆောင်ကို ယူရန် ကူပွန် ဖြစ်ပါသည်။ ထပ်မံ ငွေမရှင်းရစေရန် ကူပွန်ကို စစ်၍ လုပ်ဆောင်ပါ။'}}]},
+    {type:'scan', cat:'pos', need:['cola'], say:{ko:'여기요. (키핑쿠폰 바코드를 띄운다)', vi:'Đây ạ. (Mở mã vạch phiếu giữ hàng)', my:'ဒီမှာပါ။ (သိမ်းဆည်းကူပွန် ဘားကုဒ်ကို ဖွင့်ပြသည်)'},
+     task:{ko:'손님이 찾아가는 콜라를 먼저 스캔하세요.', vi:'Quét lon coca khách nhận trước.', my:'ဧည့်သည် ယူမည့် ကိုလာကို အရင် စကန်ပါ။'},
+     hint:{ko:'계산대 위 콜라를 누르세요. 쿠폰 바코드는 상품을 스캔한 뒤에 스캔합니다.', vi:'Nhấn lon coca trên quầy. Mã vạch phiếu được quét sau khi quét hàng.', my:'ကောင်တာပေါ်ရှိ ကိုလာကို နှိပ်ပါ။ ကူပွန် ဘားကုဒ်ကို ပစ္စည်း စကန်ပြီးမှ စကန်ပါ။'},
+     tip:{ko:'키핑쿠폰 사용 순서: 키핑한 상품을 먼저 스캔 → 손님 휴대폰의 키핑쿠폰 바코드 스캔 → 자동 완료.', vi:'Thứ tự dùng phiếu giữ: quét hàng đã giữ trước → quét mã vạch phiếu giữ trên điện thoại khách → tự hoàn tất.', my:'သိမ်းဆည်းကူပွန် သုံးပုံ: သိမ်းထားသော ပစ္စည်းကို အရင် စကန် → ဧည့်သည် ဖုန်းရှိ သိမ်းဆည်းကူပွန် ဘားကုဒ် စကန် → အလိုအလျောက် ပြီး။'}},
+    {type:'proc', cat:'pos', act:'couponScan',
+     task:{ko:'손님 휴대폰의 키핑쿠폰 바코드를 스캔하세요.', vi:'Quét mã vạch phiếu giữ hàng trên điện thoại khách.', my:'ဧည့်သည် ဖုန်းရှိ သိမ်းဆည်းကူပွန် ဘားကုဒ်ကို စကန်ပါ။'},
+     hint:{ko:'계산대 위 키핑쿠폰 바코드를 누르거나 POS [쿠폰/바코드]를 누르세요.', vi:'Nhấn mã vạch phiếu giữ trên quầy hoặc nhấn POS [쿠폰/바코드].', my:'ကောင်တာပေါ်ရှိ သိမ်းဆည်းကူပွန် ဘားကုဒ်ကို နှိပ်ပါ သို့မဟုတ် POS [쿠폰/바코드] ကို နှိပ်ပါ။'},
+     tip:{ko:'상품을 먼저 스캔한 뒤 키핑쿠폰 바코드를 스캔하면 자동으로 완료되고, 해당 상품은 0원 처리됩니다.', vi:'Sau khi quét hàng, quét mã vạch phiếu giữ thì tự hoàn tất và món đó được tính 0 won.', my:'ပစ္စည်းကို အရင် စကန်ပြီး သိမ်းဆည်းကူပွန် ဘားကုဒ်ကို စကန်လျှင် အလိုအလျောက် ပြီး၍ ထိုပစ္စည်းသည် 0 ဝမ် ဖြစ်ပါသည်။'}},
+    {type:'choice', cat:'svc', say:{ko:'(처리 결과를 기다린다)', vi:'(Chờ kết quả xử lý)', my:'(လုပ်ဆောင်မှု ရလဒ်ကို စောင့်သည်)'},
+     task:{ko:'키핑쿠폰이 적용되어 합계가 0원입니다. 손님에게 뭐라고 말할까요?', vi:'Đã áp dụng phiếu giữ hàng, tổng tiền là 0 won. Bạn nói gì với khách?', my:'သိမ်းဆည်းကူပွန် သက်ရောက်၍ စုစုပေါင်း 0 ဝမ် ဖြစ်ပါသည်။ ဧည့်သည်ကို ဘာပြောမလဲ။'},
+     options:[
+       {say:true, ko:'키핑쿠폰 사용되셨습니다. 결제하실 금액은 없습니다.', vi:'Đã sử dụng phiếu giữ hàng. Anh/chị không phải thanh toán thêm.', my:'သိမ်းဆည်းကူပွန် သုံးပြီးပါပြီ။ ရှင်းစရာ မရှိပါ။', ok:true,
+        tip:{ko:'쿠폰 적용 후 합계가 0원인지 확인하고 손님에게 알려 드립니다.', vi:'Sau khi áp dụng phiếu, kiểm tra tổng tiền là 0 won và báo cho khách.', my:'ကူပွန် သုံးပြီးနောက် စုစုပေါင်း 0 ဝမ် ဖြစ်မဖြစ် စစ်၍ ဧည့်သည်ကို ပြောပါ။'}},
+       {say:true, ko:'2,200원입니다.', vi:'2.200 won ạ.', my:'2,200 ဝမ်ပါ။', tip:{ko:'키핑쿠폰으로 받는 상품은 이미 결제된 상품이므로 0원입니다. 다시 결제받지 마세요.', vi:'Hàng nhận bằng phiếu giữ đã được thanh toán nên là 0 won. Đừng thu tiền lại.', my:'သိမ်းဆည်းကူပွန်ဖြင့် ယူသော ပစ္စည်းသည် ငွေရှင်းပြီးသား ဖြစ်၍ 0 ဝမ် ဖြစ်ပါသည်။ ထပ်မံ ငွေမယူပါနှင့်။'}}]},
+    {type:'choice', cat:'svc', expr:'back', say:{"ko":"(손님이 뒤돌아서 나간다)","vi":"(Khách quay lưng đi ra)","my":"(ဧည့်သည် ကျောခိုင်း၍ ထွက်သွားသည်)"},
+     task:{ko:'배웅 인사를 합니다.', vi:'Chào tạm biệt khách.', my:'နှုတ်ဆက်ပါ။'}, options:[SAY.bye, SAY.byeNone]}
+  ]},
+
+{ id:13, look:'normal',
+  title:{ko:'교통카드 & 하이패스 충전', vi:'Nạp thẻ giao thông & Hi-pass', my:'ယာဉ်ကတ်နှင့် Hi-pass ငွေဖြည့်ခြင်း'},
+  desc:{ko:'충전 요청 → 현금 전용 안내 → 충전 패드에 카드 올려두고 떼지 않기 안내 → 충전 금액 → 받은 현금·거스름돈 복창 → 카드·영수증 확인 → 배웅', vi:'Yêu cầu nạp → báo chỉ nhận tiền mặt → hướng dẫn đặt thẻ lên bộ nạp và không nhấc ra → số tiền nạp → nói lại tiền nhận, tiền thối → kiểm tra thẻ, hóa đơn → chào tạm biệt', my:'ငွေဖြည့်ရန် တောင်း → ငွေသားသာ ရကြောင်း ပြော → ငွေဖြည့်စက်ပေါ် ကတ်တင်၍ မယူရန် ပြော → ဖြည့်ငွေ → လက်ခံငွေ၊ ပြန်အမ်းငွေ ထပ်ပြော → ကတ်၊ ဘောင်ချာ စစ် → နှုတ်ဆက်'},
+  review:{ko:'교통카드·하이패스 충전은 현금으로만 가능하고 카드 결제는 안 됩니다. 카드를 충전 패드(단말기) 위에 올려 두고 완료될 때까지 떼지 않도록 부드럽게 안내합니다. 받은 현금과 거스름돈을 소리 내어 말하고, 완료 후 카드와 영수증을 확인하도록 안내합니다.', vi:'Nạp thẻ giao thông và Hi-pass chỉ nhận tiền mặt, không thanh toán bằng thẻ. Nhẹ nhàng hướng dẫn khách đặt thẻ lên bộ nạp và không nhấc ra cho đến khi xong. Nói to tiền nhận và tiền thối, sau khi xong nhắc khách kiểm tra thẻ và hóa đơn.', my:'ယာဉ်ကတ်နှင့် Hi-pass ငွေဖြည့်ခြင်းသည် ငွေသားဖြင့်သာ ရပြီး ကတ်ဖြင့် မရပါ။ ကတ်ကို ငွေဖြည့်စက်ပေါ် တင်ထား၍ ပြီးသည်အထိ မယူရန် ညင်သာစွာ ပြောပါ။ လက်ခံငွေနှင့် ပြန်အမ်းငွေကို အသံထွက် ပြောပြီး ပြီးလျှင် ကတ်နှင့် ဘောင်ချာကို စစ်ရန် ပြောပါ။'},
+  steps:[
+    {type:'choice', cat:'svc', items:['transit'], say:{ko:'교통카드 10,000원 충전해 주세요. (교통카드를 내민다)', vi:'Nạp 10.000 won vào thẻ giao thông giúp tôi. (Đưa thẻ giao thông)', my:'ယာဉ်ကတ် 10,000 ဝမ် ဖြည့်ပေးပါ။ (ယာဉ်ကတ်ကို ပေးသည်)'},
+     task:{ko:'교통카드 충전을 요청했습니다. 결제 방법을 어떻게 안내할까요?', vi:'Khách yêu cầu nạp thẻ giao thông. Bạn báo cách thanh toán thế nào?', my:'ယာဉ်ကတ် ငွေဖြည့်ရန် တောင်းပါသည်။ ငွေရှင်းနည်းကို မည်သို့ ပြောမလဲ။'},
+     options:[
+       {say:true, ko:'교통카드 충전은 현금으로만 가능합니다.', vi:'Nạp thẻ giao thông chỉ nhận tiền mặt thôi ạ.', my:'ယာဉ်ကတ် ငွေဖြည့်ခြင်းသည် ငွေသားဖြင့်သာ ရပါသည်။', ok:true,
+        tip:{ko:'교통카드와 하이패스 충전은 현금 전용입니다. 신용·체크카드로는 충전할 수 없습니다.', vi:'Nạp thẻ giao thông và Hi-pass chỉ dùng tiền mặt. Không nạp được bằng thẻ tín dụng hay thẻ ghi nợ.', my:'ယာဉ်ကတ်နှင့် Hi-pass ငွေဖြည့်ခြင်းသည် ငွေသားသာ ဖြစ်ပါသည်။ ခရက်ဒစ်/ဒက်ဘစ် ကတ်ဖြင့် ဖြည့်၍ မရပါ။'}},
+       {ko:'카드로 결제하셔도 됩니다.', vi:'Anh/chị có thể thanh toán bằng thẻ.', my:'ကတ်နဲ့ ရှင်းလို့ ရပါတယ်။', tip:{ko:'충전은 카드 결제가 불가능합니다. 현금으로만 가능하다고 먼저 안내하세요.', vi:'Nạp tiền không thể thanh toán bằng thẻ. Hãy báo trước là chỉ nhận tiền mặt.', my:'ငွေဖြည့်ခြင်းကို ကတ်ဖြင့် ရှင်း၍ မရပါ။ ငွေသားဖြင့်သာ ရကြောင်း အရင် ပြောပါ။'}}]},
+    {type:'choice', cat:'svc', say:{ko:'아, 현금 있어요. (카드를 건넨다)', vi:'À, tôi có tiền mặt. (Đưa thẻ)', my:'ဪ၊ ငွေသား ရှိပါတယ်။ (ကတ်ကို ပေးသည်)'},
+     task:{ko:'충전할 카드를 받았습니다. 어떻게 안내할까요?', vi:'Đã nhận thẻ cần nạp. Bạn hướng dẫn thế nào?', my:'ဖြည့်မည့် ကတ်ကို လက်ခံရရှိပါပြီ။ မည်သို့ ပြောမလဲ။'},
+     options:[
+       {say:true, ko:'카드를 충전 패드 위에 올려 두시고, 충전이 끝날 때까지 떼지 말아 주시겠어요?', vi:'Anh/chị đặt thẻ lên bộ nạp và vui lòng không nhấc ra cho đến khi nạp xong nhé?', my:'ကတ်ကို ငွေဖြည့်စက်ပေါ် တင်ထားပြီး ငွေဖြည့်ပြီးသည်အထိ မယူဘဲ ထားပေးပါမလား။', ok:true,
+        tip:{ko:'교통카드·하이패스 카드는 단말기에 꽂지 않고 충전 패드 위에 올려 둡니다. 충전이 끝나기 전에 떼면 충전이 안 될 수 있습니다.', vi:'Thẻ giao thông và Hi-pass không cắm vào máy mà đặt lên bộ nạp. Nếu nhấc ra trước khi xong, có thể nạp không thành công.', my:'ယာဉ်ကတ်နှင့် Hi-pass ကတ်ကို စက်ထဲ မထိုးဘဲ ငွေဖြည့်စက်ပေါ် တင်ထားပါသည်။ မပြီးမီ ယူလိုက်ပါက ငွေဖြည့်မှု မအောင်မြင်နိုင်ပါ။'}},
+       {ko:'카드를 단말기에 꽂아 주세요.', vi:'Cắm thẻ vào máy giúp tôi.', my:'ကတ်ကို စက်ထဲ ထိုးပေးပါ။', tip:{ko:'하이패스 카드에 IC칩이 있어도 결제처럼 꽂는 것이 아니라 충전 패드 위에 올려 둡니다.', vi:'Dù thẻ Hi-pass có chip IC, không cắm như thanh toán mà đặt lên bộ nạp.', my:'Hi-pass ကတ်တွင် IC ချစ်ပ် ရှိသော်လည်း ငွေရှင်းသလို မထိုးဘဲ ငွေဖြည့်စက်ပေါ် တင်ထားပါသည်။'}}]},
+    {type:'proc', cat:'pos', act:'chargePad',
+     task:{ko:'손님이 교통카드를 충전 패드 위에 올렸는지 확인하세요.', vi:'Kiểm tra khách đã đặt thẻ giao thông lên bộ nạp chưa.', my:'ဧည့်သည် ယာဉ်ကတ်ကို ငွေဖြည့်စက်ပေါ် တင်ထားခြင်း ရှိမရှိ စစ်ပါ။'},
+     hint:{ko:'계산대 위 교통카드를 누르세요.', vi:'Nhấn vào thẻ giao thông trên quầy.', my:'ကောင်တာပေါ်ရှိ ယာဉ်ကတ်ကို နှိပ်ပါ။'},
+     tip:{ko:'카드가 충전 패드 위에 있어야 충전이 진행됩니다.', vi:'Thẻ phải nằm trên bộ nạp thì mới nạp được.', my:'ကတ်သည် ငွေဖြည့်စက်ပေါ်တွင် ရှိမှသာ ငွေဖြည့်နိုင်ပါသည်။'}},
+    {type:'proc', cat:'pos', act:'charge',
+     task:{ko:'POS [교통·하이패스] → [충전]을 누르고 충전 금액 10,000원을 선택하세요.', vi:'Nhấn POS [교통·하이패스] → [충전] và chọn số tiền nạp 10.000 won.', my:'POS [교통·하이패스] → [충전] ကို နှိပ်၍ ဖြည့်ငွေ 10,000 ဝမ်ကို ရွေးပါ။'},
+     hint:{ko:'[교통·하이패스] → [충전] → 10,000원', vi:'[교통·하이패스] → [충전] → 10.000 won', my:'[교통·하이패스] → [충전] → 10,000 ဝမ်'},
+     tip:{ko:'충전 금액은 손님이 요청한 금액과 같은지 확인합니다. 금액을 직접 입력했다면 키보드의 입력 키로 진행합니다.', vi:'Kiểm tra số tiền nạp đúng với số khách yêu cầu. Nếu nhập trực tiếp, dùng phím nhập trên bàn phím.', my:'ဖြည့်ငွေသည် ဧည့်သည် တောင်းသည့် ပမာဏနှင့် တူမတူ စစ်ပါ။ ပမာဏကို ကိုယ်တိုင် ရိုက်ထည့်ပါက ကီးဘုတ်ရှိ ထည့်သွင်းခလုတ်ဖြင့် ဆက်လုပ်ပါ။'}},
+    {type:'choice', cat:'svc', cashShown:true, cashAmt:20000, say:{ko:'(20,000원을 낸다)', vi:'(Đưa 20.000 won)', my:'(20,000 ဝမ် ပေးသည်)'},
+     task:{ko:'손님이 20,000원을 냈습니다. 뭐라고 말할까요?', vi:'Khách đưa 20.000 won. Bạn nói gì?', my:'ဧည့်သည် 20,000 ဝမ် ပေးပါသည်။ ဘာပြောမလဲ။'},
+     options:[amtOpt(20000,'received',true), {ko:'(말없이 현금을 받는다)', vi:'(Nhận tiền mà không nói gì)', my:'(စကားမပြောဘဲ ငွေကို လက်ခံသည်)', tip:{ko:'받은 금액은 "OO,OOO원 받았습니다."라고 꼭 소리 내어 말합니다.', vi:'Nhất định nói to số tiền đã nhận: "OO,OOO원 받았습니다."', my:'လက်ခံငွေကို "OO,OOO원 받았습니다." ဟု မဖြစ်မနေ အသံထွက် ပြောပါ။'}}, amtOpt(10000,'received',false)]},
+    {type:'proc', cat:'pos', act:'chargeCash',
+     task:{ko:'받은 현금 20,000원과 거스름돈 10,000원을 입력하고 충전을 완료하세요.', vi:'Nhập tiền mặt đã nhận 20.000 won và tiền thối 10.000 won, rồi hoàn tất nạp tiền.', my:'လက်ခံငွေ 20,000 ဝမ်နှင့် ပြန်အမ်းငွေ 10,000 ဝမ်ကို ထည့်၍ ငွေဖြည့်မှု ပြီးစီးအောင် လုပ်ပါ။'},
+     hint:{ko:'받은 금액 20,000 → 거스름돈 10,000 → 충전 완료', vi:'Tiền nhận 20.000 → tiền thối 10.000 → hoàn tất nạp', my:'လက်ခံငွေ 20,000 → ပြန်အမ်းငွေ 10,000 → ငွေဖြည့်ပြီး'},
+     tip:{ko:'충전 금액 10,000원을 20,000원으로 내면 거스름돈은 10,000원입니다.', vi:'Nạp 10.000 won, khách đưa 20.000 won thì tiền thối là 10.000 won.', my:'ဖြည့်ငွေ 10,000 ဝမ်ကို 20,000 ဝမ်ဖြင့် ပေးလျှင် ပြန်အမ်းငွေ 10,000 ဝမ် ဖြစ်ပါသည်။'}},
+    {type:'choice', cat:'svc', say:{ko:'(거스름돈을 기다린다)', vi:'(Chờ tiền thối)', my:'(ပြန်အမ်းငွေကို စောင့်သည်)'},
+     task:{ko:'거스름돈을 드리며 뭐라고 말할까요?', vi:'Khi đưa tiền thối, bạn nói gì?', my:'ပြန်အမ်းငွေ ပေးရင်း ဘာပြောမလဲ။'},
+     options:[amtOpt(10000,'change',true), amtOpt(9000,'change',false), {ko:'(말없이 거스름돈을 준다)', vi:'(Đưa tiền thối mà không nói gì)', my:'(စကားမပြောဘဲ ပြန်အမ်းငွေ ပေးသည်)', tip:{ko:'거스름돈은 "거스름돈 O,OOO원입니다."라고 금액을 말하며 건넵니다.', vi:'Khi đưa tiền thối, nói "거스름돈 O,OOO원입니다." kèm số tiền.', my:'ပြန်အမ်းငွေကို "거스름돈 O,OOO원입니다." ဟု ပမာဏ ပြော၍ ပေးပါ။'}}]},
+    {type:'choice', cat:'svc', say:{ko:'다 됐나요?', vi:'Xong chưa?', my:'ပြီးပြီလား။'},
+     task:{ko:'충전이 완료되었습니다. 어떻게 안내할까요?', vi:'Đã nạp xong. Bạn báo khách thế nào?', my:'ငွေဖြည့်ပြီးပါပြီ။ မည်သို့ ပြောမလဲ။'},
+     options:[
+       {say:true, ko:'충전 완료되었습니다. 카드와 영수증 챙겨 가세요.', vi:'Đã nạp xong. Anh/chị nhớ lấy thẻ và hóa đơn nhé.', my:'ငွေဖြည့်ပြီးပါပြီ။ ကတ်နဲ့ ဘောင်ချာ ယူသွားပါ။', ok:true,
+        tip:{ko:'충전이 끝난 뒤 카드를 돌려 드리고, 영수증이나 잔액을 확인하도록 안내합니다.', vi:'Sau khi nạp xong, trả lại thẻ và nhắc khách kiểm tra hóa đơn hoặc số dư.', my:'ငွေဖြည့်ပြီးနောက် ကတ်ကို ပြန်ပေးပြီး ဘောင်ချာ သို့မဟုတ် လက်ကျန်ငွေကို စစ်ရန် ပြောပါ။'}},
+       {ko:'(말없이 카드를 계산대 옆에 둔다)', vi:'(Im lặng đặt thẻ bên cạnh quầy)', my:'(စကားမပြောဘဲ ကတ်ကို ကောင်တာဘေးတွင် ထားသည်)', tip:{ko:'카드는 손님 앞으로 공손히 돌려 드리고, 완료되었음을 알려 주세요.', vi:'Trả thẻ lịch sự trước mặt khách và báo đã hoàn tất.', my:'ကတ်ကို ဧည့်သည်ရှေ့သို့ ယဉ်ကျေးစွာ ပြန်ပေးပြီး ပြီးကြောင်း ပြောပါ။'}}]},
+    {type:'choice', cat:'svc', expr:'back', say:{"ko":"(손님이 뒤돌아서 나간다)","vi":"(Khách quay lưng đi ra)","my":"(ဧည့်သည် ကျောခိုင်း၍ ထွက်သွားသည်)"},
+     task:{ko:'배웅 인사를 합니다.', vi:'Chào tạm biệt khách.', my:'နှုတ်ဆက်ပါ။'}, options:[SAY.bye, SAY.byeNone]}
+  ]},
+
+{ id:14, look:'normal',
+  title:{ko:'담배 교환 (환불 후 재결제)', vi:'Đổi thuốc lá (hoàn tiền rồi thanh toán lại)', my:'ဆေးလိပ် လဲလှယ်ခြင်း (ငွေပြန်အမ်းပြီး ပြန်ငွေရှင်း)'},
+  desc:{ko:'영수증·미개봉 확인 → 기존 결제 [환불] → 영수증 바코드 스캔 → 원래 카드 꽂기 → 전체 환불 → 새 담배 스캔 → 신분증 확인 → 재결제 → 공손히 전달 → 배웅', vi:'Kiểm tra hóa đơn, chưa mở → [환불] giao dịch cũ → quét mã vạch hóa đơn → cắm thẻ gốc → hoàn toàn bộ → quét thuốc lá mới → kiểm tra giấy tờ → thanh toán lại → trao lịch sự → chào tạm biệt', my:'ဘောင်ချာ၊ မဖွင့်ရသေးကြောင်း စစ် → မူလငွေရှင်းမှု [환불] → ဘောင်ချာ ဘားကုဒ် စကန် → မူလကတ် ထိုး → အားလုံး ပြန်အမ်း → ဆေးလိပ်အသစ် စကန် → မှတ်ပုံတင် စစ် → ပြန်ငွေရှင်း → ယဉ်ကျေးစွာ ပေး → နှုတ်ဆက်'},
+  review:{ko:'담배 교환은 영수증과 미개봉·손상 여부를 확인한 뒤, 기존 결제를 환불(취소)하고 새 담배를 다시 결제합니다. 다시 결제할 때도 신분증으로 성인을 확인하고, 담배는 손님 앞으로 공손히 건넵니다.', vi:'Đổi thuốc lá: kiểm tra hóa đơn và tình trạng chưa mở, không hư hỏng, hoàn (hủy) giao dịch cũ rồi thanh toán lại thuốc lá mới. Khi thanh toán lại vẫn kiểm tra giấy tờ xác nhận thành niên, và trao thuốc lá lịch sự trước mặt khách.', my:'ဆေးလိပ် လဲလှယ်ရာတွင် ဘောင်ချာနှင့် မဖွင့်ရသေး၊ မပျက်စီးကြောင်း စစ်ပြီး မူလငွေရှင်းမှုကို ငွေပြန်အမ်း (ပယ်ဖျက်) ပြီး ဆေးလိပ်အသစ်ကို ပြန်ငွေရှင်းပါသည်။ ပြန်ငွေရှင်းချိန်တွင်လည်း မှတ်ပုံတင်ဖြင့် အရွယ်ရောက်ကြောင်း စစ်ပြီး ဆေးလိပ်ကို ဧည့်သည်ရှေ့သို့ ယဉ်ကျေးစွာ ပေးပါ။'},
+  steps:[
+    {type:'choice', cat:'svc', items:['cig','receipt'], say:{ko:'방금 산 담배인데 다른 걸로 바꿔 주세요. (영수증과 미개봉 담배를 내민다)', vi:'Đây là thuốc lá tôi vừa mua, đổi sang loại khác giúp tôi. (Đưa hóa đơn và bao thuốc chưa mở)', my:'အခုပဲ ဝယ်ထားတဲ့ ဆေးလိပ်ပါ၊ အခြားတစ်မျိုးနဲ့ လဲပေးပါ။ (ဘောင်ချာနှင့် မဖွင့်ရသေးသော ဆေးလိပ်ကို ပေးသည်)'},
+     task:{ko:'담배 교환을 요청한 손님입니다. 어떻게 응대할까요?', vi:'Khách yêu cầu đổi thuốc lá. Bạn tiếp thế nào?', my:'ဆေးလိပ် လဲလှယ်ရန် တောင်းသော ဧည့်သည် ဖြစ်ပါသည်။ မည်သို့ ဧည့်ခံမလဲ။'},
+     options:[
+       {say:true, ko:'네, 확인해 드리겠습니다. 영수증과 담배 잠시 봐도 될까요?', vi:'Vâng, tôi sẽ kiểm tra. Cho tôi xem hóa đơn và bao thuốc một chút được không ạ?', my:'ဟုတ်ကဲ့၊ စစ်ဆေးပေးပါမယ်။ ဘောင်ချာနဲ့ ဆေးလိပ်ကို ခဏ ကြည့်လို့ ရမလား။', ok:true,
+        tip:{ko:'교환 요청에도 정중하게 응대하고 영수증과 상품 상태를 먼저 확인합니다.', vi:'Với yêu cầu đổi hàng cũng tiếp lịch sự và kiểm tra hóa đơn cùng tình trạng hàng trước.', my:'လဲလှယ်ရန် တောင်းဆိုမှုကိုလည်း ယဉ်ကျေးစွာ ဧည့်ခံပြီး ဘောင်ချာနှင့် ပစ္စည်းအခြေအနေကို အရင် စစ်ပါ။'}},
+       {ko:'담배는 교환이 안 돼요.', vi:'Thuốc lá không đổi được.', my:'ဆေးလိပ်က လဲလို့ မရဘူး။', tip:{ko:'확인하기 전에 거절하지 말고, 영수증과 미개봉 상태를 먼저 확인하세요.', vi:'Đừng từ chối trước khi kiểm tra; hãy kiểm tra hóa đơn và tình trạng chưa mở trước.', my:'မစစ်ဆေးမီ မငြင်းဘဲ ဘောင်ချာနှင့် မဖွင့်ရသေးကြောင်းကို အရင် စစ်ပါ။'}},
+       {ko:'(확인 없이 새 담배를 그냥 바꿔 준다)', vi:'(Không kiểm tra, đổi thuốc mới luôn)', my:'(မစစ်ဆေးဘဲ ဆေးလိပ်အသစ်ကို ချက်ချင်း လဲပေးသည်)', tip:{ko:'구매 이력(영수증)과 담뱃갑 손상 여부를 확인하지 않고 교환하면 안 됩니다.', vi:'Không được đổi khi chưa kiểm tra lịch sử mua (hóa đơn) và bao thuốc có bị hư hỏng không.', my:'ဝယ်ယူမှု (ဘောင်ချာ) နှင့် ဆေးလိပ်ဘူး ပျက်စီးမှုကို မစစ်ဘဲ မလဲရပါ။'}}]},
+    {type:'choice', cat:'pos', say:{ko:'네, 뜯지 않았어요. 카드로 결제했어요. 저걸로 바꿔 주세요. (진열장의 다른 담배를 가리킨다)', vi:'Vâng, tôi chưa mở. Tôi thanh toán bằng thẻ. Đổi sang loại kia giúp tôi. (Chỉ loại thuốc khác trong tủ)', my:'ဟုတ်ကဲ့၊ မဖွင့်ရသေးပါ။ ကတ်နဲ့ ရှင်းခဲ့ပါတယ်။ ဟိုဟာနဲ့ လဲပေးပါ။ (ပြခန်းရှိ အခြားဆေးလိပ်ကို လက်ညှိုးထိုးပြသည်)'},
+     task:{ko:'교환 조건을 확인합니다. 무엇을 확인해야 할까요?', vi:'Kiểm tra điều kiện đổi hàng. Cần kiểm tra gì?', my:'လဲလှယ်ရန် အခြေအနေကို စစ်ဆေးပါ။ ဘာကို စစ်ရမလဲ။'},
+     options:[
+       {ko:'영수증의 구매 내역·결제 수단(카드)과 담배가 미개봉·손상 없음인지 확인한다', vi:'Kiểm tra chi tiết mua hàng, phương thức thanh toán (thẻ) trên hóa đơn và bao thuốc chưa mở, không hư hỏng', my:'ဘောင်ချာရှိ ဝယ်ယူမှု၊ ငွေရှင်းနည်း (ကတ်) နှင့် ဆေးလိပ် မဖွင့်ရသေး၊ မပျက်စီးကြောင်း စစ်သည်', ok:true,
+        tip:{ko:'담배 교환·반품은 영수증으로 구매 이력을 확인하고 담뱃갑이 미개봉이고 손상되지 않았는지 확인합니다.', vi:'Đổi hoặc trả thuốc lá: kiểm tra lịch sử mua bằng hóa đơn và xem bao thuốc còn nguyên, không hư hỏng.', my:'ဆေးလိပ် လဲလှယ်/ပြန်ပို့ရာတွင် ဘောင်ချာဖြင့် ဝယ်ယူမှုကို စစ်ပြီး ဆေးလိပ်ဘူး မဖွင့်ရသေး၊ မပျက်စီးကြောင်း စစ်ပါ။'}},
+       {ko:'영수증 없이 손님 말만 믿고 진행한다', vi:'Không cần hóa đơn, tin lời khách và làm luôn', my:'ဘောင်ချာ မပါဘဲ ဧည့်သည် စကားကို ယုံ၍ လုပ်သည်', tip:{ko:'영수증이 없으면 구매 이력 확인이 어렵습니다. 영수증을 확인하세요.', vi:'Không có hóa đơn thì khó xác nhận lịch sử mua. Hãy kiểm tra hóa đơn.', my:'ဘောင်ချာ မရှိပါက ဝယ်ယူမှုကို စစ်ရန် ခက်ပါသည်။ ဘောင်ချာကို စစ်ပါ။'}},
+       {ko:'뜯었는지 보지 않고 바로 바꿔 준다', vi:'Không xem đã mở chưa, đổi luôn', my:'ဖွင့်ထားမထား မကြည့်ဘဲ ချက်ချင်း လဲပေးသည်', tip:{ko:'담뱃갑이 개봉되었거나 손상되었으면 교환할 수 없습니다. 상태를 꼭 확인하세요.', vi:'Nếu bao thuốc đã mở hoặc hư hỏng thì không đổi được. Nhất định kiểm tra tình trạng.', my:'ဆေးလိပ်ဘူး ဖွင့်ထား သို့မဟုတ် ပျက်စီးနေပါက လဲ၍ မရပါ။ အခြေအနေကို မဖြစ်မနေ စစ်ပါ။'}}]},
+    {type:'proc', cat:'pos', act:'refundStart',
+     task:{ko:'기존 결제를 취소하기 위해 POS [환불]을 누르세요.', vi:'Nhấn [환불] trên POS để hủy giao dịch cũ.', my:'မူလငွေရှင်းမှုကို ပယ်ဖျက်ရန် POS [환불] ကို နှိပ်ပါ။'},
+     hint:{ko:'POS [환불] → 영수증 바코드 스캔 화면', vi:'POS [환불] → màn hình quét mã vạch hóa đơn', my:'POS [환불] → ဘောင်ချာ ဘားကုဒ် စကန် မျက်နှာပြင်'},
+     tip:{ko:'교환은 기존 결제를 환불(취소)한 뒤 새 상품으로 다시 결제하는 순서로 처리합니다.', vi:'Đổi hàng: hoàn (hủy) giao dịch cũ rồi thanh toán lại sản phẩm mới.', my:'လဲလှယ်ခြင်းကို မူလငွေရှင်းမှုကို ငွေပြန်အမ်း (ပယ်ဖျက်) ပြီး ပစ္စည်းအသစ်ဖြင့် ပြန်ငွေရှင်းသည့် အစဉ်အတိုင်း လုပ်ပါသည်။'}},
+    {type:'proc', cat:'pos', act:'receiptScan',
+     task:{ko:'손님이 가져온 영수증의 바코드를 스캔하세요.', vi:'Quét mã vạch trên hóa đơn khách mang đến.', my:'ဧည့်သည် ယူလာသော ဘောင်ချာ၏ ဘားကုဒ်ကို စကန်ပါ။'},
+     hint:{ko:'계산대 위 영수증을 누르세요.', vi:'Nhấn vào hóa đơn trên quầy.', my:'ကောင်တာပေါ်ရှိ ဘောင်ချာကို နှိပ်ပါ။'},
+     tip:{ko:'영수증 바코드를 스캔하면 원래 거래가 조회됩니다.', vi:'Quét mã vạch hóa đơn để tra cứu giao dịch gốc.', my:'ဘောင်ချာ ဘားကုဒ်ကို စကန်လျှင် မူလငွေရှင်းမှုကို ရှာတွေ့ပါသည်။'}},
+    {type:'choice', cat:'svc', say:{ko:'(기다린다)', vi:'(Chờ)', my:'(စောင့်သည်)'},
+     task:{ko:'카드로 결제한 거래입니다. 손님에게 어떻게 안내할까요?', vi:'Đây là giao dịch thanh toán bằng thẻ. Bạn hướng dẫn khách thế nào?', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့သော ငွေရှင်းမှု ဖြစ်ပါသည်။ ဧည့်သည်ကို မည်သို့ ပြောမလဲ။'},
+     options:[{say:true, ko:'카드로 결제하셨으니, 결제하셨던 카드를 단말기에 직접 꽂아 주시겠어요?', vi:'Vì anh/chị đã thanh toán bằng thẻ, anh/chị vui lòng tự cắm thẻ đã dùng vào máy được không ạ?', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့၍ ငွေရှင်းခဲ့သော ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုးပေးပါမလား။', ok:true,
+        tip:{ko:'카드 결제 건을 환불할 때는 결제 당시 사용한 카드가 필요합니다. 손님이 단말기에 직접 꽂도록 부드럽게 안내합니다.', vi:'Khi hoàn tiền giao dịch thẻ, cần đúng thẻ đã dùng để thanh toán. Nhẹ nhàng hướng dẫn khách tự cắm thẻ vào máy.', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့သည်ကို ငွေပြန်အမ်းရာတွင် ငွေရှင်းစဉ် သုံးခဲ့သော ကတ် လိုအပ်ပါသည်။ ဧည့်သည်က စက်ထဲ ကိုယ်တိုင် ထိုးရန် ညင်သာစွာ ပြောပါ။'}},
+       {ko:'(카드를 손님에게서 받아 직원이 직접 꽂는다)', vi:'(Nhân viên nhận thẻ từ khách và tự cắm)', my:'(ဧည့်သည်ထံမှ ကတ်ကို ယူ၍ ဝန်ထမ်းက ကိုယ်တိုင် ထိုးသည်)', tip:{ko:'카드는 손님이 단말기에 직접 꽂도록 안내합니다. 직원이 카드를 받아 처리하지 않습니다.', vi:'Hướng dẫn khách tự cắm thẻ vào máy. Nhân viên không nhận thẻ để tự cắm.', my:'ကတ်ကို ဧည့်သည်က စက်ထဲ ကိုယ်တိုင် ထိုးရန် ပြောပါ။ ဝန်ထမ်းက ကတ်ကို ယူ၍ မလုပ်ပါ။'}},
+       {ko:'카드 말고 현금으로 돌려드릴게요.', vi:'Tôi sẽ trả lại bằng tiền mặt thay vì thẻ.', my:'ကတ်အစား ငွေသားဖြင့် ပြန်ပေးပါမယ်။', tip:{ko:'환불은 원래 결제한 수단으로 처리합니다. 카드 결제 건은 같은 카드로 취소합니다.', vi:'Hoàn tiền theo phương thức đã thanh toán ban đầu. Giao dịch thẻ được hủy bằng chính thẻ đó.', my:'ငွေပြန်အမ်းခြင်းကို မူလ ငွေရှင်းခဲ့သော နည်းလမ်းအတိုင်း လုပ်ပါသည်။ ကတ်ဖြင့် ရှင်းခဲ့သည်ကို ထိုကတ်ဖြင့် ပယ်ဖျက်ပါ။'}}]},
+    {type:'proc', cat:'pos', act:'cardInsert', items:['cig','receipt','card'],
+     task:{ko:'손님이 결제했던 카드를 단말기에 직접 꽂도록 기다린 뒤, 카드가 꽂혔는지 확인하세요.', vi:'Chờ khách tự cắm thẻ đã dùng vào máy, rồi kiểm tra thẻ đã được cắm chưa.', my:'ဧည့်သည်က ငွေရှင်းခဲ့သော ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုးသည်အထိ စောင့်ပြီး ကတ်ထိုးပြီးကြောင်း စစ်ပါ။'},
+     hint:{ko:'계산대 위 카드를 누르세요.', vi:'Nhấn vào thẻ trên quầy.', my:'ကောင်တာပေါ်ရှိ ကတ်ကို နှိပ်ပါ။'},
+     tip:{ko:'카드 환불은 결제에 사용했던 카드를 카드 단말기에 꽂은 상태에서 진행합니다.', vi:'Hoàn tiền thẻ được thực hiện khi thẻ đã dùng thanh toán đang cắm trong máy đọc thẻ.', my:'ကတ်ငွေပြန်အမ်းမှုကို ငွေရှင်းရာတွင် သုံးခဲ့သော ကတ်ကို ကတ်စက်တွင် ထိုးထားသည့် အခြေအနေတွင် လုပ်ဆောင်ပါသည်။'}},
+    {type:'proc', cat:'pos', act:'refundAll',
+     task:{ko:'[전체 환불]로 기존 카드 결제를 취소하세요.', vi:'Hủy giao dịch thẻ cũ bằng [전체 환불].', my:'[전체 환불] ဖြင့် မူလ ကတ်ငွေရှင်းမှုကို ပယ်ဖျက်ပါ။'},
+     hint:{ko:'POS [환불] → 환불 여부 확인 → [전체 환불]', vi:'POS [환불] → xác nhận hoàn tiền → [전체 환불]', my:'POS [환불] → ငွေပြန်အမ်းမှု အတည်ပြု → [전체 환불]'},
+     tip:{ko:'기존 결제를 취소한 뒤 새 담배로 다시 결제합니다.', vi:'Sau khi hủy giao dịch cũ, thanh toán lại bằng thuốc lá mới.', my:'မူလငွေရှင်းမှုကို ပယ်ဖျက်ပြီးနောက် ဆေးလိပ်အသစ်ဖြင့် ပြန်ငွေရှင်းပါ။'}},
+    {type:'scan', cat:'pos', items:['cig2'], need:['cig2'], resetLines:true, say:{ko:'(손님이 카드를 챙겨 기다린다)', vi:'(Khách lấy lại thẻ và chờ)', my:'(ဧည့်သည် ကတ်ကို ယူ၍ စောင့်သည်)'},
+     task:{ko:'취소가 끝났습니다. 손님이 원하는 새 담배를 스캔하세요.', vi:'Đã hủy xong. Quét bao thuốc lá mới khách muốn.', my:'ပယ်ဖျက်ပြီးပါပြီ။ ဧည့်သည် လိုချင်သော ဆေးလိပ်အသစ်ကို စကန်ပါ။'},
+     tip:{ko:'새 담배도 연령 확인 상품이므로 스캔하면 신분증 확인 안내가 표시됩니다.', vi:'Thuốc lá mới cũng là mặt hàng cần kiểm tra tuổi, khi quét sẽ hiện thông báo kiểm tra giấy tờ.', my:'ဆေးလိပ်အသစ်သည်လည်း အသက်စစ်ရမည့် ပစ္စည်း ဖြစ်၍ စကန်လျှင် မှတ်ပုံတင် စစ်ရန် အသိပေးချက် ပေါ်ပါသည်။'}},
+    {type:'idcheck', cat:'pos', expect:'adult', say:{ko:'(신분증을 건넨다)', vi:'(Đưa giấy tờ tùy thân)', my:'(မှတ်ပုံတင်ကို ပေးသည်)'},
+     task:{ko:'다시 결제하기 전에 [신분증 확인]으로 성인인지 확인하세요.', vi:'Trước khi thanh toán lại, dùng [신분증 확인] để xác nhận là người thành niên.', my:'ပြန်မရှင်းမီ [신분증 확인] ဖြင့် အရွယ်ရောက်သူ ဖြစ်မဖြစ် စစ်ပါ။'},
+     hint:{ko:'POS [신분증 확인] → 생년 확인 → 판별 선택', vi:'POS [신분증 확인] → xem năm sinh → chọn kết quả', my:'POS [신분증 확인] → မွေးနှစ် စစ် → ရလဒ် ရွေး'},
+     tip:{ko:'담배를 다시 판매할 때도 신분증으로 성인인지 확인합니다. '+YEAR+'년 기준 2007년생까지는 성인입니다.', vi:'Khi bán lại thuốc lá cũng kiểm tra giấy tờ xác nhận thành niên. Tính đến năm '+YEAR+', sinh năm 2007 trở về trước là thành niên.', my:'ဆေးလိပ်ကို ပြန်ရောင်းချိန်တွင်လည်း မှတ်ပုံတင်ဖြင့် အရွယ်ရောက်ကြောင်း စစ်ပါသည်။ '+YEAR+' ခုနှစ်အရ 2007 ခုနှစ်အထိ မွေးသူသည် အရွယ်ရောက်သူ ဖြစ်ပါသည်။'},
+     id:{birth:'1992.11.03', issued:'2013.01.15'}},
+    Object.assign(sayTotal(4500), {say:{ko:'카드로 할게요.', vi:'Tôi trả bằng thẻ.', my:'ကတ်နဲ့ ရှင်းမယ်။'}}),
+    {type:'pay', cat:'pos', method:'card', say:{ko:'(카드를 꺼낸다)', vi:'(Lấy thẻ ra)', my:'(ကတ်ကို ထုတ်သည်)'},
+     task:{ko:'새 담배를 카드로 다시 결제하세요. (손님이 단말기에 직접 꽂기)', vi:'Thanh toán lại thuốc lá mới bằng thẻ. (Khách tự cắm thẻ)', my:'ဆေးလိပ်အသစ်ကို ကတ်ဖြင့် ပြန်ငွေရှင်းပါ။ (ဧည့်သည် ကိုယ်တိုင်ထိုး)'},
+     hint:{ko:'[결제] → 카드', vi:'[결제] → Thẻ', my:'[결제] → ကတ်'},
+     tip:{ko:'같은 가격의 담배로 교환하면 재결제 금액은 기존과 같습니다.', vi:'Nếu đổi sang thuốc lá cùng giá, số tiền thanh toán lại bằng như cũ.', my:'ဈေးတူ ဆေးလိပ်နှင့် လဲလျှင် ပြန်ငွေရှင်းပမာဏသည် မူလနှင့် တူပါသည်။'}},
+    {type:'pack', cat:'svc', give:true, say:{ko:'(새 담배를 받는다)', vi:'(Nhận thuốc lá mới)', my:'(ဆေးလိပ်အသစ်ကို လက်ခံသည်)'},
+     task:{ko:'새 담배를 손님에게 어떻게 전달할까요?', vi:'Bạn trao thuốc lá mới cho khách thế nào?', my:'ဆေးလိပ်အသစ်ကို ဧည့်သည်အား မည်သို့ ပေးမလဲ။'},
+     hint:{ko:'아래 버튼 중 하나를 고르세요.', vi:'Chọn một trong các nút bên dưới.', my:'အောက်ပါ ခလုတ်များထဲမှ တစ်ခုကို ရွေးပါ။'},
+     tip:{ko:'담배는 계산대 옆에 툭 던지듯 놓지 말고, 손님 앞으로 공손히 놓거나 손에 직접 건넵니다.', vi:'Không đặt thuốc lá bừa bên cạnh quầy như ném xuống, mà đặt lịch sự trước mặt khách hoặc trao tận tay.', my:'ဆေးလိပ်ကို ကောင်တာဘေးတွင် ပစ်ချသလို မထားဘဲ ဧည့်သည်ရှေ့တွင် ယဉ်ကျေးစွာ ထားပါ သို့မဟုတ် လက်ထဲသို့ တိုက်ရိုက် ပေးပါ။'}},
+    {type:'choice', cat:'svc', say:{ko:'(카드를 단말기에 꽂은 채 새 담배를 받는다)', vi:'(Nhận thuốc mới trong khi thẻ vẫn cắm trong máy)', my:'(ကတ်ကို စက်ထဲ ထိုးထားရင်း ဆေးလိပ်အသစ်ကို လက်ခံသည်)'},
+     task:{ko:'카드 결제 후 안내합니다.', vi:'Nhắc khách sau khi thanh toán thẻ.', my:'ကတ်ငွေရှင်းပြီးနောက် ပြောပါ။'}, options:[SAY.paid, SAY.paidSilent]},
+    {type:'choice', cat:'svc', expr:'back', say:{"ko":"(손님이 뒤돌아서 나간다)","vi":"(Khách quay lưng đi ra)","my":"(ဧည့်သည် ကျောခိုင်း၍ ထွက်သွားသည်)"},
+     task:{ko:'배웅 인사를 합니다.', vi:'Chào tạm biệt khách.', my:'နှုတ်ဆက်ပါ။'}, options:[SAY.bye, SAY.byeNone]}
   ]}
+
 );
 
 /* ---------- poster summary (계산대 기본 멘트 11단계) ---------- */
@@ -1324,8 +1563,9 @@ function loadScenario(id){
   const sc = SCENARIOS.find(s => s.id===id);
   S.scn = sc; S.si = 0;
   S.results[id] = {steps: sc.steps.map(st => ({cat: st.cat, ok: null, task: st.task}))};
-  S.lines = sc.id===10 ? [{id:'banana', pid:'banana', price:P.banana.price, qty:1}] : [];
+  S.lines = sc.id===10 ? [{id:'banana', pid:'banana', price:P.banana.price, qty:1}] : (sc.id===14 ? [{id:'cig', pid:'cig', price:P.cig.price, qty:1}] : []);
   S.point=false; S.telecom=false; S.receipt=true; S.ageDone=false; S.paid=false; S.refunded=false; S.refundMode=false; S.packed=false;
+  S.refundFlow=null; S.keepArmed=false; S.keepDone=false; S.couponUsed=false; S.padOn=false; S.chargeAmt=0; S.charged=false; S.cashShown=false;
   show('screenPlay');
   enterStep();
 }
@@ -1334,10 +1574,11 @@ function curStep(){ return S.scn.steps[S.si]; }
 function enterStep(){
   const st = curStep();
   S.stepWrong = false; S.finishedStep = false; S.selected = null; S.fb = null; S.choiceMarks = {};
+  if(st.resetLines){ S.lines = []; S.refunded = false; S.refundMode = false; S.paid = false; S.refundFlow = null; }
   if(st.items){
     S.counter = st.items.map(k => {
-      if(k==='receipt') return {uid:'receipt', receipt:true};
-      const base = P[k.replace(/2$/,'')];
+      if(SPECIAL[k]) return {uid:k, special:k};
+      const base = P[k] || P[k.replace(/2$/,'')];
       return Object.assign({}, base, {uid:k, scanned:false, bagged:false});
     });
   }
@@ -1353,6 +1594,7 @@ function totals(){
   S.lines.forEach(l => { if(l.cancelled) return; sub += l.price*l.qty; if(l.promo==='1+1') g[l.id]=(g[l.id]||0)+l.qty; });
   Object.keys(g).forEach(id => { disc += Math.floor(g[id]/2)*S.lines.find(l=>l.id===id).price; });
   const promo = disc;
+  if(S.couponUsed) disc += activeLines().reduce((a,l) => a + (l.bag ? 0 : l.price*l.qty), 0) - promo;
   if(S.telecom) disc += 1000;
   return {sub, disc, promo, total: Math.max(0, sub-disc)};
 }
@@ -1379,7 +1621,9 @@ function renderPlay(){
   // counter
   const scanStep = st.type==='scan' && !S.finishedStep;
   let html = S.counter.map(c => {
-    if(c.receipt) return '<div class="citem" style="border-color:#c9c2d4" data-uid="receipt"><span class="emo">🧾</span><span class="nm">'+esc(t('receiptItem'))+'</span><span class="pr">'+esc(t('receiptInfo'))+'</span></div>';
+    if(c.special){ const sp = SPECIAL[c.special];
+      const ready = st.type==='proc' && !S.finishedStep && ((st.act==='receiptScan' && c.special==='receipt') || (st.act==='cardInsert' && c.special==='card') || (st.act==='keepIssue' && S.keepArmed && c.special==='pocket') || (st.act==='couponScan' && c.special==='kcoupon') || (st.act==='chargePad' && c.special==='transit'));
+      return '<button type="button" class="citem special'+(ready?' ready':'')+'" style="border-color:#c9c2d4" data-uid="'+c.uid+'"><span class="emo">'+sp.emo+'</span><span class="nm">'+esc(t(sp.nm))+'</span>'+(sp.pr?'<span class="pr">'+esc(t(sp.pr))+'</span>':'')+'</button>'; }
     const prevScanned = sc.id===3 && c.uid==='cola' && S.si>=2;
     const scanned = c.scanned || prevScanned;
     return '<button type="button" class="citem'+(scanned?' scanned':'')+(c.bagged?' bagged':'')+'" data-uid="'+c.uid+'" '+(scanned?'disabled':'')+' aria-label="'+esc(c.ko)+'">'
@@ -1388,13 +1632,13 @@ function renderPlay(){
       + (c.bagged ? '<span class="done">'+esc(t('inBag'))+'</span>' : (scanned ? '<span class="done">'+esc(t('scanned'))+'</span>' : ''))
       + '</button>';
   }).join('');
-  const showCash = S.cashShown && sc.cash && !S.paid;
-  if(showCash) html += '<div class="citem" style="border-color:#7fa62f;background:#f3f9e8" data-uid="cash"><span class="emo">💵</span><span class="nm">'+esc(t('cashLabel'))+'</span><span class="pr">10,000원</span></div>';
+  const showCash = S.cashShown && (sc.cash || sc.id===13) && !S.paid && !S.charged;
+  if(showCash) html += '<div class="citem" style="border-color:#7fa62f;background:#f3f9e8" data-uid="cash"><span class="emo">💵</span><span class="nm">'+esc(t('cashLabel'))+'</span><span class="pr">'+(sc.id===13?'20,000원':'10,000원')+'</span></div>';
   $('#counterItems').innerHTML = html || '<div class="counter-empty">'+esc(t('empty'))+'</div>';
   $('#counterHint').textContent = scanStep ? t('counterScan') : (showCash ? t('cashShown') : '');
 
   // task
-  const kindMap = {choice:'kindChoice', scan:'kindScan', select:'kindSelect', key:'kindKey', idcheck:'kindId', pay:'kindPay', refund:'kindRefund', pack:'kindPack'};
+  const kindMap = {choice:'kindChoice', scan:'kindScan', select:'kindSelect', key:'kindKey', idcheck:'kindId', pay:'kindPay', refund:'kindRefund', pack:'kindPack', proc:'kindProc'};
   $('#taskKind').textContent = t(kindMap[st.type] || 'kindKey');
   $('#taskText').textContent = L(st.task);
   $('#taskHint').textContent = st.hint ? L(st.hint) : (st.type==='choice' ? t('chooseHint') : '');
@@ -1480,6 +1724,7 @@ function renderPOS(){
   const tt = totals();
   let sum = '<div class="row"><span>'+esc(t('subtotal'))+'</span><span>'+won(tt.sub)+'</span></div>';
   if(tt.promo) sum += '<div class="row disc"><span>'+esc(t('promoDisc'))+'</span><span>-'+won(tt.promo)+'</span></div>';
+  if(S.couponUsed) sum += '<div class="row disc"><span>키핑쿠폰</span><span>-'+won(Math.max(0, tt.sub - tt.promo))+'</span></div>';
   if(S.telecom) sum += '<div class="row disc"><span>'+esc(t('sktDisc'))+'</span><span>-'+won(1000)+'</span></div>';
   const tot = S.refunded ? 0 : tt.total;
   sum += '<div class="row total"><span>'+esc(S.refundMode||S.refunded ? t('refundAmt') : t('total'))+'</span><span>'+won(tot)+'</span></div>';
@@ -1493,16 +1738,22 @@ function renderPOS(){
   if(S.telecom) flags.push('<span class="flag">'+esc(t('flagSkt'))+'</span>');
   if(S.ageDone) flags.push('<span class="flag">'+esc(t('flagAge'))+'</span>');
   if(S.paid) flags.push('<span class="flag">'+esc(t('flagPaid'))+'</span>');
+  if(S.keepDone) flags.push('<span class="flag">'+esc(t('flagKeep'))+'</span>');
+  if(S.couponUsed) flags.push('<span class="flag">'+esc(t('flagCoupon'))+'</span>');
+  if(S.cardIn && !S.refunded) flags.push('<span class="flag">'+esc(t('flagCardIn'))+'</span>');
+  if(S.padOn) flags.push('<span class="flag">'+esc(t('flagPad'))+'</span>');
+  if(S.charged) flags.push('<span class="flag">'+esc(t('flagCharge'))+'</span>');
   $('#posFlags').innerHTML = flags.join('');
-  $('#posStatus').textContent = S.refunded ? t('stRefunded') : (S.refundMode ? t('stRefundMode') : (S.paid ? t('stPaid') : t('stSale')));
-  $('#posStatus').classList.toggle('refund', S.refundMode || S.refunded);
+  $('#posStatus').textContent = S.refunded ? t('stRefunded') : ((S.refundMode || S.refundFlow) ? t('stRefundMode') : (S.charged ? '충전 완료' : (S.paid ? t('stPaid') : t('stSale'))));
+  $('#posStatus').classList.toggle('refund', !!(S.refundMode || S.refundFlow || S.refunded));
 
   const keys = [
     {k:'scan', u:'kScan'}, {k:'qty', u:'kQty'}, {k:'cancel', u:'kCancel', cls:'k-cancel'}, {k:'promo', u:'kPromo'},
     {k:'bag', u:'kBag'}, {k:'pack', u:'kPack'}, {k:'point', u:'kPoint'}, {k:'telecom', u:'kSkt'},
+    {k:'keep', u:'kKeep', cls:'k-keep'}, {k:'coupon', u:'kCoupon', cls:'k-keep'}, {k:'transit', u:'kTransit', cls:'k-svc'},
     {k:'age', u:'kAge', cls:'k-age'}, {k:'receipt', u:'kReceipt'}, {k:'refund', u:'kRefund', cls:'k-refund'}, {k:'pay', u:'kPay', cls:'k-pay'},
   ];
-  $('#posKeys').innerHTML = keys.map(k => '<button type="button" class="key '+(k.cls||'')+((k.k==='refund'&&S.refundMode)?' on':'')+'" data-key="'+k.k+'">'+esc(keyLabel(k.u))+keySub(k.u, k.k==='bag'?'100원':'')+'</button>').join('');
+  $('#posKeys').innerHTML = keys.map(k => '<button type="button" class="key '+(k.cls||'')+((k.k==='refund'&&(S.refundMode||S.refundFlow))?' on':'')+((k.k==='keep'&&S.keepArmed)?' on':'')+'" data-key="'+k.k+'">'+esc(keyLabel(k.u))+keySub(k.u, k.k==='bag'?'100원':'')+'</button>').join('');
 }
 function posMsg(m){ $('#posMsg').textContent = m; }
 
@@ -1536,7 +1787,9 @@ function doScan(uid){
   if(S.finishedStep) return;
   const st = curStep();
   const c = S.counter.find(x => x.uid===uid);
-  if(!c || c.scanned || c.receipt) return;
+  if(!c) return;
+  if(c.special){ onSpecial(c.special); return; }
+  if(c.scanned) return;
   if(S.scn.id===3 && uid==='cola' && S.si>=2) return;
   if(st.type !== 'scan'){
     toast(st.type==='choice' ? t('firstChoice') : t('notScanStep'));
@@ -1676,9 +1929,181 @@ function onKey(k){
   }
   if(k==='refund'){
     if(st.type==='refund'){ S.refundMode = true; renderPlay(); posMsg('[환불 모드] 환불할 상품 줄을 선택하세요.'); toast(t('refundModeOn')); return; }
-    if(S.scn.id===10){ fail({ko:'환불 전에 손님에게 정중히 응대하고 영수증과 상품 미개봉 상태를 먼저 확인하세요.', vi:'Trước khi hoàn tiền, hãy tiếp khách lịch sự và kiểm tra hóa đơn cùng tình trạng hàng chưa mở.', my:'ငွေမပြန်အမ်းမီ ဧည့်သည်ကို ယဉ်ကျေးစွာ ဧည့်ခံပြီး ဘောင်ချာနှင့် ပစ္စည်း မဖွင့်ရသေးကြောင်း အရင် စစ်ပါ။'}); return; }
+    if(st.type==='proc' && (st.act==='refundStart' || st.act==='refundAll')){ openReceiptRefundModal(); return; }
+    if(S.scn.id===10 || S.scn.id===14){ fail(st.type==='proc' ? W_EARLY.wait : W_EARLY.refundStart); return; }
     toast(t('noRefundHere')); return;
   }
+  if(k==='keep'){
+    if(st.type==='proc' && st.act==='keepIssue'){ S.keepArmed = true; Sound.beep(); renderPlay(); posMsg('[키핑 발급] 손님 포켓CU 바코드를 스캔하세요.'); return; }
+    if(st.type==='proc' && st.act==='keepConfirm'){ openKeepModal(st); return; }
+    if(st.type==='proc' && st.act==='keepIssue' && S.keepScanned){ toast(t('stepDone')); return; }
+    if(st.type==='scan'){ fail({ko:'먼저 행사 상품을 스캔한 뒤 키핑을 발급합니다.', vi:'Hãy quét hàng khuyến mãi trước rồi mới phát phiếu giữ hàng.', my:'ပရိုမိုးရှင်း ပစ္စည်းကို အရင် စကန်ပြီးမှ သိမ်းဆည်းကူပွန် ထုတ်ပါ။'}); return; }
+    toast(t('notNeeded')); return;
+  }
+  if(k==='coupon'){
+    if(st.type==='proc' && st.act==='couponScan'){ applyCoupon(st); return; }
+    if(S.scn.id===12 && st.type==='scan'){ fail({ko:'키핑쿠폰보다 해당 상품을 먼저 스캔하세요.', vi:'Hãy quét sản phẩm trước khi quét phiếu giữ hàng.', my:'သိမ်းဆည်းကူပွန် မစကန်မီ ပစ္စည်းကို အရင် စကန်ပါ။'}); return; }
+    toast(t('notNeeded')); return;
+  }
+  if(k==='transit'){ openTransitModal(); return; }
+  if(st.type==='proc' && (k==='pay')){ toast(t('notPayStep')); return; }
+}
+
+
+/* ---------- v3 procedures: refund by receipt, keeping, charging ---------- */
+const W_EARLY = {
+  refundStart: {ko:'아직 [환불]을 누를 단계가 아니에요. 먼저 손님에게 정중히 응대하고 영수증과 상품 상태를 확인하세요.', vi:'Chưa đến bước nhấn [환불]. Hãy tiếp khách lịch sự và kiểm tra hóa đơn cùng tình trạng hàng trước.', my:'[환불] ကို နှိပ်ရမည့် အဆင့် မရောက်သေးပါ။ ဧည့်သည်ကို ယဉ်ကျေးစွာ ဧည့်ခံပြီး ဘောင်ချာနှင့် ပစ္စည်းအခြေအနေကို အရင် စစ်ပါ။'},
+  wait: {ko:'지금은 이 단계가 아니에요. 화면의 할 일을 먼저 진행하세요.', vi:'Chưa đến bước này. Hãy làm việc được hiển thị trên màn hình trước.', my:'ဤအဆင့် မဟုတ်သေးပါ။ မျက်နှာပြင်ပေါ်ရှိ လုပ်ရန်ကို အရင် လုပ်ပါ။'}
+};
+function procAct(){ const st = curStep(); return st.type==='proc' && !S.finishedStep ? st.act : null; }
+function onSpecial(kind){
+  if(S.finishedStep) return;
+  const st = curStep(); const act = procAct();
+  if(kind==='receipt'){
+    if(act==='receiptScan' && S.refundFlow==='receipt'){
+      S.refundFlow = 'scanned'; Sound.beep();
+      S.lines = S.scn.id===14 ? [{id:'cig', pid:'cig', price:P.cig.price, qty:1}] : [{id:'banana', pid:'banana', price:P.banana.price, qty:1}];
+      succeed('good', st.tip, '영수증 거래 조회: ' + P[S.lines[0].pid].ko + ' ' + won(S.lines[0].price) + ' · 카드');
+      posMsg('영수증 거래 조회 완료 · 결제 수단: 카드');
+      return;
+    }
+    if(st.type==='choice'){ toast(t('firstChoice')); return; }
+    toast(t('notNeeded')); return;
+  }
+  if(kind==='card'){
+    if(act==='cardInsert'){ S.cardIn = true; Sound.beep(); succeed('good', st.tip); posMsg('단말기: 카드 인식됨'); return; }
+    toast(t('notNeeded')); return;
+  }
+  if(kind==='pocket'){
+    if(act==='keepIssue' && S.keepArmed){ S.keepArmed = false; S.keepScanned = true; Sound.beep(); succeed('good', st.tip); posMsg('포켓CU 바코드 확인 · 키핑 수량을 확인하세요.'); return; }
+    if(act==='keepIssue'){ toast(L({ko:'먼저 POS [키핑 발급]을 누르세요.', vi:'Hãy nhấn POS [키핑 발급] trước.', my:'POS [키핑 발급] ကို အရင် နှိပ်ပါ။'})); return; }
+    if(act==='couponScan'){ fail({ko:'포켓CU 원바코드가 아니라 키핑쿠폰 바코드를 스캔해야 합니다. 손님에게 키핑쿠폰 바코드를 띄워 달라고 안내하세요.', vi:'Phải quét mã vạch phiếu giữ hàng, không phải One Barcode Pocket CU. Hãy nhờ khách mở mã vạch phiếu giữ hàng.', my:'Pocket CU ဘားကုဒ် မဟုတ်ဘဲ သိမ်းဆည်းကူပွန် ဘားကုဒ်ကို စကန်ရပါမည်။ ဧည့်သည်ကို သိမ်းဆည်းကူပွန် ဘားကုဒ် ဖွင့်ပြရန် ပြောပါ။'}); return; }
+    toast(t('notNeeded')); return;
+  }
+  if(kind==='kcoupon'){
+    if(act==='couponScan'){ applyCoupon(st); return; }
+    toast(t('notNeeded')); return;
+  }
+  if(kind==='transit'){
+    if(act==='chargePad'){ S.padOn = true; Sound.beep(); succeed('good', st.tip); posMsg('충전 패드: 교통카드 인식'); return; }
+    if(st.type==='choice'){ toast(t('firstChoice')); return; }
+    toast(t('notNeeded')); return;
+  }
+}
+function applyCoupon(st){
+  if(!S.lines.some(l => l.id==='cola' && !l.cancelled)){ fail({ko:'키핑한 상품을 먼저 스캔하세요.', vi:'Hãy quét hàng đã giữ trước.', my:'သိမ်းထားသော ပစ္စည်းကို အရင် စကန်ပါ။'}); return; }
+  S.couponUsed = true; Sound.beep();
+  succeed('good', st.tip, '합계 ' + won(totals().total) + ' (' + koRead(totals().total) + ')');
+  posMsg('키핑쿠폰 사용 완료 · 합계 ' + won(totals().total));
+}
+function openKeepModal(st){
+  S.modal = {kind:'keep'};
+  let qty = 0;
+  const draw = () => {
+    openModal('<h3>🎟️ CU 키핑쿠폰 발급</h3><div class="sub">'+esc(L({ko:'포켓CU 바코드 확인 · 키핑할 증정품 수량을 정하세요.', vi:'Đã xác nhận mã vạch Pocket CU · Chọn số lượng hàng tặng cần giữ.', my:'Pocket CU ဘားကုဒ် စစ်ပြီး · သိမ်းဆည်းမည့် လက်ဆောင် အရေအတွက်ကို ရွေးပါ။'}))+'</div>'
+      + '<div class="pay-total"><span>코카콜라 1+1 · 키핑 수량</span><b data-kq>'+qty+'</b></div>'
+      + '<div class="m-actions two"><button type="button" class="btn btn-soft" data-kminus>−</button><button type="button" class="btn btn-soft" data-kplus>+</button></div>'
+      + '<div id="keepNote"></div>'
+      + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>'+esc(t('cancelBtn'))+'</button><button type="button" class="btn btn-primary" data-keepok>확인</button></div>');
+  };
+  S.modal.st = st;
+  draw();
+  $('#modal').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.close!==undefined){ closeModal(); return; }
+    if(b.dataset.kplus!==undefined){ qty = Math.min(2, qty+1); draw(); return; }
+    if(b.dataset.kminus!==undefined){ qty = Math.max(0, qty-1); draw(); return; }
+    if(b.dataset.keepok!==undefined){
+      if(qty!==1){ markStep(false); S.stepWrong = true; Sound.bad(); $('#keepNote').innerHTML = '<div class="m-note bad">❌ '+esc(L({ko:'1+1 증정품은 1개입니다. [+]를 눌러 키핑 수량을 1로 맞추세요.', vi:'Hàng tặng 1+1 là 1 món. Nhấn [+] để đặt số lượng giữ là 1.', my:'1+1 လက်ဆောင်သည် ၁ ခု ဖြစ်ပါသည်။ [+] ကို နှိပ်၍ သိမ်းဆည်းအရေအတွက်ကို ၁ ခု ထားပါ။'}))+'</div>'; return; }
+      closeModal(); S.keepDone = true; S.keepArmed = false;
+      const line = S.lines.find(l => l.id==='cola'); if(line) line.qty = 2;
+      Sound.beep(); succeed('good', curStep().tip); posMsg('키핑쿠폰 발급 완료 · 코카콜라 2개 (1+1) 합계 ' + won(totals().total));
+    }
+  };
+}
+function openReceiptRefundModal(){
+  const st = curStep();
+  S.modal = {kind:'receiptRefund'};
+  if(st.act==='refundStart'){
+    S.refundFlow = 'receipt'; S.refundMode = false;
+    openModal('<h3>↩️ 환불 · 영수증 바코드</h3><div class="sub">'+esc(L({ko:'환불할 거래의 영수증 바코드를 스캔하세요.', vi:'Quét mã vạch trên hóa đơn của giao dịch cần hoàn tiền.', my:'ငွေပြန်အမ်းမည့် ငွေရှင်းမှု၏ ဘောင်ချာ ဘားကုဒ်ကို စကန်ပါ။'}))+'</div>'
+      + '<div class="charge-pad"><span style="font-size:40px">🧾</span><span>영수증 바코드 스캔 대기</span></div>'
+      + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+esc(t('close'))+'</button></div>');
+    $('#modal').onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.close!==undefined) closeModal(); };
+    closeModal();
+    succeed('good', st.tip); posMsg('[환불] 영수증 바코드를 스캔하세요.');
+    return;
+  }
+  if(st.act==='refundAll' && S.refundFlow==='scanned'){
+    if(!S.cardIn){ fail({ko:'카드 결제 건은 손님이 결제했던 카드를 단말기에 꽂은 뒤 취소합니다.', vi:'Với giao dịch thẻ, khách phải cắm thẻ đã dùng vào máy rồi mới hủy.', my:'ကတ်ဖြင့် ရှင်းခဲ့သည်ကို ဧည့်သည်က ငွေရှင်းခဲ့သော ကတ်ကို စက်ထဲ ထိုးပြီးမှ ပယ်ဖျက်ပါသည်။'}); return; }
+    openModal('<h3>↩️ 환불 확인</h3><div class="pay-total"><span>'+esc(P[S.lines[0].pid].ko)+' · 카드 취소</span><b>'+won(S.lines[0].price)+'</b></div>'
+      + '<div class="sub">'+esc(L({ko:'카드 결제 건입니다. 환불하시겠습니까?', vi:'Giao dịch thanh toán bằng thẻ. Bạn muốn hoàn tiền không?', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့သော ငွေရှင်းမှု ဖြစ်ပါသည်။ ငွေပြန်အမ်းမလား။'}))+'</div>'
+      + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>아니오</button><button type="button" class="btn btn-primary" data-ryes>예</button></div>');
+    $('#modal').onclick = e => {
+      const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.close!==undefined){ closeModal(); return; }
+      if(b.dataset.ryes!==undefined){
+        openModal('<h3>↩️ 환불 방법</h3><div class="m-actions two"><button type="button" class="btn btn-primary" data-rall>전체 환불</button><button type="button" class="btn btn-soft" data-rpart>부분 환불</button></div>');
+      }
+      if(b.dataset.rpart!==undefined){ fail({ko:'이 거래는 상품 전체를 환불합니다. [전체 환불]을 선택하세요.', vi:'Giao dịch này hoàn toàn bộ hàng. Hãy chọn [전체 환불].', my:'ဤငွေရှင်းမှုသည် ပစ္စည်းအားလုံးကို ပြန်အမ်းပါသည်။ [전체 환불] ကို ရွေးပါ။'}); return; }
+      if(b.dataset.rall!==undefined){
+        closeModal(); S.lines.forEach(l => l.cancelled = true); S.refunded = true; S.refundFlow = null; S.cardIn = false; Sound.beep();
+        succeed('good', st.tip); posMsg('카드 취소 완료 · 환불 ' + won(S.scn.id===14 ? P.cig.price : P.banana.price));
+      }
+    };
+    return;
+  }
+  fail(W_EARLY.wait);
+}
+function openTransitModal(){
+  const st = curStep();
+  S.modal = {kind:'transit'};
+  if(st.act!=='charge' && st.act!=='chargeCash'){
+    if(st.type==='choice'){ toast(t('firstChoice')); return; }
+    toast(t('notNeeded')); return;
+  }
+  if(!S.padOn){ fail({ko:'카드를 충전 패드 위에 올려 두도록 먼저 안내하세요.', vi:'Hãy hướng dẫn khách đặt thẻ lên bộ nạp trước.', my:'ကတ်ကို ငွေဖြည့်စက်ပေါ် တင်ထားရန် အရင် ပြောပါ။'}); return; }
+  let phase = st.act==='charge' ? 'menu' : 'cash';
+  let amt = S.chargeAmt || 0;
+  const draw = () => {
+    let body = '';
+    if(phase==='menu'){
+      body = '<div class="m-actions two"><button type="button" class="btn btn-primary" data-tcharge>충전</button><button type="button" class="btn btn-soft" data-tbal>잔액 조회</button></div>';
+    } else if(phase==='amt'){
+      body = '<div class="sub">충전 금액 선택 · 현금 전용</div><div class="amt-grid">'
+        + [5000,10000,20000,30000,50000].map(v => '<button type="button" data-tamt="'+v+'" class="'+(amt===v?'sel':'')+'">'+won(v)+'</button>').join('')
+        + '</div><div id="tNote"></div><div class="m-actions"><button type="button" class="btn btn-primary" data-tamtok>확인</button></div>';
+    } else {
+      body = '<div class="charge-pad"><span class="pad"><i></i></span><span>충전 패드에 카드 올려짐</span></div>'
+        + '<div class="pay-total"><span>충전 금액</span><b>'+won(10000)+'</b></div>'
+        + '<div class="amt-row"><label for="tCash">받은 금액</label><input id="tCash" type="number" inputmode="numeric" min="0" value="'+esc(S.tCash||'')+'"></div>'
+        + '<div class="amt-row"><label for="tChg">거스름돈</label><input id="tChg" type="number" inputmode="numeric" min="0" value="'+esc(S.tChg||'')+'"></div>'
+        + '<div id="tNote"></div><div class="m-actions"><button type="button" class="btn btn-primary" data-tdone>충전 완료</button></div>';
+    }
+    openModal('<h3>🚌 교통카드 · 하이패스</h3>' + body + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+esc(t('close'))+'</button></div>');
+  };
+  draw();
+  $('#modal').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.close!==undefined){ closeModal(); return; }
+    if(b.dataset.tbal!==undefined){ toast(L({ko:'잔액 조회가 아니라 [충전]을 누르세요.', vi:'Không phải tra cứu số dư, hãy nhấn [충전].', my:'လက်ကျန်ငွေ စစ်ဆေးခြင်း မဟုတ်ဘဲ [충전] ကို နှိပ်ပါ။'})); return; }
+    if(b.dataset.tcharge!==undefined){ phase = 'amt'; draw(); return; }
+    if(b.dataset.tamt!==undefined){ amt = +b.dataset.tamt; draw(); return; }
+    if(b.dataset.tamtok!==undefined){
+      if(amt!==10000){ markStep(false); S.stepWrong = true; Sound.bad(); $('#tNote').innerHTML = '<div class="m-note bad">❌ '+esc(L({ko:'손님이 요청한 충전 금액은 10,000원입니다.', vi:'Số tiền khách yêu cầu nạp là 10.000 won.', my:'ဧည့်သည် တောင်းသော ဖြည့်ငွေသည် 10,000 ဝမ် ဖြစ်ပါသည်။'}))+'</div>'; return; }
+      S.chargeAmt = amt; closeModal(); Sound.beep(); succeed('good', st.tip); posMsg('충전 금액 10,000원 · 현금 수납');
+      return;
+    }
+    if(b.dataset.tdone!==undefined){
+      S.tCash = $('#tCash').value; S.tChg = $('#tChg').value;
+      if(+S.tCash!==20000 || +S.tChg!==10000){
+        markStep(false); S.stepWrong = true; Sound.bad();
+        $('#tNote').innerHTML = '<div class="m-note bad">❌ '+esc(L({ko:'받은 금액 20,000원, 거스름돈 10,000원(20,000 − 10,000)을 입력하세요.', vi:'Nhập tiền nhận 20.000 won và tiền thối 10.000 won (20.000 − 10.000).', my:'လက်ခံငွေ 20,000 ဝမ်၊ ပြန်အမ်းငွေ 10,000 ဝမ် (20,000 − 10,000) ကို ထည့်ပါ။'}))+'</div>';
+        return;
+      }
+      closeModal(); S.charged = true; Sound.beep(); succeed('good', st.tip); posMsg('충전 완료 · 교통카드 10,000원 · 거스름돈 10,000원');
+    }
+  };
 }
 
 /* ---------- ID modal ---------- */
