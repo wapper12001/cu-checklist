@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#652F8D">
+<link rel="icon" href="data:,">
+<title>CU 2D 메타버스 매장 체험</title>
+<style>
+
+:root{--purple:#652F8D;--purple-d:#4d2270;--purple-l:#f1e9f7;--lime:#A5CF4C;--lime-d:#7fa62f;--bg:#f4f3f7;--card:#fff;--line:#e4e1ea;--ink:#22202a;--muted:#6d6878;--ok:#2e8b3a;--ok-bg:#eaf6e3;--bad:#c8323c;--bad-bg:#fdecee}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Be Vietnam Pro",Padauk,"Noto Sans Myanmar","Myanmar Text",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+html[lang=my] body{font-family:Padauk,"Noto Sans Myanmar","Myanmar Text",Pretendard,"Noto Sans KR",sans-serif;line-height:1.7}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:disabled{cursor:not-allowed;opacity:.5}
+.hidden{display:none!important}
+.bi-sub{display:block;font-size:.82em;font-weight:500;color:#64748b;line-height:1.35;margin-top:1px;overflow-wrap:anywhere;word-break:break-word;letter-spacing:0}
+html[lang=my] .bi-sub{line-height:1.6}
+.topbar{position:sticky;top:0;z-index:40;background:var(--purple);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-wrap:wrap}
+.logo .mark{background:#fff;color:var(--purple);border-radius:8px;padding:2px 7px;font-weight:900;font-size:18px;display:inline-block;position:relative}
+.logo .mark::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:3px;background:var(--lime);border-radius:2px}
+.topbar .title{font-size:15px;font-weight:700;line-height:1.2}
+.topbar .title .bi-sub{color:#e6dcf2}
+.spacer{flex:1}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;text-decoration:none}
+.backlink{font-size:13px;font-weight:700;gap:4px;line-height:1.2;text-align:center}
+.backlink .bi-sub{color:#e6dcf2;font-size:.8em}
+.langsel{display:inline-flex;background:rgba(255,255,255,.14);border-radius:12px;padding:3px;gap:2px}
+.langsel button{min-height:38px;padding:4px 9px;border-radius:9px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+.langsel button[aria-pressed=true]{background:#fff;color:var(--purple)}
+.langsel.big{display:flex;background:#fff;border:2px solid var(--purple);padding:5px;gap:6px;border-radius:14px;margin:10px 0 16px}
+.langsel.big button{flex:1;min-height:50px;color:var(--purple);font-size:17px;font-weight:800;background:var(--purple-l)}
+.langsel.big button[aria-pressed=true]{background:var(--purple);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 2px 10px rgba(40,20,60,.08);padding:18px}
+h1{font-size:24px;margin:6px 0 8px;color:var(--purple-d);line-height:1.3}
+.lead{color:#444;margin:0 0 10px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.feat div{background:var(--purple-l);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600}
+.rounds-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.rounds-intro div{border:2px solid var(--line);border-radius:14px;padding:10px;font-size:14px}
+.rounds-intro b{color:var(--purple)}
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border-radius:14px;font-weight:800;background:#eee;color:var(--ink);line-height:1.25;text-align:center}
+.btn.primary{background:var(--purple);color:#fff;box-shadow:0 3px 0 var(--purple-d)}
+.btn.primary .bi-sub,.btn.lime .bi-sub{color:inherit;opacity:.85}
+.btn.lime{background:var(--lime);color:#2b3a10;box-shadow:0 3px 0 var(--lime-d)}
+.btn.wide{width:100%;font-size:18px}
+.btn.ghost{background:#fff;border:2px solid var(--line)}
+.demo-tag{display:inline-block;background:var(--lime);color:#2b3a10;font-weight:800;font-size:12px;border-radius:999px;padding:2px 10px}
+
+/* play layout */
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pill{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.pill.score{color:var(--purple)}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.left,.right{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+/* store */
+.store{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(40,20,60,.15);background:#efe6d6;border:3px solid #fff}
+.store svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.9);border:1.5px solid var(--purple);color:var(--purple-d);border-radius:8px;padding:1px 5px;font-size:11px;font-weight:800;text-align:center;line-height:1.2;pointer-events:none;white-space:nowrap}
+.lbl .bi-sub{font-size:.8em;margin:0}
+.lbl.promo{background:var(--lime);border-color:var(--lime-d);color:#2b3a10}
+.doorL,.doorR{transition:transform .6s ease}
+.store.open .doorL{transform:translateX(-46px)}
+.store.open .doorR{transform:translateX(46px)}
+.chime{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%) scale(.6);background:#fff;border:2px solid var(--lime-d);color:var(--purple);font-weight:900;border-radius:999px;padding:2px 10px;opacity:0;transition:.3s;pointer-events:none;z-index:6}
+.chime.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.actor{position:absolute;left:0;top:0;width:9%;transition:left .8s ease-in-out,top .8s ease-in-out;z-index:5;pointer-events:none}
+.actor .fig{width:100%;height:auto;aspect-ratio:2/3;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.actor.walk .fig{animation:bob .35s infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4%)}}
+.actor .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:10px;font-weight:800;background:rgba(255,255,255,.85);border-radius:6px;padding:0 4px;white-space:nowrap;color:#333}
+.actor .carry{position:absolute;right:-30%;top:45%;font-size:14px;display:none}
+.actor.has .carry{display:block}
+.bubble{position:absolute;z-index:8;transform:translate(-50%,-100%);max-width:46%;background:#fff;border:2px solid var(--purple);border-radius:12px;padding:4px 8px;font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 3px 8px rgba(0,0,0,.15);text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--purple);border-bottom:0}
+.bubble.cust{border-color:#f08a24}
+.bubble.cust::after{border-top-color:#f08a24}
+.bubble .spk{pointer-events:auto}
+
+/* dialogue + choices */
+.panel{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(40,20,60,.08);padding:12px}
+.mission{font-weight:800;color:var(--purple-d);font-size:16px;display:flex;gap:6px;align-items:flex-start}
+.mission .n{background:var(--purple);color:#fff;border-radius:8px;padding:0 7px;font-size:13px;margin-top:3px;flex:none}
+.dialog{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.dl{border-radius:12px;padding:6px 10px;font-size:15px;display:flex;gap:6px;align-items:flex-start}
+.dl.cust{background:#fff3e6}
+.dl.staff{background:var(--purple-l)}
+.dl .who{flex:none;font-size:18px}
+.dl .tx{flex:1}
+.spk{flex:none;min-width:34px;min-height:34px;border-radius:10px;background:#fff;border:1.5px solid #d9d1ea;font-size:16px;line-height:1}
+.choices{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice{min-height:50px;border-radius:14px;background:#fff;border:2px solid #d9d1ea;padding:8px 12px;text-align:left;font-weight:700;box-shadow:0 2px 0 #e3ddef;line-height:1.3}
+.choice:hover:not(:disabled){border-color:var(--purple)}
+.choice.ok{border-color:var(--ok);background:var(--ok-bg)}
+.choice.bad{border-color:var(--bad);background:var(--bad-bg)}
+.feedback{margin-top:10px;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600}
+.feedback.ok{background:var(--ok-bg);color:#1f5f2a}
+.feedback.bad{background:var(--bad-bg);color:#8e222b}
+.feedback .btn{margin-top:8px;min-height:42px}
+.wait{margin-top:8px;color:var(--muted);font-weight:700;font-size:14px}
+
+/* counter mat */
+.mat{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(40,20,60,.08);padding:10px}
+.mat h3,.pos h3{margin:0 0 6px;font-size:14px;color:var(--purple-d)}
+.mat-area{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:#d9c7a8;border:3px solid #b89b72;border-radius:12px;min-height:120px;overflow:hidden}
+.zone{padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:120px}
+.zone .zt{width:100%;font-size:12px;font-weight:800;color:#5a4630;text-align:center}
+.zone.right{background:rgba(165,207,76,.18)}
+.vline{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:4px dashed #e0313b;transform:translateX(-50%) scaleY(0);transform-origin:top;transition:transform .5s ease;z-index:3}
+.mat-area.drawn .vline{transform:translateX(-50%) scaleY(1)}
+.vline-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:#fff;border:3px dashed #e0313b;color:#c0222c;border-radius:14px;padding:6px 10px;font-weight:900;font-size:14px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.15);animation:pulse 1.2s infinite}
+.vline-btn.ready{outline:4px solid rgba(224,49,59,.25)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(224,49,59,.18)}}
+.item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;min-height:62px;background:#fff;border:2px solid #cbb89a;border-radius:12px;padding:3px 5px;font-size:12px;font-weight:800;line-height:1.15;text-align:center;transition:transform .45s ease,opacity .45s;box-shadow:0 2px 0 #cbb89a}
+.item .em{font-size:24px;line-height:1.1}
+.item.scan{cursor:pointer;border-color:var(--purple)}
+.item.scan:hover{background:var(--purple-l)}
+.item.done{border-color:var(--lime-d);background:#f4fae8;animation:slidein .45s ease}
+@keyframes slidein{from{transform:translateX(-60%);opacity:.2}to{transform:none;opacity:1}}
+.item.cig{border-color:#e0313b}
+.mat-tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tool{flex:1;min-height:42px;border-radius:12px;background:#f5f3f8;border-bottom:3px solid #cfc8d8;font-weight:800;font-size:14px;padding:4px 8px}
+
+/* POS */
+.pos{background:#2a2533;border-radius:16px;padding:10px;color:#fff;box-shadow:0 2px 10px rgba(40,20,60,.15)}
+.pos h3{color:#d9f99d}
+.screen{background:#0f1a12;border:3px solid #4b4358;border-radius:10px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:120px}
+.screen .hd{display:flex;justify-content:space-between;color:#a5cf4c;font-weight:800;border-bottom:1px dashed #3b5240;padding-bottom:3px;margin-bottom:3px;font-family:inherit}
+.row{display:flex;justify-content:space-between;gap:6px;padding:2px 4px;border-radius:6px;color:#e6ffe0}
+.row.sel{background:#3b5240;outline:2px solid var(--lime)}
+.row.void{text-decoration:line-through;color:#888}
+.row.pick{cursor:pointer}
+.row .q{opacity:.8}
+.row .nm2{flex:1}
+.screen .tot{display:flex;justify-content:space-between;border-top:1px dashed #3b5240;margin-top:4px;padding-top:3px;color:#fff;font-weight:900;font-size:15px}
+.posmsg{margin-top:6px;background:#1f1b27;color:#fde68a;border-radius:8px;padding:4px 8px;font-size:13px;min-height:28px;font-weight:700}
+.posmsg.flash{animation:flash .6s infinite alternate;background:#7a1d1d;color:#fff}
+@keyframes flash{to{background:#e0313b}}
+.posmsg .bi-sub,.screen .bi-sub,.row .bi-sub{color:#b9c7b5}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.key{min-height:52px;border-radius:10px;background:#f5f3f8;color:#2a2533;font-weight:800;font-size:13px;padding:4px;border-bottom:3px solid #cfc8d8;line-height:1.2}
+.key:hover:not(:disabled){background:#fff}
+.key:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px}
+.key.hot{outline:3px solid var(--lime);animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{outline-color:#fff}}
+.key .bi-sub{color:#6d6878}
+.term{display:flex;align-items:center;gap:8px;margin-top:8px;background:#3a3346;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:700}
+.slot{position:relative;width:64px;height:40px;background:#15121b;border-radius:8px;flex:none;overflow:visible}
+.slot::before{content:"";position:absolute;left:8px;right:8px;top:18px;height:5px;background:#666;border-radius:3px}
+.slot .cc{position:absolute;left:14px;top:-26px;width:36px;height:24px;border-radius:4px;background:linear-gradient(135deg,#f6d365,#fda085);transition:top .7s ease;opacity:0}
+.slot.inserted .cc{top:8px;opacity:1}
+.slot.pointed{outline:3px solid var(--lime)}
+.finger{position:absolute;right:-14px;bottom:-14px;font-size:22px;opacity:0;transition:.3s}
+.slot.pointed .finger{opacity:1}
+.term .bi-sub{color:#cfc6dc}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,10,30,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:#fff;border-radius:18px;padding:16px;max-width:420px;width:100%;max-height:92vh;overflow:auto}
+.idcard{border-radius:14px;background:linear-gradient(135deg,#e8f0ff,#f7ecff);border:2px solid #9fb3d9;padding:12px;margin:10px 0;display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px}
+.idcard .photo{background:#cfd8ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:44px;min-height:96px}
+.idcard .k{font-size:12px;color:#555}
+.idcard .v{font-weight:800}
+.idcard h4{margin:0 0 4px;color:#1e3a6e}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:8px 14px;z-index:70;max-width:92vw;font-weight:700}
+
+/* result */
+.res-score{font-size:44px;font-weight:900;color:var(--purple);text-align:center;line-height:1.1}
+.stars{text-align:center;font-size:30px;letter-spacing:4px}
+.res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.res-grid div{background:var(--purple-l);border-radius:12px;padding:8px;text-align:center;font-weight:700}
+.res-grid b{display:block;font-size:22px;color:var(--purple-d)}
+.miss li{margin:4px 0}
+.row-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .store{max-width:560px;margin:0 auto}
+  h1{font-size:21px}
+}
+@media (max-width:480px){
+  main{padding:8px}
+  .lbl{font-size:9px;padding:0 3px}
+  .bubble{font-size:11px;max-width:52%;padding:3px 6px}
+  .topbar .title{font-size:13px}
+  .feat,.rounds-intro{grid-template-columns:minmax(0,1fr)}
+  .actor .nm{font-size:9px}
+  .item{min-width:54px;min-height:56px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="logo"><span class="mark">CU</span></span>
+  <span class="title" id="topTitle"></span>
+  <span class="spacer"></span>
+  <a class="iconbtn backlink" id="backLink" href="./index.html"></a>
+  <button class="iconbtn" id="btnMute" type="button">🔊</button>
+  <div class="langsel" id="langTop" role="group" aria-label="language">
+    <button type="button" data-lang="ko">한국어</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="my">မြန်မာ</button>
+  </div>
+</header>
+<main>
+  <section id="screenStart" class="card">
+    <span class="demo-tag" id="demoTag"></span>
+    <h1 id="startTitle"></h1>
+    <p class="lead" id="startLead"></p>
+    <div class="langsel big" id="langStart" role="group" aria-label="language">
+      <button type="button" data-lang="ko">한국어</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="my">မြန်မာ</button>
+    </div>
+    <div class="feat" id="feat"></div>
+    <div class="rounds-intro" id="roundsIntro"></div>
+    <button class="btn primary wide" id="btnStart" type="button"></button>
+  </section>
+
+  <section id="screenPlay" class="hidden">
+    <div class="hud">
+      <span class="pill" id="hudRound"></span>
+      <span class="pill" id="hudStep"></span>
+      <span class="spacer"></span>
+      <span class="pill score" id="hudScore"></span>
+    </div>
+    <div class="layout">
+      <div class="left">
+        <div class="store" id="store">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <pattern id="tile" width="25" height="25" patternUnits="userSpaceOnUse"><rect width="25" height="25" fill="#f1e8d8"/><path d="M25 0H0V25" fill="none" stroke="#e3d6bf" stroke-width="1"/></pattern>
+              <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff3ff"/><stop offset="1" stop-color="#b9def5"/></linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#tile)"/>
+            <rect x="0" y="0" width="400" height="12" fill="#652F8D"/>
+            <rect x="0" y="12" width="400" height="4" fill="#A5CF4C"/>
+            <rect x="0" y="16" width="10" height="284" fill="#652F8D" opacity=".85"/>
+            <rect x="390" y="16" width="10" height="284" fill="#652F8D" opacity=".85"/>
+            <!-- outside sidewalk -->
+            <rect x="10" y="262" width="380" height="38" fill="#cfcfd6"/>
+            <path d="M10 262H390" stroke="#9a9aa5" stroke-width="2"/>
+            <!-- drink fridge left wall -->
+            <g id="fridge">
+              <rect x="14" y="40" width="34" height="150" rx="4" fill="#7fb6d9" stroke="#4a7fa3" stroke-width="2"/>
+              <rect x="18" y="46" width="26" height="138" rx="2" fill="#dff3ff" opacity=".8"/>
+              <g fill="#3b82c4"><rect x="21" y="52" width="8" height="18" rx="2"/><rect x="33" y="52" width="8" height="18" rx="2"/><rect x="21" y="80" width="8" height="18" rx="2"/><rect x="33" y="80" width="8" height="18" rx="2"/></g>
+              <g fill="#e0524d"><rect x="21" y="108" width="8" height="18" rx="2"/><rect x="33" y="108" width="8" height="18" rx="2"/></g>
+              <g fill="#6bbf59"><rect x="21" y="136" width="8" height="18" rx="2"/><rect x="33" y="136" width="8" height="18" rx="2"/><rect x="21" y="162" width="8" height="18" rx="2"/><rect x="33" y="162" width="8" height="18" rx="2"/></g>
+              <path d="M18 96H44M18 126H44M18 154H44" stroke="#9cc6e0" stroke-width="1.5"/>
+            </g>
+            <!-- 1+1 promo shelf -->
+            <g id="promoShelf">
+              <rect x="70" y="62" width="80" height="44" rx="4" fill="#c9a27a" stroke="#9c7650" stroke-width="2"/>
+              <rect x="74" y="66" width="72" height="36" fill="#e8cfae"/>
+              <g><rect x="78" y="72" width="10" height="24" rx="3" fill="#f4a024"/><rect x="92" y="72" width="10" height="24" rx="3" fill="#f4a024"/><rect x="106" y="72" width="10" height="24" rx="3" fill="#f4a024"/><rect x="120" y="72" width="10" height="24" rx="3" fill="#f4a024"/><rect x="134" y="72" width="10" height="24" rx="3" fill="#f4a024"/></g>
+              <rect x="76" y="50" width="68" height="14" rx="4" fill="#A5CF4C" stroke="#7fa62f"/>
+              <text x="110" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#2b3a10">1+1</text>
+            </g>
+            <!-- snack shelf -->
+            <g id="snackShelf">
+              <rect x="168" y="62" width="76" height="44" rx="4" fill="#c9a27a" stroke="#9c7650" stroke-width="2"/>
+              <rect x="172" y="66" width="68" height="36" fill="#e8cfae"/>
+              <g><rect x="176" y="71" width="13" height="12" rx="2" fill="#f2c230"/><rect x="192" y="71" width="13" height="12" rx="2" fill="#e26d8a"/><rect x="208" y="71" width="13" height="12" rx="2" fill="#7cc36b"/><rect x="224" y="71" width="13" height="12" rx="2" fill="#f2c230"/></g>
+              <g><rect x="176" y="87" width="13" height="12" rx="2" fill="#9b6bd6"/><rect x="192" y="87" width="13" height="12" rx="2" fill="#f2c230"/><rect x="208" y="87" width="13" height="12" rx="2" fill="#e26d8a"/><rect x="224" y="87" width="13" height="12" rx="2" fill="#5aa9e6"/></g>
+            </g>
+            <!-- lunch corner -->
+            <g id="lunchCorner">
+              <rect x="262" y="62" width="76" height="44" rx="4" fill="#c9a27a" stroke="#9c7650" stroke-width="2"/>
+              <rect x="266" y="66" width="68" height="36" fill="#e8cfae"/>
+              <g><rect x="270" y="72" width="18" height="12" rx="2" fill="#fff" stroke="#d33"/><rect x="292" y="72" width="18" height="12" rx="2" fill="#fff" stroke="#d33"/><rect x="314" y="72" width="18" height="12" rx="2" fill="#fff" stroke="#d33"/></g>
+              <g><path d="M272 99 L285 88 L288 99Z" fill="#fff" stroke="#333"/><path d="M294 99 L307 88 L310 99Z" fill="#fff" stroke="#333"/><path d="M316 99 L329 88 L332 99Z" fill="#fff" stroke="#333"/></g>
+            </g>
+            <!-- lower aisle shelves -->
+            <g opacity=".95">
+              <rect x="70" y="150" width="110" height="30" rx="4" fill="#d8b48c" stroke="#9c7650" stroke-width="2"/>
+              <g><circle cx="84" cy="165" r="6" fill="#f4a024"/><circle cx="100" cy="165" r="6" fill="#e0524d"/><circle cx="116" cy="165" r="6" fill="#6bbf59"/><circle cx="132" cy="165" r="6" fill="#f4a024"/><circle cx="148" cy="165" r="6" fill="#5aa9e6"/><circle cx="164" cy="165" r="6" fill="#e26d8a"/></g>
+              <rect x="215" y="150" width="110" height="30" rx="4" fill="#d8b48c" stroke="#9c7650" stroke-width="2"/>
+              <g><rect x="222" y="157" width="14" height="16" rx="2" fill="#f7e08a"/><rect x="240" y="157" width="14" height="16" rx="2" fill="#bfe3f7"/><rect x="258" y="157" width="14" height="16" rx="2" fill="#f7c6d9"/><rect x="276" y="157" width="14" height="16" rx="2" fill="#cdeab8"/><rect x="294" y="157" width="14" height="16" rx="2" fill="#f7e08a"/></g>
+            </g>
+            <!-- tobacco shelf behind counter -->
+            <g id="tobacco">
+              <rect x="346" y="128" width="40" height="70" rx="3" fill="#5b4a63" stroke="#3d3044" stroke-width="2"/>
+              <g fill="#d9cbe3"><rect x="350" y="133" width="14" height="12" rx="1"/><rect x="368" y="133" width="14" height="12" rx="1"/><rect x="350" y="149" width="14" height="12" rx="1"/><rect x="368" y="149" width="14" height="12" rx="1"/><rect x="350" y="165" width="14" height="12" rx="1"/><rect x="368" y="165" width="14" height="12" rx="1"/><rect x="350" y="181" width="14" height="12" rx="1"/><rect x="368" y="181" width="14" height="12" rx="1"/></g>
+            </g>
+            <!-- counter -->
+            <g id="counterSvg">
+              <rect x="236" y="196" width="150" height="40" rx="6" fill="#652F8D"/>
+              <rect x="236" y="196" width="150" height="8" rx="4" fill="#7d45a8"/>
+              <rect x="236" y="232" width="150" height="4" fill="#A5CF4C"/>
+              <text x="262" y="226" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">CU</text>
+              <rect x="256" y="228" width="12" height="2" fill="#A5CF4C"/>
+              <!-- POS monitor -->
+              <rect x="300" y="170" width="40" height="28" rx="3" fill="#2a2533" stroke="#15121b" stroke-width="2"/>
+              <rect x="304" y="174" width="32" height="20" rx="2" fill="#9be07a"/>
+              <rect x="316" y="198" width="8" height="4" fill="#15121b"/>
+              <!-- card terminal -->
+              <rect x="348" y="180" width="18" height="18" rx="3" fill="#3a3346" stroke="#15121b"/>
+              <rect x="351" y="183" width="12" height="6" fill="#8fd3ff"/>
+              <path d="M351 193H363" stroke="#aaa" stroke-width="2"/>
+            </g>
+            <!-- front wall + automatic door -->
+            <rect x="10" y="258" width="146" height="6" fill="#652F8D"/>
+            <rect x="244" y="258" width="146" height="6" fill="#652F8D"/>
+            <rect x="150" y="254" width="100" height="12" rx="2" fill="#8a8f9c"/>
+            <g class="doorL"><rect x="153" y="255" width="47" height="10" fill="url(#glass)" stroke="#6b90a8"/></g>
+            <g class="doorR"><rect x="200" y="255" width="47" height="10" fill="url(#glass)" stroke="#6b90a8"/></g>
+            <circle cx="200" cy="250" r="3" fill="#e0313b"/>
+          </svg>
+          <div class="lbl" style="left:8%;top:68%" data-l="fridge"></div>
+          <div class="lbl promo" style="left:27.5%;top:40%" data-l="promo"></div>
+          <div class="lbl" style="left:51.5%;top:40%" data-l="snack"></div>
+          <div class="lbl" style="left:75%;top:40%" data-l="lunch"></div>
+          <div class="lbl" style="left:91.5%;top:70%" data-l="tobacco"></div>
+          <div class="lbl" style="left:77%;top:82%" data-l="counter"></div>
+          <div class="lbl" style="left:50%;top:94%" data-l="door"></div>
+          <div class="chime" id="chime">🔔 딩동!</div>
+          <div class="actor" id="staff"><svg class="fig" viewBox="0 0 40 60"><ellipse cx="20" cy="57" rx="12" ry="3" fill="rgba(0,0,0,.15)"/><rect x="11" y="30" width="18" height="24" rx="6" fill="#652F8D"/><rect x="11" y="44" width="18" height="4" fill="#A5CF4C"/><circle cx="20" cy="19" r="12" fill="#f6d2b3"/><path d="M8 17 Q20 2 32 17 Q26 11 20 12 Q14 11 8 17Z" fill="#3a2a22"/><circle cx="16" cy="20" r="1.5" fill="#222"/><circle cx="24" cy="20" r="1.5" fill="#222"/><path d="M16 25 Q20 28 24 25" stroke="#b5654a" fill="none" stroke-width="1.5" stroke-linecap="round"/><rect x="9" y="5" width="22" height="6" rx="3" fill="#652F8D"/><rect x="15" y="2" width="10" height="5" rx="2" fill="#A5CF4C"/></svg><span class="nm" id="staffNm"></span></div>
+          <div class="actor" id="cust"><svg class="fig" viewBox="0 0 40 60"><ellipse cx="20" cy="57" rx="12" ry="3" fill="rgba(0,0,0,.15)"/><rect x="11" y="30" width="18" height="24" rx="6" class="shirt" fill="#f08a24"/><circle cx="20" cy="19" r="12" fill="#f6d2b3"/><path class="hair" d="M8 18 Q20 3 32 18 L32 14 Q20 4 8 14Z" fill="#2b2b2b"/><circle cx="16" cy="20" r="1.5" fill="#222"/><circle cx="24" cy="20" r="1.5" fill="#222"/><path d="M16 25 Q20 28 24 25" stroke="#b5654a" fill="none" stroke-width="1.5" stroke-linecap="round"/></svg><span class="carry">🛍️</span><span class="nm" id="custNm"></span></div>
+          <div class="bubble staff hidden" id="bubStaff"></div>
+          <div class="bubble cust hidden" id="bubCust"></div>
+        </div>
+
+        <div class="mat" id="mat">
+          <h3 id="matTitle"></h3>
+          <div class="mat-area" id="matArea">
+            <div class="zone left" id="zoneL"><span class="zt" id="ztL"></span></div>
+            <div class="zone right" id="zoneR"><span class="zt" id="ztR"></span></div>
+            <div class="vline"></div>
+            <button type="button" class="vline-btn" id="btnLine"></button>
+          </div>
+          <div class="mat-tools">
+            <button type="button" class="tool" id="btnQty"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="panel">
+          <div class="mission"><span class="n" id="mNum"></span><span id="mission"></span></div>
+          <div class="dialog" id="dialog"></div>
+          <div class="wait hidden" id="wait"></div>
+          <div class="choices" id="choices"></div>
+          <div class="feedback hidden" id="feedback"></div>
+        </div>
+        <div class="pos" id="pos">
+          <h3 id="posTitle"></h3>
+          <div class="screen">
+            <div class="hd"><span>CU POS</span><span id="posRound"></span></div>
+            <div id="posRows"></div>
+            <div class="tot"><span id="totLbl"></span><span id="totVal">0</span></div>
+          </div>
+          <div class="posmsg" id="posMsg"></div>
+          <div class="keys" id="posKeys"></div>
+          <div class="term"><div class="slot" id="slot"><span class="cc"></span><span class="finger">👇</span></div><span id="termLbl"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenResult" class="card hidden">
+    <h1 id="resTitle" style="text-align:center"></h1>
+    <div class="stars" id="resStars"></div>
+    <div class="res-score" id="resScore"></div>
+    <div class="res-grid" id="resGrid"></div>
+    <div id="resMiss"></div>
+    <div class="row-btns">
+      <button class="btn primary" id="btnAgain" type="button"></button>
+      <a class="btn ghost" id="btnToList" href="./index.html"></a>
+    </div>
+  </section>
+</main>
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast hidden" id="toast"></div>
+<script>
+
+const T = (ko, vi, my) => ({ko, vi, my});
+const UI = {
+ topTitle: T('2D 메타버스 CU 매장 체험 (시범)','Trải nghiệm cửa hàng CU metaverse 2D (thử nghiệm)','2D မက်တာဗာ့စ် CU ဆိုင် စမ်းသပ်ခြင်း (နမူနာ)'),
+ back: T('← 14개 시나리오 훈련','← Luyện 14 tình huống','← အခြေအနေ ၁၄ ခု လေ့ကျင့်ရန်'),
+ demo: T('시범 버전','Bản thử nghiệm','နမူနာ ဗားရှင်း'),
+ startTitle: T('2D 메타버스 CU 매장에서 접객·계산 연습','Luyện tiếp khách và tính tiền trong cửa hàng CU metaverse 2D','2D မက်တာဗာ့စ် CU ဆိုင်တွင် ဧည့်ခံခြင်းနှင့် ငွေရှင်းခြင်း လေ့ကျင့်ရန်'),
+ startLead: T('자동문으로 손님이 들어오면 인사하고, 계산대에서 가상 구분선을 그은 뒤 봉투 안내, 1개씩 스캔, 행사·신분증 확인, 결제까지 실제 매장 흐름대로 연습합니다. 손님 2명이 차례로 옵니다.','Khi khách bước qua cửa tự động, hãy chào; tại quầy hãy kẻ vạch phân chia ảo rồi hỏi túi, quét từng sản phẩm, kiểm tra khuyến mãi·giấy tờ và thanh toán theo đúng trình tự thực tế. Có 2 khách lần lượt đến.','အလိုအလျောက်တံခါးမှ ဧည့်သည် ဝင်လာလျှင် နှုတ်ဆက်ပြီး၊ ငွေရှင်းကောင်တာတွင် စိတ်ကူးပိုင်းခြားမျဉ်း ဆွဲကာ အိတ်မေးခြင်း၊ တစ်ခုချင်း စကင်ဖတ်ခြင်း၊ ပရိုမိုးရှင်း·မှတ်ပုံတင် စစ်ခြင်း၊ ငွေရှင်းခြင်းအထိ အမှန်တကယ်ဆိုင်အတိုင်း လေ့ကျင့်ပါ။ ဧည့်သည် ၂ ဦး အလှည့်ကျ လာပါမည်။'),
+ start: T('▶ 체험 시작하기','▶ Bắt đầu trải nghiệm','▶ စမ်းသပ်မှု စတင်ရန်'),
+ feat1: T('🚪 자동문 입점 · 어서오세요!','🚪 Khách vào qua cửa tự động · 어서오세요!','🚪 အလိုအလျောက်တံခါး ဝင်ခြင်း · 어서오세요!'),
+ feat2: T('📏 가상 구분선: 왼쪽 미스캔 · 오른쪽 스캔 완료','📏 Vạch ảo: trái chưa quét · phải đã quét','📏 စိတ်ကူးမျဉ်း: ဘယ် မဖတ်ရသေး · ညာ ဖတ်ပြီး'),
+ feat3: T('🛍️ 봉투: 일반 100원 · 큰 배달봉투 150원','🛍️ Túi: thường 100 won · túi giao hàng lớn 150 won','🛍️ အိတ်: ပုံမှန် ၁၀၀ ဝမ် · ပို့ဆောင်ရေးအိတ်ကြီး ၁၅၀ ဝမ်'),
+ feat4: T('🔞 담배 신분증 확인 · 카드/현금 결제 · 배웅','🔞 Kiểm tra giấy tờ khi mua thuốc lá · thanh toán thẻ/tiền mặt · tiễn khách','🔞 ဆေးလိပ် မှတ်ပုံတင်စစ်ခြင်း · ကတ်/ငွေသား ငွေရှင်းခြင်း · နှုတ်ဆက်ပို့ခြင်း'),
+ r1intro: T('손님 1 · 카드 결제','Khách 1 · Thanh toán thẻ','ဧည့်သည် ၁ · ကတ်ဖြင့် ငွေရှင်း'),
+ r1desc: T('일반 봉투 100원, 비슷한 콜라 2종, 1+1 음료(매대 왕복), 성인 담배, 카드 직접 삽입','Túi thường 100 won, 2 loại cola giống nhau, đồ uống 1+1 (khách quay lại kệ), thuốc lá người lớn, khách tự cắm thẻ','ပုံမှန်အိတ် ၁၀၀ ဝမ်၊ ဆင်တူကိုလာ ၂ မျိုး၊ 1+1 အချိုရည် (စင်သို့ ပြန်သွား)၊ အရွယ်ရောက် ဆေးလိပ်၊ ကတ်ကိုယ်တိုင်ထိုး'),
+ r2intro: T('손님 2 · 현금 결제','Khách 2 · Thanh toán tiền mặt','ဧည့်သည် ၂ · ငွေသားဖြင့် ငွေရှင်း'),
+ r2desc: T('큰 배달봉투 150원, 도시락·생수, 미성년자 담배 거절·품목 취소, 현금 3종 복창, 현금영수증','Túi giao hàng lớn 150 won, cơm hộp·nước suối, từ chối bán thuốc lá cho trẻ vị thành niên·hủy món, đọc 3 loại số tiền mặt, hóa đơn tiền mặt','ပို့ဆောင်ရေးအိတ်ကြီး ၁၅၀ ဝမ်၊ ထမင်းဘူး·ရေသန့်၊ အရွယ်မရောက်သူ ဆေးလိပ် ငြင်းပယ်·ပစ္စည်းပယ်ဖျက်၊ ငွေသား ၃ မျိုး ပြန်ပြော၊ ငွေသားပြေစာ'),
+ staff: T('스태프','Nhân viên','ဝန်ထမ်း'),
+ cust1: T('손님 1','Khách 1','ဧည့်သည် ၁'),
+ cust2: T('손님 2','Khách 2','ဧည့်သည် ၂'),
+ score: T('점수','Điểm','ရမှတ်'),
+ step: T('단계','Bước','အဆင့်'),
+ fridge: T('음료 냉장고','Tủ lạnh đồ uống','အချိုရည် ရေခဲသေတ္တာ'),
+ promo: T('1+1 행사 매대','Kệ khuyến mãi 1+1','1+1 ပရိုမိုးရှင်းစင်'),
+ snack: T('과자 진열대','Kệ bánh snack','မုန့်စင်'),
+ lunch: T('간편식 코너','Góc đồ ăn liền','အသင့်စား အစားအစာ'),
+ tobacco: T('담배 진열대','Kệ thuốc lá','ဆေးလိပ်စင်'),
+ counter: T('계산대','Quầy tính tiền','ငွေရှင်းကောင်တာ'),
+ door: T('자동문','Cửa tự động','အလိုအလျောက်တံခါး'),
+ matTitle: T('계산대 스캔 매트','Thảm quét hàng trên quầy','ကောင်တာ စကင်ဖတ် ဖျာ'),
+ ztL0: T('계산대 위 상품','Sản phẩm trên quầy','ကောင်တာပေါ် ပစ္စည်းများ'),
+ ztL: T('◀ 미스캔 (안 찍은 상품)','◀ Chưa quét','◀ မဖတ်ရသေး'),
+ ztR: T('스캔 완료 (찍은 상품) ▶','Đã quét ▶','ဖတ်ပြီး ▶'),
+ drawLine: T('📏 가상 구분선 긋기','📏 Kẻ vạch phân chia ảo','📏 စိတ်ကူးပိုင်းခြားမျဉ်း ဆွဲရန်'),
+ qty: T('수량 ×2 (한 번에 2개?)','Số lượng ×2 (2 cái một lần?)','အရေအတွက် ×2 (တစ်ခါ ၂ ခု?)'),
+ posTitle: T('모의 CU POS','POS CU mô phỏng','CU POS အတု'),
+ total: T('합계','Tổng cộng','စုစုပေါင်း'),
+ term: T('카드 단말기 (손님이 직접 꽂기)','Máy quẹt thẻ (khách tự cắm)','ကတ်စက် (ဧည့်သည် ကိုယ်တိုင်ထိုး)'),
+ bag100: T('일반 봉투 100원','Túi thường 100 won','ပုံမှန်အိတ် ၁၀၀ ဝမ်'),
+ bag150: T('큰 배달봉투 150원','Túi giao hàng lớn 150 won','ပို့ဆောင်ရေးအိတ်ကြီး ၁၅၀ ဝမ်'),
+ bagNo: T('봉투 없음','Không lấy túi','အိတ် မယူ'),
+ bag: T('봉투','Túi','အိတ်'),
+ pay: T('결제','Thanh toán','ငွေရှင်း'),
+ cashKey: T('현금','Tiền mặt','ငွေသား'),
+ cardKey: T('카드','Thẻ','ကတ်'),
+ cancel: T('품목 취소','Hủy món','ပစ္စည်း ပယ်ဖျက်'),
+ idKey: T('신분증 확인','Kiểm tra giấy tờ','မှတ်ပုံတင် စစ်ဆေး'),
+ wait: T('손님이 이동하고 있어요…','Khách đang di chuyển…','ဧည့်သည် ရွှေ့နေပါသည်…'),
+ next: T('다음 ▶','Tiếp theo ▶','ရှေ့သို့ ▶'),
+ retry: T('다시 선택하기','Chọn lại','ပြန်ရွေးရန်'),
+ speak: T('한국어 듣기','Nghe tiếng Hàn','ကိုရီးယားစကား နားထောင်ရန်'),
+ okFb: T('정답이에요! 👍','Chính xác! 👍','မှန်ပါတယ်! 👍'),
+ badFb: T('아쉬워요. 다시 해볼까요?','Chưa đúng. Thử lại nhé?','မမှန်သေးပါ။ ပြန်ကြိုးစားကြည့်မလား?'),
+ needLine: T('먼저 가상 구분선을 그어 안 찍은 상품과 찍은 상품을 나눠 주세요.','Trước tiên hãy kẻ vạch ảo để chia sản phẩm chưa quét và đã quét.','ဦးစွာ မဖတ်ရသေးသော ပစ္စည်းနှင့် ဖတ်ပြီး ပစ္စည်းကို ခွဲရန် စိတ်ကူးမျဉ်း ဆွဲပါ။'),
+ qtyWarn: T('[수량 ×2]를 누르면 같은 상품 2개로 등록됩니다. 콜라 오리지널과 콜라 제로는 비슷하지만 다른 상품이라 여러 개라도 반드시 1개씩 개별 스캔해야 해요.','Nếu bấm [Số lượng ×2], máy sẽ ghi là 2 sản phẩm giống nhau. Cola thường và Cola Zero giống nhau nhưng là hai sản phẩm khác nhau, nên dù nhiều cái cũng phải quét từng cái một.','[အရေအတွက် ×2] ကို နှိပ်လျှင် တူညီသောပစ္စည်း ၂ ခုအဖြစ် မှတ်ပါသည်။ ကိုလာ မူရင်းနှင့် ကိုလာ ဇီးရိုးသည် ဆင်တူသော်လည်း မတူသော ပစ္စည်းဖြစ်၍ အများအပြားဖြစ်စေ တစ်ခုချင်း သေချာစွာ စကင်ဖတ်ရပါမည်။'),
+ scanTip: T('왼쪽(미스캔) 상품을 하나씩 눌러 오른쪽(스캔 완료)으로 옮기세요. POS 화면에서 잘 찍혔는지, 행사인지 확인하세요.','Bấm từng sản phẩm bên trái (chưa quét) để chuyển sang bên phải (đã quét). Nhìn màn hình POS xem đã quét đúng và có khuyến mãi không.','ဘယ်ဘက် (မဖတ်ရသေး) ပစ္စည်းကို တစ်ခုချင်း နှိပ်၍ ညာဘက် (ဖတ်ပြီး) သို့ ရွှေ့ပါ။ POS မျက်နှာပြင်တွင် မှန်ကန်စွာ ဖတ်မိခြင်း၊ ပရိုမိုးရှင်း ဟုတ်မဟုတ် ကြည့်ပါ။'),
+ promoMsg: T('⚠️ 1+1 행사 (1개 미수령!)','⚠️ Khuyến mãi 1+1 (thiếu 1 cái!)','⚠️ 1+1 ပရိုမိုးရှင်း (၁ ခု မယူရသေး!)'),
+ promoOk: T('✅ 1+1 행사 적용 (-','✅ Đã áp dụng 1+1 (-','✅ 1+1 သက်ရောက်ပြီး (-'),
+ scanned: T('스캔 완료','Đã quét','ဖတ်ပြီး'),
+ checkScreen: T('POS 화면을 확인하세요: 잘 찍혔는지? 행사는 아닌지?','Hãy xem màn hình POS: đã quét đúng chưa? Có khuyến mãi không?','POS မျက်နှာပြင်ကို ကြည့်ပါ: မှန်ကန်စွာ ဖတ်မိသလား? ပရိုမိုးရှင်း ရှိသလား?'),
+ cancelPick: T('POS 목록에서 취소할 담배 줄을 누른 뒤 [품목 취소]를 누르세요.','Bấm vào dòng thuốc lá trong danh sách POS rồi bấm [Hủy món].','POS စာရင်းတွင် ပယ်ဖျက်မည့် ဆေးလိပ်စာကြောင်းကို နှိပ်ပြီး [ပစ္စည်း ပယ်ဖျက်] ကို နှိပ်ပါ။'),
+ cancelled: T('담배 품목 취소 완료','Đã hủy món thuốc lá','ဆေးလိပ် ပယ်ဖျက်ပြီး'),
+ pickRow: T('먼저 POS 목록에서 담배 줄을 눌러 선택하세요.','Trước tiên hãy bấm chọn dòng thuốc lá trong danh sách POS.','ဦးစွာ POS စာရင်းရှိ ဆေးလိပ်စာကြောင်းကို နှိပ်၍ ရွေးပါ။'),
+ wrongRow: T('취소할 상품은 담배입니다. 담배 줄을 선택하세요.','Món cần hủy là thuốc lá. Hãy chọn dòng thuốc lá.','ပယ်ဖျက်ရမည့် ပစ္စည်းမှာ ဆေးလိပ်ဖြစ်သည်။ ဆေးလိပ်စာကြောင်းကို ရွေးပါ။'),
+ adult: T('성인입니다 (판매 가능)','Là người lớn (được bán)','အရွယ်ရောက်သူ (ရောင်းနိုင်)'),
+ minor: T('미성년자입니다 (판매 불가)','Là trẻ vị thành niên (không được bán)','အရွယ်မရောက်သူ (မရောင်းနိုင်)'),
+ idTitle: T('🪪 신분증 확인','🪪 Kiểm tra giấy tờ tùy thân','🪪 မှတ်ပုံတင် စစ်ဆေးခြင်း'),
+ idNote: T('2026년 기준: 2007년 12월 31일 이전 출생자는 성인입니다.','Theo năm 2026: người sinh trước 31/12/2007 là người lớn.','၂၀၂၆ ခုနှစ်အရ: ၂၀၀၇ ဒီဇင်ဘာ ၃၁ မတိုင်မီ မွေးသူသည် အရွယ်ရောက်သူ ဖြစ်သည်။'),
+ idName: T('주민등록증','Thẻ căn cước','နိုင်ငံသားမှတ်ပုံတင်'),
+ birth: T('생년월일','Ngày sinh','မွေးသက္ကရာဇ်'),
+ idAsk: T('신분증을 보고 성인인지 미성년자인지 판별하세요.','Xem giấy tờ và xác định là người lớn hay trẻ vị thành niên.','မှတ်ပုံတင်ကို ကြည့်၍ အရွယ်ရောက်သူလား အရွယ်မရောက်သူလား ဆုံးဖြတ်ပါ။'),
+ resTitle: T('체험 완료! 수고하셨습니다','Hoàn thành trải nghiệm! Bạn đã làm rất tốt','စမ်းသပ်မှု ပြီးပါပြီ! ပင်ပန်းသွားပါပြီ'),
+ mistakes: T('실수','Số lỗi','အမှား'),
+ again: T('처음부터 다시 하기','Làm lại từ đầu','အစမှ ပြန်လုပ်ရန်'),
+ toList: T('14개 시나리오 훈련으로','Đến luyện 14 tình huống','အခြေအနေ ၁၄ ခု လေ့ကျင့်ရန်သို့'),
+ missTitle: T('다시 볼 부분','Phần cần xem lại','ပြန်ကြည့်ရမည့် အပိုင်း'),
+ noMiss: T('실수 없이 완벽하게 응대했어요! 🎉','Bạn đã phục vụ hoàn hảo, không sai sót! 🎉','အမှားမရှိ ပြီးပြည့်စုံစွာ ဧည့်ခံနိုင်ခဲ့ပါသည်! 🎉'),
+ roundDone: T('손님 1 응대 완료! 다음 손님이 곧 들어옵니다.','Đã phục vụ xong khách 1! Khách tiếp theo sắp vào.','ဧည့်သည် ၁ ဧည့်ခံပြီးပါပြီ! နောက်ဧည့်သည် မကြာမီ ဝင်လာပါမည်။'),
+ nextCust: T('손님 2 맞이하기 ▶','Đón khách 2 ▶','ဧည့်သည် ၂ ကို ကြိုဆိုရန် ▶'),
+ bagAdded: T('봉투 등록','Đã thêm túi','အိတ် ထည့်ပြီး'),
+ paid: T('결제 완료','Thanh toán xong','ငွေရှင်းပြီး'),
+ change: T('거스름돈','Tiền thừa','အကြွေ'),
+ received: T('받은 금액','Tiền nhận','လက်ခံငွေ'),
+ polite: T('담배를 손님 앞으로 공손히 놓아드렸어요.','Đã đặt thuốc lá lịch sự trước mặt khách.','ဆေးလိပ်ကို ဧည့်သည်ရှေ့တွင် ယဉ်ကျေးစွာ ချပေးခဲ့သည်။'),
+};
+const ITEMS = {
+ cola:  {em:'🥤', price:2000, n:T('콜라 오리지널','Cola thường','ကိုလာ မူရင်း')},
+ zero:  {em:'🥤', price:2000, n:T('콜라 제로','Cola Zero','ကိုလာ ဇီးရိုး')},
+ p11:   {em:'🧃', price:2500, n:T('1+1 음료','Đồ uống 1+1','1+1 အချိုရည်')},
+ lunch: {em:'🍱', price:4500, n:T('도시락','Cơm hộp','ထမင်းဘူး')},
+ water: {em:'💧', price:1000, n:T('생수','Nước suối','ရေသန့်')},
+ cig:   {em:'🚬', price:4500, n:T('담배','Thuốc lá','ဆေးလိပ်')},
+};
+
+const C = {
+ enter: T('(손님이 자동문으로 들어온다)','(Khách bước vào qua cửa tự động)','(ဧည့်သည် အလိုအလျောက်တံခါးမှ ဝင်လာသည်)'),
+ arrive1: T('(손님이 콜라 오리지널, 콜라 제로, 1+1 음료 1개를 계산대에 올려놓는다)','(Khách đặt Cola thường, Cola Zero và 1 đồ uống 1+1 lên quầy)','(ဧည့်သည် ကိုလာ မူရင်း၊ ကိုလာ ဇီးရိုးနှင့် 1+1 အချိုရည် ၁ ခုကို ကောင်တာပေါ် တင်သည်)'),
+ arrive2: T('(손님이 도시락과 생수를 계산대에 올려놓는다)','(Khách đặt cơm hộp và nước suối lên quầy)','(ဧည့်သည် ထမင်းဘူးနှင့် ရေသန့်ကို ကောင်တာပေါ် တင်သည်)'),
+ bagYes1: T('네, 일반 봉투 주세요.','Vâng, cho tôi túi thường.','ဟုတ်ကဲ့၊ ပုံမှန်အိတ် ပေးပါ။'),
+ bagYes2: T('네, 큰 배달봉투 주세요.','Vâng, cho tôi túi giao hàng lớn.','ဟုတ်ကဲ့၊ ပို့ဆောင်ရေးအိတ်ကြီး ပေးပါ။'),
+ brought: T('(손님이 1+1 음료 1개를 더 가지고 돌아온다)','(Khách quay lại với thêm 1 đồ uống 1+1)','(ဧည့်သည် 1+1 အချိုရည် ၁ ခု ထပ်ယူ၍ ပြန်လာသည်)'),
+ cigAsk: T('담배 한 갑 주세요.','Cho tôi một bao thuốc lá.','ဆေးလိပ် တစ်ဘူး ပေးပါ။'),
+ giveId: T('(신분증을 건넨다)','(Đưa giấy tờ tùy thân)','(မှတ်ပုံတင် ပေးသည်)'),
+ cardIn: T('(손님이 카드를 단말기에 직접 꽂는다)','(Khách tự cắm thẻ vào máy)','(ဧည့်သည် ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုးသည်)'),
+ cash20: T('(20,000원을 낸다)','(Đưa 20.000 won)','(၂၀,၀၀၀ ဝမ် ပေးသည်)'),
+ leave: T('(손님이 뒤돌아서 나간다)','(Khách quay người đi ra)','(ဧည့်သည် လှည့်၍ ထွက်သွားသည်)'),
+ noReceipt: T('아니요, 괜찮아요.','Không, không cần đâu.','မလိုပါဘူး။'),
+};
+const S = {
+ greet: T('어서오세요!','Chào mừng quý khách!','ကြိုဆိုပါတယ်!'),
+ hi: T('안녕하세요~','Xin chào~','မင်္ဂလာပါ~'),
+ silent: T('(인사 없이 계산 준비만 한다)','(Không chào, chỉ chuẩn bị tính tiền)','(နှုတ်မဆက်ဘဲ ငွေရှင်းရန်သာ ပြင်သည်)'),
+ wait: T('잠시만 기다려주세요.','Xin vui lòng đợi một chút.','ခဏစောင့်ပေးပါ။'),
+ waitBag: T('잠시만 기다려주세요. 봉투 필요하세요?','Xin đợi một chút. Quý khách có cần túi không?','ခဏစောင့်ပေးပါ။ အိတ် လိုပါသလား?'),
+ grab: T('(말없이 상품을 집는다)','(Không nói gì, cầm lấy sản phẩm)','(ဘာမှမပြောဘဲ ပစ္စည်းကို ယူသည်)'),
+ bag: T('봉투 필요하세요?','Quý khách có cần túi không?','အိတ် လိုပါသလား?'),
+ bagNoAsk: T('(봉투를 묻지 않고 스캔부터 한다)','(Không hỏi túi, quét luôn)','(အိတ်မမေးဘဲ စကင်စဖတ်သည်)'),
+ bagCharge: T('(묻지 않고 봉투에 담아 봉투값을 추가한다)','(Không hỏi, cho vào túi và tính tiền túi)','(မမေးဘဲ အိတ်ထဲထည့်၍ အိတ်ဖိုး ထည့်သည်)'),
+ p11: T('1+1입니다. 1개 더 가져오시면 증정입니다.','Đây là hàng 1+1. Lấy thêm 1 cái nữa sẽ được tặng ạ.','1+1 ပရိုမိုးရှင်းပါ။ နောက်တစ်ခု ထပ်ယူလာလျှင် လက်ဆောင်ပါ။'),
+ p11short: T('1+1 입니다. 1개 더 가져오세요.','Là 1+1. Hãy lấy thêm 1 cái.','1+1 ပါ။ နောက်တစ်ခု ထပ်ယူခဲ့ပါ။'),
+ p11one: T('(안내 없이 1개 가격으로 계산한다)','(Không báo, tính giá 1 cái)','(မပြောဘဲ ၁ ခုဈေးဖြင့် တွက်သည်)'),
+ applied: T('1+1 적용 되셨습니다.','Đã áp dụng 1+1 ạ.','1+1 သက်ရောက်ပြီးပါပြီ။'),
+ appliedNo: T('(아무 말 없이 다음으로 넘어간다)','(Không nói gì, chuyển tiếp)','(ဘာမှမပြောဘဲ ဆက်လုပ်သည်)'),
+ id: T('죄송하지만 신분증 좀 확인해드리겠습니다.','Xin lỗi, tôi xin phép kiểm tra giấy tờ tùy thân một chút.','တောင်းပန်ပါတယ်၊ မှတ်ပုံတင် ခဏ စစ်ဆေးပါရစေ။'),
+ idBlunt: T('신분증 보여줘요.','Cho xem giấy tờ.','မှတ်ပုံတင် ပြပါ။'),
+ idNo: T('(신분증 확인 없이 바로 담배를 준다)','(Không kiểm tra giấy tờ, đưa thuốc lá luôn)','(မှတ်ပုံတင် မစစ်ဘဲ ဆေးလိပ် ချက်ချင်းပေးသည်)'),
+ hand: T('손님 앞으로 공손히 놓아드린다','Đặt lịch sự trước mặt khách','ဧည့်သည်ရှေ့တွင် ယဉ်ကျေးစွာ ချပေးသည်'),
+ toss: T('계산대 옆에 툭 던지듯 놓는다','Đặt mạnh sang bên cạnh quầy như ném','ကောင်တာဘေးသို့ ပစ်ချသလို ချသည်'),
+ paid: T('결제되셨습니다!','Thanh toán thành công rồi ạ!','ငွေပေးချေပြီးပါပြီ!'),
+ paidNo: T('(말없이 카드를 가리킨다)','(Không nói gì, chỉ vào thẻ)','(ဘာမှမပြောဘဲ ကတ်ကို လက်ညှိုးထိုးသည်)'),
+ bye: T('감사합니다. 안녕히 가세요.','Cảm ơn quý khách. Tạm biệt ạ.','ကျေးဇူးတင်ပါတယ်။ ကောင်းကောင်း ပြန်ပါ။'),
+ byeNo: T('(인사 없이 다음 손님을 기다린다)','(Không chào, chờ khách tiếp theo)','(နှုတ်မဆက်ဘဲ နောက်ဧည့်သည်ကို စောင့်သည်)'),
+ refuse: T('죄송합니다. 미성년자에게는 담배를 판매할 수 없습니다.','Xin lỗi, chúng tôi không thể bán thuốc lá cho trẻ vị thành niên.','တောင်းပန်ပါတယ်၊ အရွယ်မရောက်သူကို ဆေးလိပ် မရောင်းနိုင်ပါ။'),
+ sellMinor: T('(곧 성인이니 그냥 판매한다)','(Sắp đủ tuổi nên vẫn bán)','(မကြာမီ အရွယ်ရောက်မည်ဖြစ်၍ ရောင်းလိုက်သည်)'),
+ refuseRude: T('미성년자는 안 돼요!','Trẻ vị thành niên không được!','အရွယ်မရောက်သူ မရပါ!'),
+ receipt: T('현금영수증 필요하세요?','Quý khách có cần hóa đơn tiền mặt không?','ငွေသားပြေစာ လိုပါသလား?'),
+ receiptNo: T('(묻지 않고 현금영수증 없이 마무리한다)','(Không hỏi, kết thúc mà không xuất hóa đơn tiền mặt)','(မမေးဘဲ ငွေသားပြေစာမထုတ်ဘဲ ပြီးဆုံးသည်)'),
+};
+const TIP = {
+ greet: T('고객이 들어오고 나가실 때 고개를 가볍게 숙이고 고객이 들을 수 있게 인사합니다.','Khi khách vào và ra, hãy cúi đầu nhẹ và chào đủ lớn để khách nghe thấy.','ဧည့်သည် ဝင်လာချိန်နှင့် ထွက်သွားချိန်တွင် ခေါင်းကို အနည်းငယ်ညွှတ်၍ ဧည့်သည် ကြားနိုင်အောင် နှုတ်ဆက်ပါ။'),
+ wait: T("손님이 물건을 가지고 오면 '잠시만 기다려주세요'라고 먼저 양해를 구합니다.",'Khi khách mang hàng đến, hãy nói "잠시만 기다려주세요" để xin phép trước.','ဧည့်သည် ပစ္စည်းယူလာလျှင် "잠시만 기다려주세요" ဟု အရင် ခွင့်တောင်းပါ။'),
+ bag: T('스캔하기 전에 "봉투 필요하세요?"라고 묻습니다. 일반 봉투 100원, 큰 배달봉투 150원입니다.','Trước khi quét, hãy hỏi "봉투 필요하세요?". Túi thường 100 won, túi giao hàng lớn 150 won.','စကင်မဖတ်မီ "봉투 필요하세요?" ဟု မေးပါ။ ပုံမှန်အိတ် ၁၀၀ ဝမ်၊ ပို့ဆောင်ရေးအိတ်ကြီး ၁၅၀ ဝမ် ဖြစ်သည်။'),
+ p11: T('POS에 1+1 행사(1개 미수령)가 표시되면 "1+1입니다. 1개 더 가져오시면 증정입니다."라고 안내하고, 가져온 상품은 꼭 스캔합니다.','Khi POS báo 1+1 (thiếu 1 cái), hãy nói "1+1입니다. 1개 더 가져오시면 증정입니다." và nhất định quét sản phẩm khách mang thêm.','POS တွင် 1+1 (၁ ခု မယူရသေး) ပေါ်လျှင် "1+1입니다. 1개 더 가져오시면 증정입니다." ဟု ပြောပြီး ယူလာသော ပစ္စည်းကို မဖြစ်မနေ စကင်ဖတ်ပါ။'),
+ applied: T('증정 상품까지 스캔해 1+1이 적용되면 "1+1 적용 되셨습니다."라고 안내합니다.','Khi đã quét cả sản phẩm tặng và áp dụng 1+1, hãy báo "1+1 적용 되셨습니다."','လက်ဆောင်ပစ္စည်းအထိ ဖတ်၍ 1+1 သက်ရောက်လျှင် "1+1 적용 되셨습니다." ဟု ပြောပါ။'),
+ id: T('담배를 요청하면 쿠션 멘트로 "죄송하지만 신분증 좀 확인해드리겠습니다."라고 양해를 먼저 구합니다.','Khi khách mua thuốc lá, hãy dùng câu đệm "죄송하지만 신분증 좀 확인해드리겠습니다." để xin phép trước.','ဆေးလိပ်တောင်းလျှင် "죄송하지만 신분증 좀 확인해드리겠습니다." ဟူသော နူးညံ့သောစကားဖြင့် အရင် ခွင့်တောင်းပါ။'),
+ hand: T('담배를 옆에 놓으면 손님에겐 던져서 주는 것처럼 보일 수 있습니다. 손님 앞으로 공손히 놓거나 손에 드려야 합니다.','Nếu đặt thuốc lá sang bên cạnh, khách có thể cảm thấy như bị ném cho. Hãy đặt lịch sự trước mặt hoặc trao tận tay khách.','ဆေးလိပ်ကို ဘေးတွင် ချလျှင် ဧည့်သည်က ပစ်ပေးသလို မြင်နိုင်သည်။ ဧည့်သည်ရှေ့တွင် ယဉ်ကျေးစွာ ချပေးပါ သို့မဟုတ် လက်ထဲ ပေးပါ။'),
+ total: T('POS 합계를 확인하고 "O,OOO원입니다."라고 총 금액을 소리 내어 안내합니다.','Xem tổng trên POS và nói to tổng tiền "O,OOO원입니다."','POS စုစုပေါင်းကို ကြည့်၍ "O,OOO원입니다." ဟု စုစုပေါင်းငွေကို အသံထွက် ပြောပါ။'),
+ paid: T('손님이 카드를 단말기에 직접 꽂습니다. 결제가 끝나면 카드 꽂은 곳을 가리키며 "결제되셨습니다!"라고 안내해 손님이 카드를 잊지 않게 합니다.','Khách tự cắm thẻ vào máy. Khi thanh toán xong, hãy chỉ vào chỗ cắm thẻ và nói "결제되셨습니다!" để khách không quên thẻ.','ဧည့်သည် ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုးပါသည်။ ငွေရှင်းပြီးလျှင် ကတ်ထိုးထားသည့်နေရာကို လက်ညှိုးထိုး၍ "결제되셨습니다!" ဟု ပြောပြီး ဧည့်သည် ကတ်မမေ့စေရန် ပြောပါ။'),
+ bye: T('손님이 뒤돌아서 나가실 때 "감사합니다. 안녕히 가세요."라고 인사합니다.','Khi khách quay người đi ra, hãy chào "감사합니다. 안녕히 가세요."','ဧည့်သည် လှည့်၍ ထွက်သွားချိန်တွင် "감사합니다. 안녕히 가세요." ဟု နှုတ်ဆက်ပါ။'),
+ refuse: T('미성년자에게는 담배를 판매할 수 없습니다. 정중하게 거절하고 POS에서 담배 품목을 취소합니다.','Không được bán thuốc lá cho trẻ vị thành niên. Hãy từ chối lịch sự và hủy món thuốc lá trên POS.','အရွယ်မရောက်သူကို ဆေးလိပ် မရောင်းနိုင်ပါ။ ယဉ်ကျေးစွာ ငြင်းပယ်ပြီး POS တွင် ဆေးလိပ်ကို ပယ်ဖျက်ပါ။'),
+ cash: T('현금을 받으면 "20,000원 받았습니다."라고 받은 금액을 말합니다.','Khi nhận tiền mặt, hãy nói số tiền nhận được: "20,000원 받았습니다."','ငွေသား လက်ခံလျှင် "20,000원 받았습니다." ဟု လက်ခံငွေကို ပြောပါ။'),
+ change: T('거스름돈은 금액을 말하며 두 손으로 드립니다.','Khi trả tiền thừa, hãy nói số tiền và đưa bằng hai tay.','အကြွေပြန်အမ်းရာတွင် ငွေပမာဏကို ပြော၍ လက်နှစ်ဖက်ဖြင့် ပေးပါ။'),
+ receipt: T('현금 결제 시 "현금영수증 필요하세요?"라고 묻고, 필요하면 개인/법인을 확인합니다.','Khi thanh toán tiền mặt, hãy hỏi "현금영수증 필요하세요?", nếu cần thì hỏi cá nhân/công ty.','ငွေသားဖြင့် ရှင်းလျှင် "현금영수증 필요하세요?" ဟု မေးပြီး လိုအပ်ပါက တစ်ဦးချင်း/ကုမ္ပဏီ မေးပါ။'),
+};
+const M = {
+ greet: T('손님이 자동문으로 들어왔습니다. 어떻게 인사할까요?','Khách đã vào qua cửa tự động. Bạn chào thế nào?','ဧည့်သည် အလိုအလျောက်တံခါးမှ ဝင်လာပါပြီ။ မည်သို့ နှုတ်ဆက်မလဲ?'),
+ wait: T('손님이 상품을 가지고 계산대에 왔습니다. 뭐라고 말할까요?','Khách đã mang hàng đến quầy. Bạn nói gì?','ဧည့်သည် ပစ္စည်းယူ၍ ကောင်တာသို့ ရောက်လာပါပြီ။ ဘာပြောမလဲ?'),
+ line: T('스캔하기 전에 계산대 매트의 [가상 구분선 긋기]를 눌러 안 찍은 상품과 찍은 상품을 나누세요.','Trước khi quét, bấm [Kẻ vạch phân chia ảo] trên thảm quầy để chia hàng chưa quét và đã quét.','စကင်မဖတ်မီ ကောင်တာဖျာရှိ [စိတ်ကူးပိုင်းခြားမျဉ်း ဆွဲရန်] ကို နှိပ်၍ မဖတ်ရသေး/ဖတ်ပြီး ပစ္စည်းကို ခွဲပါ။'),
+ bag: T('스캔 전에 손님에게 무엇을 물어볼까요?','Trước khi quét, bạn hỏi khách điều gì?','စကင်မဖတ်မီ ဧည့်သည်ကို ဘာမေးမလဲ?'),
+ bagPos1: T('손님이 일반 봉투를 원합니다. POS 화면에서 알맞은 봉투 금액을 터치하세요.','Khách muốn túi thường. Hãy chạm đúng giá túi trên màn hình POS.','ဧည့်သည် ပုံမှန်အိတ် လိုချင်ပါသည်။ POS မျက်နှာပြင်တွင် မှန်ကန်သော အိတ်ဈေးကို တို့ပါ။'),
+ bagPos2: T('손님이 큰 배달봉투를 원합니다. POS 화면에서 알맞은 봉투 금액을 터치하세요.','Khách muốn túi giao hàng lớn. Hãy chạm đúng giá túi trên màn hình POS.','ဧည့်သည် ပို့ဆောင်ရေးအိတ်ကြီး လိုချင်ပါသည်။ POS မျက်နှာပြင်တွင် မှန်ကန်သော အိတ်ဈေးကို တို့ပါ။'),
+ scan1: T('비슷한 콜라 2종과 1+1 음료를 왼쪽에서 1개씩 눌러 스캔하세요.','Hãy quét 2 loại cola giống nhau và đồ uống 1+1 bằng cách bấm từng cái từ bên trái.','ဆင်တူကိုလာ ၂ မျိုးနှင့် 1+1 အချိုရည်ကို ဘယ်ဘက်မှ တစ်ခုချင်း နှိပ်၍ စကင်ဖတ်ပါ။'),
+ scan2: T('도시락과 생수를 왼쪽에서 1개씩 눌러 스캔하세요.','Hãy quét cơm hộp và nước suối bằng cách bấm từng cái từ bên trái.','ထမင်းဘူးနှင့် ရေသန့်ကို ဘယ်ဘက်မှ တစ်ခုချင်း နှိပ်၍ စကင်ဖတ်ပါ။'),
+ promo: T('POS에 1+1 행사가 표시되었습니다. 손님에게 뭐라고 안내할까요?','POS báo khuyến mãi 1+1. Bạn nói với khách thế nào?','POS တွင် 1+1 ပရိုမိုးရှင်း ပေါ်လာပါပြီ။ ဧည့်သည်ကို ဘာပြောမလဲ?'),
+ scanExtra: T('손님이 가져온 1+1 음료 1개를 눌러 스캔하세요.','Hãy bấm quét 1 đồ uống 1+1 mà khách mang thêm.','ဧည့်သည် ယူလာသော 1+1 အချိုရည် ၁ ခုကို နှိပ်၍ စကင်ဖတ်ပါ။'),
+ applied: T('1+1 행사가 적용되었습니다. 손님에게 뭐라고 안내할까요?','Đã áp dụng 1+1. Bạn nói với khách thế nào?','1+1 သက်ရောက်ပြီးပါပြီ။ ဧည့်သည်ကို ဘာပြောမလဲ?'),
+ cig: T('손님이 담배를 요청했습니다. 뭐라고 말할까요?','Khách yêu cầu thuốc lá. Bạn nói gì?','ဧည့်သည် ဆေးလိပ် တောင်းပါပြီ။ ဘာပြောမလဲ?'),
+ cigScan: T('성인 확인이 끝났습니다. POS [신분증 확인]을 누른 뒤 계산대 왼쪽의 담배를 눌러 스캔하세요.','Đã xác nhận người lớn. Bấm [Kiểm tra giấy tờ] trên POS rồi bấm thuốc lá bên trái quầy để quét.','အရွယ်ရောက်သူ ဖြစ်ကြောင်း စစ်ပြီးပါပြီ။ POS [မှတ်ပုံတင် စစ်ဆေး] ကို နှိပ်ပြီး ကောင်တာဘယ်ဘက်ရှိ ဆေးလိပ်ကို နှိပ်၍ စကင်ဖတ်ပါ။'),
+ hand: T('담배를 손님에게 어떻게 전달할까요?','Sau khi thanh toán, bạn đưa thuốc lá cho khách thế nào?','ငွေရှင်းပြီးလျှင် ဆေးလိပ်ကို ဧည့်သည်အား မည်သို့ ပေးမလဲ?'),
+ total: T('POS 합계를 확인하고 손님에게 총 금액을 말하세요.','Xem tổng trên POS và nói tổng tiền cho khách.','POS စုစုပေါင်းကို ကြည့်၍ ဧည့်သည်ကို စုစုပေါင်းငွေ ပြောပါ။'),
+ card: T('손님이 카드를 단말기에 직접 꽂았습니다. 결제가 끝나면 어떻게 안내할까요?','Khách đã tự cắm thẻ vào máy. Khi thanh toán xong, bạn hướng dẫn thế nào?','ဧည့်သည် ကတ်ကို စက်ထဲ ကိုယ်တိုင် ထိုးပါပြီ။ ငွေရှင်းပြီးလျှင် မည်သို့ ပြောမလဲ?'),
+ bye: T('손님이 자동문으로 나가십니다. 뭐라고 인사할까요?','Khách đang đi ra qua cửa tự động. Bạn chào thế nào?','ဧည့်သည် အလိုအလျောက်တံခါးမှ ထွက်သွားပါပြီ။ ဘာပြော၍ နှုတ်ဆက်မလဲ?'),
+ minorCig: T('POS에 등록된 담배를 취소하세요.','Hãy hủy thuốc lá đã đăng ký trên POS.','POS တွင် မှတ်ထားသော ဆေးလိပ်ကို ပယ်ဖျက်ပါ။'),
+ refuse: T('미성년자입니다. 손님에게 어떻게 말할까요?','Khách là trẻ vị thành niên. Bạn nói với khách thế nào?','အရွယ်မရောက်သူ ဖြစ်ပါသည်။ ဧည့်သည်ကို ဘာပြောမလဲ?'),
+ received: T('손님이 현금 20,000원을 냈습니다. 뭐라고 말할까요?','Khách đưa 20.000 won tiền mặt. Bạn nói gì?','ဧည့်သည် ငွေသား ၂၀,၀၀၀ ဝမ် ပေးပါပြီ။ ဘာပြောမလဲ?'),
+ change: T('거스름돈을 드리며 뭐라고 말할까요?','Khi trả tiền thừa, bạn nói gì?','အကြွေပြန်အမ်းရင်း ဘာပြောမလဲ?'),
+ receipt: T('현금 결제 후 무엇을 물어볼까요?','Sau khi thanh toán tiền mặt, bạn hỏi gì?','ငွေသားဖြင့် ရှင်းပြီးနောက် ဘာမေးမလဲ?'),
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const LI = {ko:'ko', vi:'vi', my:'my'};
+let LANG = 'ko';
+try { const s = localStorage.getItem('cu_training_lang'); if (s && LI[s] !== undefined) LANG = s; } catch(e){}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&','<':'<','>':'>','"':'"'}[c]));
+function biSub(loc, ko){ if (LANG==='ko' || !loc || loc===ko) return ''; return '<span class="bi-sub">'+loc+'</span>'; }
+function bt(k){ const v = UI[k]; if(!v) return esc(k); return esc(v.ko) + biSub(esc(v[LANG]), esc(v.ko)); }
+function bl(o){ if(!o) return ''; if(typeof o==='string') return esc(o); const ko = o.ko||''; return esc(ko) + biSub(esc(o[LANG]||''), esc(ko)); }
+const won = n => n.toLocaleString('ko-KR') + '원';
+function koRead(n){
+  const d=['','일','이','삼','사','오','육','칠','팔','구'], u=['','십','백','천'];
+  const part = x => { let r=[], s=String(x).padStart(4,'0'); for(let i=0;i<4;i++){ const v=+s[i]; if(!v) continue; const p=3-i; r.push((v===1&&p>0?'':d[v])+u[p]); } return r; };
+  const man = Math.floor(n/10000), rest = n%10000, out=[];
+  if(man) out.push((man===1?'':part(man).join('·'))+'만');
+  if(rest) out.push(...part(rest));
+  return out.join('·') + ' 원';
+}
+const money = n => won(n) + ' (' + koRead(n) + ')';
+
+/* ---------- sound ---------- */
+const Sound = {
+  muted:false, ctx:null,
+  init(){ try{ this.muted = localStorage.getItem('cu_training_mute')==='1'; }catch(e){} this.render(); },
+  ac(){ if(!this.ctx){ const C = window.AudioContext || window.webkitAudioContext; if(C) this.ctx = new C(); } if(this.ctx && this.ctx.state==='suspended') this.ctx.resume(); return this.ctx; },
+  tone(f, dur, type='sine', vol=0.12, delay=0){ if(this.muted) return; const ac=this.ac(); if(!ac) return; const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02); },
+  beep(){ this.tone(1800,.09,'square',.07); },
+  ok(){ this.tone(880,.12); this.tone(1318,.2,'sine',.12,.1); },
+  bad(){ this.tone(180,.22,'sawtooth',.07); this.tone(140,.25,'sawtooth',.07,.12); },
+  chime(){ this.tone(784,.35,'sine',.14); this.tone(587,.5,'sine',.14,.28); },
+  toggle(){ this.muted=!this.muted; try{ localStorage.setItem('cu_training_mute', this.muted?'1':'0'); }catch(e){} this.render(); if(!this.muted) this.beep(); },
+  render(){ const b=$('#btnMute'); b.textContent = this.muted?'🔇':'🔊'; b.setAttribute('aria-label', this.muted?'효과음 켜기':'효과음 끄기'); }
+};
+const TTS = {
+  ok(){ return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; },
+  speak(text){ if(!text || !this.ok()) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.95; const v = speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
+};
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+/* ---------- state ---------- */
+const G = { screen:'start', round:0, si:0, mistakes:0, miss:[], roundMiss:[0,0], cart:[], bag:0, discount:0, drawn:false, left:[], right:[], busy:false, fb:null, stepMistake:false, tok:0, selRow:null, idOk:false, cigCancelled:false, promoState:'', cust:{x:50,y:104}, bub:{staff:null,cust:null}, dlg:[], paid:false };
+window.__meta = G;
+const P = { outside:[50,104], door:[50,86], in1:[50,76], aisle:[50,47], promo:[30,41], fridge:[19,52], lunch:[72,41], counter:[63,82], counter2:[63,82] };
+
+/* ---------- rounds ---------- */
+const say = (id, m, opts, tip, extra={}) => Object.assign({id, type:'say', m, opts, tip}, extra);
+const ROUNDS = [
+ { name:'r1intro', steps:[
+  {id:'enter', type:'auto', anim:'enter', then:null},
+  say('greet', M.greet, [[S.greet,1],[S.silent],[S.hi]], TIP.greet, {staffLine:S.greet}),
+  {id:'arrive', type:'auto', anim:'arrive1'},
+  say('wait', M.wait, [[S.wait,1],[S.grab],[S.greet]], TIP.wait, {cust:C.arrive1}),
+  {id:'line', type:'line', m:M.line},
+  say('bag', M.bag, [[S.bag,1],[S.bagNoAsk],[S.bagCharge]], TIP.bag),
+  {id:'bagPos', type:'bag', want:100, m:M.bagPos1, cust:C.bagYes1},
+  {id:'scan1', type:'scan', m:M.scan1, items:['cola','zero','p11']},
+  say('promo', M.promo, [[S.p11,1],[S.p11one],[S.p11short]], TIP.p11),
+  {id:'fetch', type:'auto', anim:'fetch'},
+  {id:'scanExtra', type:'scan', m:M.scanExtra, items:['p11x']},
+  say('applied', M.applied, [[S.applied,1],[S.appliedNo],[S.p11]], TIP.applied),
+  {id:'cigReq', type:'auto', anim:'cig'},
+  say('cig', M.cig, [[S.id,1],[S.idNo],[S.idBlunt]], TIP.id, {cust:C.cigAsk}),
+  {id:'id', type:'id', adult:true, birth:'1992.05.14'},
+  {id:'cigScan', type:'cigscan', m:M.cigScan},
+  say('hand', M.hand, [[S.hand,1],[S.toss]], TIP.hand),
+  say('total', M.total, null, TIP.total, {money:'total'}),
+  {id:'card', type:'auto', anim:'card', next:'cardSay'},
+  say('cardSay', M.card, [[S.paid,1],[S.paidNo],[S.bye]], TIP.paid, {point:true}),
+  {id:'leave', type:'auto', anim:'leave'},
+  say('bye', M.bye, [[S.bye,1],[S.byeNo],[S.greet]], TIP.bye, {cust:C.leave}),
+  {id:'roundEnd', type:'roundEnd'},
+ ]},
+ { name:'r2intro', steps:[
+  {id:'enter', type:'auto', anim:'enter'},
+  say('greet', M.greet, [[S.greet,1],[S.silent],[S.hi]], TIP.greet),
+  {id:'arrive', type:'auto', anim:'arrive2'},
+  say('wait', M.wait, [[S.wait,1],[S.grab],[S.greet]], TIP.wait, {cust:C.arrive2}),
+  {id:'line', type:'line', m:M.line},
+  say('bag', M.bag, [[S.bag,1],[S.bagNoAsk],[S.bagCharge]], TIP.bag),
+  {id:'bagPos', type:'bag', want:150, m:M.bagPos2, cust:C.bagYes2},
+  {id:'scan2', type:'scan', m:M.scan2, items:['lunch','water']},
+  {id:'cigReq', type:'auto', anim:'cig'},
+  say('cig', M.cig, [[S.id,1],[S.idNo],[S.idBlunt]], TIP.id, {cust:C.cigAsk}),
+  {id:'id', type:'id', adult:false, birth:'2008.03.02'},
+  say('refuse', M.refuse, [[S.refuse,1],[S.sellMinor],[S.refuseRude]], TIP.refuse),
+  {id:'cancel', type:'cancel', m:M.minorCig},
+  say('total', M.total, null, TIP.total, {money:'total'}),
+  {id:'cash', type:'auto', anim:'cash'},
+  say('received', M.received, null, TIP.cash, {money:'received', cust:C.cash20}),
+  say('change', M.change, null, TIP.change, {money:'change'}),
+  say('receipt', M.receipt, [[S.receipt,1],[S.receiptNo],[S.bye]], TIP.receipt),
+  {id:'leave', type:'auto', anim:'leave'},
+  say('bye', M.bye, [[S.bye,1],[S.byeNo],[S.greet]], TIP.bye, {cust:C.leave}),
+  {id:'end', type:'end'},
+ ]},
+];
+const cur = () => ROUNDS[G.round].steps[G.si];
+const total = () => G.cart.reduce((a,r)=>a + (r.void?0:r.price*r.qty), 0) + G.bag - G.discount;
+
+/* ---------- actors ---------- */
+function place(el, [x,y]){ el.style.left = 'calc(' + x + '% - 4.5%)'; el.style.top = 'calc(' + y + '% - 15%)'; }
+async function walk(points, carry){
+  const c = $('#cust'); c.classList.add('walk'); if(carry!==undefined) c.classList.toggle('has', carry);
+  for(const p of points){ G.cust = p; place(c, p); bubbles(); await sleep(820); }
+  c.classList.remove('walk');
+}
+function door(open){ $('#store').classList.toggle('open', open); if(open){ Sound.chime(); const ch=$('#chime'); ch.classList.add('show'); setTimeout(()=>ch.classList.remove('show'), 1100); } }
+function bubbles(){
+  const c = $('#cust'), s = $('#staff');
+  const put = (b, a, txt) => { if(!txt){ b.classList.add('hidden'); return; } b.classList.remove('hidden'); b.innerHTML = bl(txt); const x = parseFloat(a.style.left) + 4.5; const y = parseFloat(a.style.top); b.style.left = Math.max(24, Math.min(76, x)) + '%'; b.style.top = 'calc(' + y + '% - 16%)'; };
+  put($('#bubStaff'), s, G.bub.staff); put($('#bubCust'), c, G.bub.cust);
+}
+
+/* ---------- rendering ---------- */
+function renderStatic(){
+  document.documentElement.lang = LANG;
+  $$('.langsel button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lang===LANG));
+  $('#topTitle').innerHTML = bt('topTitle'); $('#backLink').innerHTML = bt('back');
+  $('#demoTag').innerHTML = bt('demo'); $('#startTitle').innerHTML = bt('startTitle'); $('#startLead').innerHTML = bt('startLead');
+  $('#feat').innerHTML = ['feat1','feat2','feat3','feat4'].map(k=>'<div>'+bt(k)+'</div>').join('');
+  $('#roundsIntro').innerHTML = '<div><b>'+bt('r1intro')+'</b><br>'+bt('r1desc')+'</div><div><b>'+bt('r2intro')+'</b><br>'+bt('r2desc')+'</div>';
+  $('#btnStart').innerHTML = bt('start');
+  $$('.lbl').forEach(l=>l.innerHTML = bt(l.dataset.l));
+  $('#staffNm').textContent = UI.staff.ko;
+  $('#matTitle').innerHTML = bt('matTitle'); $('#btnQty').innerHTML = bt('qty');
+  $('#posTitle').innerHTML = bt('posTitle'); $('#totLbl').innerHTML = bt('total'); $('#termLbl').innerHTML = bt('term');
+  $('#btnAgain').innerHTML = bt('again'); $('#btnToList').innerHTML = bt('toList');
+  bubbles();
+}
+function spk(text){ return '<button type="button" class="spk" data-say="'+esc(text)+'" aria-label="'+esc(UI.speak.ko)+'">🔈</button>'; }
+function renderHud(){
+  const steps = ROUNDS[G.round].steps.filter(s=>s.type!=='auto' && s.type!=='roundEnd' && s.type!=='end');
+  const done = ROUNDS[G.round].steps.slice(0, G.si+1).filter(s=>s.type!=='auto' && s.type!=='roundEnd' && s.type!=='end').length;
+  $('#hudRound').innerHTML = bt(ROUNDS[G.round].name);
+  $('#hudStep').innerHTML = bt('step') + ' ' + Math.min(done, steps.length) + '/' + steps.length;
+  $('#hudScore').innerHTML = bt('score') + ' ' + Math.max(0, 100 - G.mistakes*5);
+  $('#custNm').innerHTML = bt(G.round===0?'cust1':'cust2');
+  $('#posRound').textContent = (G.round+1) + '/2';
+}
+function renderDialog(){
+  $('#dialog').innerHTML = G.dlg.map(d=>'<div class="dl '+d.who+'"><span class="who">'+(d.who==='cust'?'🧑':'🧑‍💼')+'</span><span class="tx">'+bl(d.t)+'</span>'+(d.who==='staff'||d.say?spk(d.t.ko):'')+'</div>').join('');
+}
+function renderMat(){
+  const area = $('#matArea'); area.classList.toggle('drawn', G.drawn);
+  $('#ztL').innerHTML = bt(G.drawn?'ztL':'ztL0'); $('#ztR').innerHTML = G.drawn?bt('ztR'):'';
+  const lb = $('#btnLine'); lb.innerHTML = bt('drawLine'); const st = cur(); lb.classList.toggle('hidden', G.drawn); lb.classList.toggle('ready', !!(st && st.type==='line'));
+  const st2 = cur(); const canScan = !!(st2 && (st2.type==='scan' || st2.type==='cigscan')) && !G.busy && !G.fb;
+  const it = (k, done) => { const key = k==='p11x'?'p11':k; const I = ITEMS[key]; return '<button type="button" class="item'+(done?' done':'')+(canScan&&!done?' scan':'')+(key==='cig'?' cig':'')+'" data-item="'+k+'"><span class="em">'+I.em+'</span><span>'+bl(I.n)+'</span></button>'; };
+  $('#zoneL').innerHTML = '<span class="zt" id="ztL">'+$('#ztL').innerHTML+'</span>' + G.left.map(k=>it(k,false)).join('');
+  $('#zoneR').innerHTML = '<span class="zt" id="ztR">'+$('#ztR').innerHTML+'</span>' + G.right.map(k=>it(k,true)).join('');
+}
+function renderPos(){
+  const st = cur();
+  let rows = '';
+  if(G.bag) rows += '<div class="row"><span class="nm2">'+bl(UI.bag)+' ('+bl(G.bag===100?UI.bag100:UI.bag150)+')</span><span class="q">1</span><span>'+won(G.bag)+'</span></div>';
+  G.cart.forEach((r,i)=>{ rows += '<div class="row'+(r.void?' void':'')+(G.selRow===i?' sel':'')+(st && st.type==='cancel' && !r.void && r.k==='cig'?' pick':'')+'" data-row="'+i+'"><span class="nm2">'+bl(ITEMS[r.k].n)+(r.promo?' <b>1+1</b>':'')+'</span><span class="q">'+r.qty+'</span><span>'+won(r.price*r.qty)+'</span></div>'; });
+  if(G.discount) rows += '<div class="row"><span class="nm2">1+1 할인</span><span>-'+won(G.discount)+'</span></div>';
+  $('#posRows').innerHTML = rows;
+  $('#totVal').textContent = won(total());
+  const pm = $('#posMsg'); pm.classList.remove('flash');
+  if(G.promoState==='miss'){ pm.innerHTML = bt('promoMsg'); pm.classList.add('flash'); }
+  else if(G.promoState==='ok'){ pm.innerHTML = esc(UI.promoOk.ko + won(G.discount) + ')') + biSub(esc(UI.promoOk[LANG]), esc(UI.promoOk.ko)); }
+  else if(G.cigCancelled){ pm.innerHTML = bt('cancelled'); }
+  else if(G.paid){ pm.innerHTML = bt('paid'); }
+  else pm.innerHTML = G.posMsg ? bl(G.posMsg) : '';
+  // keys
+  let keys = [];
+  const bagStep = st && st.type==='bag' && !G.fb;
+  keys.push(['bag100', UI.bag100, bagStep], ['bag150', UI.bag150, bagStep], ['bagNo', UI.bagNo, bagStep]);
+  keys.push(['id', UI.idKey, st && st.type==='cigscan' && !G.idOk && !G.fb], ['cancel', UI.cancel, st && st.type==='cancel' && !G.fb], ['pay', UI.pay, false]);
+  $('#posKeys').innerHTML = keys.map(([k,l,hot])=>'<button type="button" class="key'+(hot?' hot':'')+'" data-key="'+k+'">'+esc(l.ko)+biSub(esc(l[LANG]), esc(l.ko))+'</button>').join('');
+}
+function renderChoices(){
+  const st = cur(); const box = $('#choices'); box.innerHTML = ''; box.classList.remove('two');
+  $('#wait').classList.toggle('hidden', !(G.busy && st && st.type==='auto')); $('#wait').innerHTML = bt('wait');
+  if(!st || G.busy) return;
+  if(st.type==='say'){
+    const opts = st.opts || moneyOpts(st.money);
+    box.innerHTML = opts.map((o,i)=>'<button type="button" class="choice" data-opt="'+i+'">'+bl(o[0])+(o[0] && o[0].say!==false && !/^\(/.test(o[0].ko) ? '' : '')+'</button>').join('');
+    if(G.fb && G.fb.ok) box.innerHTML = '';
+  } else if(st.type==='roundEnd'){
+    box.innerHTML = '<button type="button" class="btn lime wide" id="btnNextCust">'+bt('nextCust')+'</button>';
+  }
+}
+function moneyOpts(kind){
+  const tot = total();
+  if(kind==='total') return [[T(won(tot)+'입니다. ('+koRead(tot)+')'),1],[T(won(tot+1000)+'입니다. ('+koRead(tot+1000)+')')],[T(won(tot-G.bag)+'입니다. ('+koRead(tot-G.bag)+')')]];
+  if(kind==='received') return [[T('20,000원 받았습니다. (이만 원)'),1],[T('(말없이 현금을 받는다)')],[T('10,000원 받았습니다. (만 원)')]];
+  const ch = 20000 - tot;
+  return [[T('거스름돈 '+won(ch)+'입니다. ('+koRead(ch)+')'),1],[T('거스름돈 '+won(ch+1000)+'입니다. ('+koRead(ch+1000)+')')],[T('(말없이 거스름돈을 준다)')]];
+}
+function renderFb(){
+  const f = $('#feedback'); if(!G.fb){ f.classList.add('hidden'); return; }
+  f.classList.remove('hidden'); f.className = 'feedback ' + (G.fb.ok?'ok':'bad');
+  let h = '<div>' + bt(G.fb.ok?'okFb':'badFb') + '</div>';
+  if(G.fb.tip) h += '<div style="margin-top:4px">💡 ' + bl(G.fb.tip) + '</div>';
+  if(G.fb.custom) h += '<div style="margin-top:4px">' + bl(G.fb.custom) + '</div>';
+  if(G.fb.ok && G.fb.advance) h += '<button type="button" class="btn primary" id="btnNext">'+bt('next')+'</button>';
+  f.innerHTML = h;
+}
+function renderAll(){ renderStatic(); if(G.screen==='play'){ renderHud(); renderDialog(); renderMat(); renderPos(); renderChoices(); renderFb(); } if(G.screen==='result') renderResult(); show(); }
+function show(){ $('#screenStart').classList.toggle('hidden', G.screen!=='start'); $('#screenPlay').classList.toggle('hidden', G.screen!=='play'); $('#screenResult').classList.toggle('hidden', G.screen!=='result'); }
+
+/* ---------- mistakes ---------- */
+function miss(tip){ G.mistakes++; G.roundMiss[G.round]++; G.stepMistake = true; Sound.bad(); const st = cur(); if(st && st.m && !G.miss.includes(st.m)) G.miss.push(st.m); }
+
+/* ---------- flow ---------- */
+function startGame(){
+  Object.assign(G, {screen:'play', round:0, mistakes:0, miss:[], roundMiss:[0,0]});
+  startRound(0);
+}
+function startRound(r){
+  Object.assign(G, {round:r, si:0, cart:[], bag:0, discount:0, drawn:false, left:[], right:[], fb:null, dlg:[], promoState:'', selRow:null, idOk:false, cigCancelled:false, paid:false, bub:{staff:null,cust:null}});
+  $('#slot').className = 'slot';
+  const c = $('#cust'); c.classList.remove('has'); c.querySelector('.shirt').setAttribute('fill', r===0?'#f08a24':'#3b82c4');
+  G.cust = P.outside; place(c, P.outside); place($('#staff'), [70,63]);
+  renderAll(); runStep();
+}
+async function runStep(){
+  const st = cur(); G.fb = null; G.stepMistake = false; G.busy = false;
+  const my = ++G.tok;
+  if(st.cust){ if(!G.dlg.some(d=>d.t===st.cust)) G.dlg.push({who:'cust', t:st.cust}); G.bub.cust = st.cust; }
+  if(st.type==='auto'){ await runAuto(st, my); return; }
+  if(st.type==='roundEnd'){ G.dlg = [{who:'staff', t:UI.roundDone}]; }
+  if(st.type==='end'){ G.screen='result'; renderAll(); window.scrollTo(0,0); return; }
+  renderAll();
+  if(st.type==='id') openId();
+}
+async function runAuto(st, my){
+  G.busy = true; renderAll();
+  const a = st.anim;
+  if(a==='enter'){
+    G.dlg = [{who:'cust', t:C.enter}]; G.bub = {staff:null,cust:null}; renderDialog();
+    await walk([P.outside]); if(my!==G.tok) return;
+    door(true); await walk([P.door, P.in1]); if(my!==G.tok) return; door(false);
+    await walk([P.aisle, G.round===0?P.fridge:P.lunch], true); if(my!==G.tok) return;
+  } else if(a==='arrive1' || a==='arrive2'){
+    await walk([P.aisle, P.counter], true); if(my!==G.tok) return;
+    G.left = a==='arrive1' ? ['cola','zero','p11'] : ['lunch','water']; $('#cust').classList.remove('has');
+    G.dlg = [{who:'cust', t: a==='arrive1'?C.arrive1:C.arrive2}]; renderDialog();
+  } else if(a==='fetch'){
+    G.bub.cust = null; await walk([P.aisle, P.promo], false); if(my!==G.tok) return;
+    await sleep(500); await walk([P.aisle, P.counter], true); if(my!==G.tok) return;
+    $('#cust').classList.remove('has'); G.left.push('p11x'); G.dlg = [{who:'cust', t:C.brought}];
+  } else if(a==='cig'){
+    G.dlg = [{who:'cust', t:C.cigAsk}]; G.bub.cust = C.cigAsk; renderDialog(); await sleep(600);
+  } else if(a==='card'){
+    G.dlg = [{who:'cust', t:C.cardIn}]; G.bub.cust = C.cardIn; renderDialog();
+    await sleep(500); $('#slot').classList.add('inserted'); Sound.beep(); await sleep(900); if(my!==G.tok) return; G.paid = true;
+  } else if(a==='cash'){
+    G.dlg = [{who:'cust', t:C.cash20}]; G.bub.cust = C.cash20; renderDialog(); await sleep(800);
+  } else if(a==='leave'){
+    G.bub = {staff:null, cust:null}; G.dlg = [{who:'cust', t:C.leave}]; renderDialog();
+    $('#slot').className = 'slot';
+    await walk([P.aisle, P.in1], true); if(my!==G.tok) return;
+    door(true); await walk([P.door, P.outside], true); if(my!==G.tok) return; door(false);
+  }
+  if(my!==G.tok) return;
+  G.busy = false; G.si++; runStep();
+}
+function advance(){ G.si++; runStep(); }
+
+function answer(ok, tip, custom){
+  if(ok){ Sound.ok(); G.fb = {ok:true, tip: G.stepMistake ? tip : null, advance:true, custom}; }
+  else { miss(); G.fb = {ok:false, tip, custom}; }
+  renderAll();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, a, .row'); if(!t) return;
+  if(t.dataset.lang){ LANG = t.dataset.lang; try{ localStorage.setItem('cu_training_lang', LANG); }catch(e){} renderAll(); if(!$('#modal').classList.contains('hidden')) renderId(); return; }
+  if(t.id==='btnMute'){ Sound.toggle(); return; }
+  if(t.dataset.say){ TTS.speak(t.dataset.say); return; }
+  if(t.id==='btnStart' || t.id==='btnAgain'){ Sound.ac(); startGame(); return; }
+  if(t.id==='btnNext'){ G.bub.staff = null; advance(); return; }
+  if(t.id==='btnNextCust'){ startRound(1); return; }
+  const st = cur(); if(G.screen!=='play' || !st) return;
+  if(t.classList.contains('choice') && t.dataset.opt!==undefined && st.type==='say'){
+    if(G.fb && G.fb.ok) return;
+    const opts = st.opts || moneyOpts(st.money); const o = opts[+t.dataset.opt];
+    if(o[1]){ if(!/^\(/.test(o[0].ko)){ G.dlg.push({who:'staff', t:o[0]}); G.bub.staff = o[0]; TTS.speak(o[0].ko.replace(/\s*\(.*\)$/, '')); } if(st.point) $('#slot').classList.add('pointed'); if(st.id==='hand'){ G.posMsg = UI.polite; } G.bub.cust = null; }
+    t.classList.add(o[1]?'ok':'bad');
+    answer(!!o[1], st.tip); return;
+  }
+  if(t.id==='btnLine'){
+    if(st.type==='line'){ G.drawn = true; Sound.ok(); G.fb = {ok:true, advance:true}; }
+    renderAll(); return;
+  }
+  if(t.dataset.item && t.closest('#zoneL')){
+    if(!G.drawn){ Sound.bad(); G.fb = {ok:false, custom:UI.needLine}; renderAll(); return; }
+    if(G.fb && !G.fb.ok) G.fb = null;
+    if(st.type==='scan'){
+      const k = t.dataset.item; G.left = G.left.filter(x=>x!==k); G.right.push(k);
+      const key = k==='p11x'?'p11':k; const ex = G.cart.find(r=>r.k===key && !r.void);
+      if(ex) ex.qty++; else G.cart.push({k:key, qty:1, price:ITEMS[key].price, promo:key==='p11'});
+      Sound.beep();
+      if(G.round===0 && key==='p11'){ const n = G.cart.find(r=>r.k==='p11').qty; if(n===1) G.promoState='miss'; else { G.promoState='ok'; G.discount = ITEMS.p11.price; } }
+      G.posMsg = UI.checkScreen;
+      if(!G.left.length) G.fb = {ok:true, advance:true, custom: st.id==='scan1'||st.id==='scan2' ? UI.scanTip : null};
+      renderAll(); return;
+    }
+    if(st.type==='cigscan'){
+      if(!G.idOk){ Sound.bad(); G.fb = {ok:false, custom: T('먼저 POS [신분증 확인]을 눌러 생년월일을 확인하세요.','Trước tiên bấm [Kiểm tra giấy tờ] trên POS để xem ngày sinh.','ဦးစွာ POS [မှတ်ပုံတင် စစ်ဆေး] ကို နှိပ်၍ မွေးသက္ကရာဇ်ကို စစ်ပါ။')}; renderAll(); return; }
+      const k = t.dataset.item; G.left = G.left.filter(x=>x!==k); G.right.push(k); G.cart.push({k:'cig', qty:1, price:ITEMS.cig.price}); Sound.beep(); G.posMsg = UI.checkScreen;
+      G.fb = {ok:true, advance:true}; renderAll(); return;
+    }
+    return;
+  }
+  if(t.id==='btnQty'){
+    if(st.type==='scan' || st.type==='line' || st.type==='cigscan'){ miss(); G.fb = {ok:false, custom: UI.qtyWarn}; renderAll(); } else Sound.bad();
+    return;
+  }
+  if(t.dataset.key){
+    const k = t.dataset.key;
+    if(st.type==='bag'){
+      const price = k==='bag100'?100:k==='bag150'?150:0;
+      if(price===st.want){ G.bag = price; Sound.beep(); G.dlg.push({who:'staff', t: price===100?UI.bag100:UI.bag150}); G.posMsg = UI.bagAdded; G.fb = {ok:true, advance:true}; }
+      else { miss(); G.fb = {ok:false, tip: TIP.bag}; }
+      renderAll(); return;
+    }
+    if(st.type==='cigscan' && k==='id'){ openId(); return; }
+    if(st.type==='cancel' && k==='cancel'){
+      const i = G.cart.findIndex(r=>r.k==='cig' && !r.void);
+      if(G.selRow===null){ Sound.bad(); G.fb = {ok:false, custom: UI.pickRow}; }
+      else if(G.selRow!==i){ miss(); G.fb = {ok:false, custom: UI.wrongRow}; }
+      else { G.cart[i].void = true; G.cigCancelled = true; G.selRow = null; Sound.ok(); G.fb = {ok:true, advance:true, tip: TIP.refuse}; }
+      renderAll(); return;
+    }
+    return;
+  }
+  if(t.dataset.row!==undefined && st.type==='cancel'){ G.selRow = +t.dataset.row; renderAll(); return; }
+});
+
+/* ---------- ID modal ---------- */
+let idAdult = true, idBirth = '';
+function openId(){ const st = cur(); idAdult = st.adult; idBirth = st.birth; G.dlg.push({who:'cust', t:C.giveId}); $('#modal').classList.remove('hidden'); renderId(); }
+function renderId(){
+  $('#modalBox').innerHTML = '<h3 style="margin:0;color:#652F8D">'+bt('idTitle')+'</h3>'
+   + '<div class="idcard"><div class="photo">'+(idAdult?'🧑':'👦')+'</div><div><h4>'+bt('idName')+'</h4><div class="k">'+bt('birth')+'</div><div class="v" id="idBirth">'+idBirth+'</div></div></div>'
+   + '<p style="font-size:13px;color:#555;margin:6px 0">'+bt('idNote')+'</p><p style="font-weight:700">'+bt('idAsk')+'</p>'
+   + '<div class="choices two"><button type="button" class="choice" data-id="adult">'+bt('adult')+'</button><button type="button" class="choice" data-id="minor">'+bt('minor')+'</button></div>'
+   + '<div class="feedback hidden" id="idFb"></div>';
+}
+$('#modal').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if(!b) return;
+  const pickAdult = b.dataset.id==='adult'; const ok = pickAdult===idAdult;
+  const fb = $('#idFb'); fb.classList.remove('hidden');
+  if(!ok){ miss(); Sound.bad(); fb.className='feedback bad'; fb.innerHTML = bt('badFb') + '<div>💡 ' + bt('idNote') + '</div>'; b.classList.add('bad'); return; }
+  Sound.ok(); b.classList.add('ok'); fb.className='feedback ok'; fb.innerHTML = bt('okFb');
+  setTimeout(()=>{ $('#modal').classList.add('hidden'); const st = cur();
+    if(st.adult){ G.idOk = true; G.left.push('cig'); G.si++; runStep(); }
+    else { G.cart.push({k:'cig', qty:1, price:ITEMS.cig.price}); G.si++; runStep(); }
+  }, 700);
+});
+
+/* ---------- result ---------- */
+function renderResult(){
+  const sc = Math.max(0, 100 - G.mistakes*5);
+  $('#resTitle').innerHTML = bt('resTitle');
+  $('#resStars').textContent = sc>=90?'★★★':sc>=70?'★★☆':'★☆☆';
+  $('#resScore').textContent = sc + ' / 100';
+  $('#resGrid').innerHTML = '<div>'+bt('r1intro')+'<b>'+bt('mistakes')+' '+G.roundMiss[0]+'</b></div><div>'+bt('r2intro')+'<b>'+bt('mistakes')+' '+G.roundMiss[1]+'</b></div>';
+  $('#resMiss').innerHTML = G.miss.length ? '<h3>'+bt('missTitle')+'</h3><ul class="miss">'+G.miss.map(m=>'<li>'+bl(m)+'</li>').join('')+'</ul>' : '<p style="text-align:center;font-weight:700">'+bt('noMiss')+'</p>';
+}
+
+Sound.init();
+renderAll();
+window.__metaGo = { startGame, startRound };
+</script>
+</body>
+</html>
