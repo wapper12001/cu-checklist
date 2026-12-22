@@ -110,6 +110,22 @@ h1,h2,h3{margin:0}
 .bubble .who{font-size:12px;font-weight:800;color:var(--purple);margin-bottom:2px}
 .bubble .say{font-size:16px;font-weight:600;word-break:keep-all}
 .bubble .tr{font-size:14px;color:var(--muted);margin-top:4px}
+.bi-ko{display:block}
+.bi-sub{overflow-wrap:anywhere;word-break:break-word;display:block;font-size:.84em;font-weight:500;color:#64748b;line-height:1.35;margin-top:2px;letter-spacing:0}
+html[lang=my] .bi-sub{line-height:1.6}
+/* Myanmar line breaking: with Padauk as the primary font, Chrome fails to break some long Myanmar lines at spaces (mobile overflow). Using system-ui first keeps Padauk glyphs as fallback but restores normal wrapping at spaces/syllables. */
+html[lang=my] .bi-sub{font-family:system-ui,Padauk,"Noto Sans Myanmar","Myanmar Text",sans-serif}
+.btn .bi-sub,.key .bi-sub,.tab .bi-sub{font-size:.8em;color:inherit;opacity:.78}
+.hero .bi-sub{color:#e6e0f2}
+.meta-link{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#fff;border:2px solid #d9d1ea;color:#2a2533;text-decoration:none;box-shadow:0 2px 0 #e3ddef}
+.meta-link:hover{border-color:#6732a8}
+.meta-link .mi{font-size:28px}
+.meta-link .mt{flex:1;font-weight:800;font-size:16px;line-height:1.3}
+.meta-link .go{font-weight:800;color:#6732a8}
+.bag-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.bag-opt{min-height:84px;border-radius:14px;background:#f5f3f8;border-bottom:3px solid #cfc8d8;font-weight:800;font-size:16px;padding:10px 6px;line-height:1.3}
+.bag-opt .bp{display:block;font-size:20px;color:#6732a8;margin-top:2px}
+.bag-opt.on{background:#a5cf4c}
 .counter{background:linear-gradient(#fbfafc,#efeaf4);border:2px dashed #d6cce0;border-radius:14px;padding:10px}
 .counter .lbl{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .counter-items{display:flex;flex-wrap:wrap;gap:10px;min-height:96px}
@@ -181,6 +197,7 @@ h1,h2,h3{margin:0}
 .pos-flags{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
 .flag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef5df;color:#4b6614;border:1px solid #cfe3a3}
 .flag.off{background:#f3f1f5;color:#999;border-color:#e4e1ea}
+.pos-msg .bi-sub{color:#cbd5e1;font-weight:500}
 .pos-msg{margin:0 12px 10px;background:#1f1b27;color:#d9f99d;border-radius:8px;padding:6px 10px;font-size:13px;min-height:30px}
 .pos-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
 .key{min-height:56px;border-radius:10px;background:#f5f3f8;color:#2a2533;font-weight:800;font-size:14px;padding:6px 4px;border-bottom:3px solid #cfc8d8;line-height:1.25;word-break:keep-all}
@@ -390,6 +407,7 @@ h1,h2,h3{margin:0}
         <button class="btn btn-ghost" id="btnPoster" type="button"></button>
       </div>
     </div>
+    <a class="meta-link" id="metaLink" href="./metaverse.html"><span class="mi">🏪</span><span class="mt" id="metaLinkText"></span><span class="go">▶</span></a>
     <div class="scn-head"><h2 id="scnListTitle"></h2><span id="scnListHint"></span></div>
     <div class="scn-list" id="scnList"></div>
     <p class="disclaimer" id="disclaimer"></p>
@@ -539,6 +557,7 @@ const UI = {
     ['모의 POS에서 행사·적립·할인·신분증 확인·결제를 처리합니다.','Xử lý khuyến mãi, tích điểm, giảm giá, kiểm tra giấy tờ và thanh toán trên POS mô phỏng.','POS အတုတွင် ပရိုမိုးရှင်း၊ ပွိုင့်စုဆောင်းခြင်း၊ လျှော့ဈေး၊ မှတ်ပုံတင် စစ်ဆေးခြင်းနှင့် ငွေရှင်းခြင်းကို လုပ်ဆောင်ပါ။'],
     ['끝나면 점수와 시나리오별 복습 팁을 확인합니다.','Khi xong, xem điểm và mẹo ôn tập theo từng tình huống.','ပြီးဆုံးပါက ရမှတ်နှင့် အခြေအနေအလိုက် ပြန်လည်လေ့လာရန် အကြံပြုချက်ကို ကြည့်ပါ။']],
   howtoNote:       ['한 단계에서 처음 한 번에 맞히면 점수를 받습니다. 틀려도 다시 시도해서 끝까지 진행할 수 있어요.','Mỗi bước trả lời đúng ngay lần đầu sẽ được tính điểm. Nếu sai vẫn có thể thử lại để đi tiếp đến cuối.','အဆင့်တစ်ခုတွင် ပထမအကြိမ်မှာပင် မှန်ပါက ရမှတ်ရပါမည်။ မှားသော်လည်း ထပ်ကြိုးစား၍ အဆုံးထိ ဆက်လုပ်နိုင်ပါသည်။'],
+  metaLink: ['2D 메타버스 CU 매장 체험 (시범)','Trải nghiệm cửa hàng CU metaverse 2D (thử nghiệm)','2D မက်တာဗာ့စ် CU ဆိုင် စမ်းသပ်ခြင်း (နမူနာ)'],
   posterBtn:       ['📋 계산대 기본 멘트 11단계 요약표','📋 Tóm tắt 11 bước câu nói cơ bản tại quầy','📋 ငွေရှင်းကောင်တာ အခြေခံ စကား အဆင့် ၁၁ ဆင့် အကျဉ်း'],
   scnListTitle:    ['시나리오 목록','Danh sách tình huống','အခြေအနေ စာရင်း'],
   scnListHint:     ['하나를 눌러 개별 연습도 할 수 있어요','Nhấn vào một tình huống để luyện riêng','တစ်ခုကို နှိပ်၍ သီးခြား လေ့ကျင့်နိုင်ပါသည်'],
@@ -702,6 +721,19 @@ let LANG = 'ko';
 try { const s = localStorage.getItem('cu_training_lang'); if(s && LI[s]!==undefined) LANG = s; } catch(e){}
 const t = k => { const v = UI[k]; return v ? (v[LI[LANG]] || v[0]) : k; };
 const L = o => !o ? '' : (typeof o === 'string' ? o : (o[LANG] || o.ko || ''));
+/* bilingual: ko = Korean only; vi/my = Korean on top + selected language underneath */
+function biSub(loc, ko){
+  if(LANG==='ko' || !loc || loc===ko) return '';
+  return '<span class="bi-sub">'+loc+'</span>';
+}
+function bt(k){ const v = UI[k]; if(!v) return esc(k); return v[0] + biSub(v[LI[LANG]], v[0]); }
+function bl(o){
+  if(!o) return '';
+  if(typeof o === 'string') return esc(o);
+  const ko = o.ko || '';
+  return esc(ko) + biSub(esc(o[LANG] || ''), esc(ko));
+}
+
 
 /* ---------- sound ---------- */
 const Sound = {
@@ -722,13 +754,13 @@ const Sound = {
   render(){ const b=$('#btnMute'); b.textContent = this.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', this.muted ? '효과음 켜기' : '효과음 끄기'); }
 };
 let toastTimer=null;
-function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.add('hidden'), 2400); }
+function toast(msg){ const el=$('#toast'); if(msg && typeof msg==='object') el.innerHTML = msg.html; else el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.add('hidden'), 2400); }
 
 /* ---------- Korean TTS ---------- */
 const TTS = {
   ok(){ return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; },
   speak(text){
-    if(!this.ok()){ toast(t('ttsNone')); return; }
+    if(!this.ok()){ toast({html:bt('ttsNone')}); return; }
     try{
       const clean = String(text).replace(/\([^)]*\)/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '').trim();
       window.speechSynthesis.cancel();
@@ -737,7 +769,7 @@ const TTS = {
       const v = (window.speechSynthesis.getVoices() || []).find(v => /^ko/i.test(v.lang));
       if(v) u.voice = v;
       window.speechSynthesis.speak(u);
-    }catch(e){ toast(t('ttsNone')); }
+    }catch(e){ toast({html:bt('ttsNone')}); }
   }
 };
 
@@ -1465,53 +1497,58 @@ function applyLang(){
   document.documentElement.lang = LANG;
   document.title = 'CU ' + t('topTitle');
   $$('.langsel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang===LANG)));
-  $('#topTitle').textContent = t('topTitle');
-  $('#btnHome').textContent = t('home');
+  $('#topTitle').innerHTML = bt('topTitle');
+  $('#btnHome').innerHTML = bt('home');
   // start
-  $('#heroEyebrow').textContent = t('heroEyebrow');
-  $('#heroTitle').innerHTML = t('heroTitle');
-  $('#heroDesc').textContent = t('heroDesc');
-  $('#heroSlogan').textContent = t('heroSlogan');
-  $('#langLabel').textContent = t('langLabel');
-  $('#infoTitle').textContent = t('infoTitle');
-  $('#nameLabel').textContent = t('nameLabel');
-  $('#storeLabel').textContent = t('storeLabel');
-  $('#storeSel').options[0].textContent = t('storeNone');
-  $('#btnStartAll').textContent = t('startAll');
-  $('#howtoTitle').textContent = t('howtoTitle');
-  $('#howtoList').innerHTML = UI.howto.map(h => '<li>'+esc(h[LI[LANG]])+'</li>').join('');
-  $('#howtoNote').textContent = t('howtoNote');
-  $('#btnPoster').textContent = t('posterBtn');
-  $('#btnPoster2').textContent = t('posterBtn');
-  $('#scnListTitle').textContent = t('scnListTitle');
-  $('#scnListHint').textContent = t('scnListHint');
-  $('#disclaimer').textContent = t('disclaimer');
+  $('#heroEyebrow').innerHTML = bt('heroEyebrow');
+  $('#heroTitle').innerHTML = bt('heroTitle');
+  $('#heroDesc').innerHTML = bt('heroDesc');
+  $('#heroSlogan').innerHTML = bt('heroSlogan');
+  $('#langLabel').innerHTML = bt('langLabel');
+  $('#infoTitle').innerHTML = bt('infoTitle');
+  $('#nameLabel').innerHTML = bt('nameLabel');
+  $('#storeLabel').innerHTML = bt('storeLabel');
+  $('#storeSel').options[0].innerHTML = bt('storeNone');
+  $('#btnStartAll').innerHTML = bt('startAll');
+  $('#howtoTitle').innerHTML = bt('howtoTitle');
+  $('#howtoList').innerHTML = UI.howto.map(h => '<li>'+esc(h[0])+biSub(esc(h[LI[LANG]]), esc(h[0]))+'</li>').join('');
+  $('#howtoNote').innerHTML = bt('howtoNote');
+  $('#btnPoster').innerHTML = bt('posterBtn');
+  $('#btnPoster2').innerHTML = bt('posterBtn');
+  $('#scnListTitle').innerHTML = bt('scnListTitle');
+  $('#scnListHint').innerHTML = bt('scnListHint');
+  $('#disclaimer').innerHTML = bt('disclaimer');
+  $('#metaLinkText').innerHTML = bt('metaLink');
   renderScnList();
   // pos static
-  $('#thName').textContent = t('thName'); $('#thQty').textContent = t('thQty'); $('#thPrice').textContent = t('thPrice'); $('#thAmt').textContent = t('thAmt');
-  $('#counterLbl').textContent = t('counterLbl');
+  $('#thName').innerHTML = bt('thName'); $('#thQty').innerHTML = bt('thQty'); $('#thPrice').innerHTML = bt('thPrice'); $('#thAmt').innerHTML = bt('thAmt');
+  $('#counterLbl').innerHTML = bt('counterLbl');
   // result labels
-  $('#scoreOf').textContent = t('scoreOf');
-  $('#svcLbl').textContent = t('svcLbl'); $('#posLbl').textContent = t('posLbl');
-  $('#sumTitle').textContent = t('sumTitle');
-  $('#dtStore').textContent = t('dtStore'); $('#dtName').textContent = t('dtName'); $('#dtDate').textContent = t('dtDate'); $('#dtScore').textContent = t('dtScore');
-  $('#reviewTitle').textContent = t('reviewTitle');
-  $('#btnRetryWrong').textContent = t('retryWrong');
-  $('#btnRestart').textContent = t('restart');
+  $('#scoreOf').innerHTML = bt('scoreOf');
+  $('#svcLbl').innerHTML = bt('svcLbl'); $('#posLbl').innerHTML = bt('posLbl');
+  $('#sumTitle').innerHTML = bt('sumTitle');
+  $('#dtStore').innerHTML = bt('dtStore'); $('#dtName').innerHTML = bt('dtName'); $('#dtDate').innerHTML = bt('dtDate'); $('#dtScore').innerHTML = bt('dtScore');
+  $('#reviewTitle').innerHTML = bt('reviewTitle');
+  $('#btnRetryWrong').innerHTML = bt('retryWrong');
+  $('#btnRestart').innerHTML = bt('restart');
   if(S.screen==='screenPlay' && S.scn) renderPlayKeep();
+  if(S.screen==='screenPlay' && S.scn && $('#posMsg').dataset.ko!==undefined) posMsg($('#posMsg').dataset.ko);
   if(S.screen==='screenResult') showResult(true);
   if(!$('#modalBg').classList.contains('hidden') && S.modal){
     if(S.modal.kind==='poster') openPoster();
     else if(S.modal.kind==='id') openIdModal(S.modal.st);
     else if(S.modal.kind==='pay') openPayModal(S.modal.st, S.modal.m);
     else if(S.modal.kind==='refund') openRefundModal(S.modal.i);
+    else if(S.modal.kind==='keep') openKeepModal(S.modal.st);
+    else if(S.modal.kind==='transit') openTransitModal();
+    else if(S.modal.kind==='bag') openBagModal();
   }
 }
 function renderScnList(){
   $('#scnList').innerHTML = SCENARIOS.map(s => '<button class="scn-card" type="button" data-scn="'+s.id+'">'
     + '<span class="scn-num">'+s.id+'</span>'
-    + '<span class="scn-body"><b>'+esc(L(s.title))+'</b><small>'+esc(L(s.desc))+'</small></span>'
-    + '<span class="scn-go">'+esc(t('practice'))+'</span></button>').join('');
+    + '<span class="scn-body"><b>'+bl(s.title)+'</b><small>'+bl(s.desc)+'</small></span>'
+    + '<span class="scn-go">'+bt('practice')+'</span></button>').join('');
 }
 function renderStart(){ show('screenStart'); applyLang(); }
 
@@ -1526,22 +1563,22 @@ function openPoster(){
   const steps = POSTER.steps.map((s,i) => {
     const tr = LANG!=='ko' ? '<div class="pd">'+esc(LANG==='vi'?s.mv:s.mm)+'</div>' : '';
     return '<div class="pstep'+(s.hl?' hl':'')+'"><div class="pn">'+(i+1)+'</div><div class="pc">'
-      + '<div class="pl">'+esc(L(s.l))+'</div>'
+      + '<div class="pl">'+bl(s.l)+'</div>'
       + '<div class="pm"><span class="row" style="display:flex;align-items:center"><span style="flex:1">'+esc(s.m)+'</span><span class="spk" role="button" tabindex="0" data-speak="'+esc(s.m)+'">🔊</span></span></div>'
       + (s.n ? '<div class="pd" style="color:var(--purple);font-weight:700">('+esc(koRead(s.n))+')</div>' : '')
-      + tr + (s.d ? '<div class="pd">'+esc(L(s.d))+'</div>' : '')
+      + (s.d ? '<div class="pd">'+bl(s.d)+'</div>' : '')
       + '</div></div>';
   }).join('');
   $('#modal').classList.add('wide');
-  openModal('<div class="poster"><div class="poster-top"><span>'+esc(L(POSTER.top))+'</span></div>'
-    + '<h3>'+esc(L(POSTER.title))+'</h3><div class="psub">'+esc(L(POSTER.sub))+'</div>'
+  openModal('<div class="poster"><div class="poster-top"><span>'+bl(POSTER.top)+'</span></div>'
+    + '<h3>'+bl(POSTER.title)+'</h3><div class="psub">'+bl(POSTER.sub)+'</div>'
     + '<div class="psteps">'+steps+'</div>'
-    + '<div class="pbox"><b>'+esc(L(POSTER.plus))+'</b><div style="margin-top:4px">'+spokenHTML(POSTER.plusLine)+'</div><div class="pd" style="font-size:13px;color:#555">'+esc(L(POSTER.plusDesc))+'</div></div>'
-    + '<div class="pbox"><b>'+esc(L(POSTER.cushionT))+'</b><div style="display:grid;gap:6px;margin-top:6px">'+POSTER.cushion.map(c => '<div>'+spokenHTML(c)+'</div>').join('')+'</div></div>'
-    + '<div class="pbox"><b>'+esc(L(POSTER.mannerT))+'</b><ul>'+POSTER.manner.map(c => '<li>'+esc(L(c))+'</li>').join('')+'</ul></div>'
-    + '<div class="pwarn">'+esc(L(POSTER.warn))+'</div>'
-    + '<div class="pfoot">'+esc(L(POSTER.foot))+'</div>'
-    + '<div class="m-actions"><button type="button" class="btn btn-primary" data-close>'+esc(t('close'))+'</button></div></div>');
+    + '<div class="pbox"><b>'+bl(POSTER.plus)+'</b><div style="margin-top:4px">'+spokenHTML(POSTER.plusLine)+'</div><div class="pd" style="font-size:13px;color:#555">'+bl(POSTER.plusDesc)+'</div></div>'
+    + '<div class="pbox"><b>'+bl(POSTER.cushionT)+'</b><div style="display:grid;gap:6px;margin-top:6px">'+POSTER.cushion.map(c => '<div>'+spokenHTML(c)+'</div>').join('')+'</div></div>'
+    + '<div class="pbox"><b>'+bl(POSTER.mannerT)+'</b><ul>'+POSTER.manner.map(c => '<li>'+bl(c)+'</li>').join('')+'</ul></div>'
+    + '<div class="pwarn">'+bl(POSTER.warn)+'</div>'
+    + '<div class="pfoot">'+bl(POSTER.foot)+'</div>'
+    + '<div class="m-actions"><button type="button" class="btn btn-primary" data-close>'+bt('close')+'</button></div></div>');
   $('#modal').onclick = e => {
     const sp = e.target.closest('[data-speak]'); if(sp){ TTS.speak(sp.dataset.speak); return; }
     if(e.target.closest('[data-close]')) closeModal();
@@ -1586,7 +1623,7 @@ function enterStep(){
   S.expr = st.expr || 'neutral';
   if(st.cashShown) S.cashShown = true;
   renderPlay();
-  posMsg(t('posScanPrompt'));
+  posMsg(UI.posScanPrompt[0]);
 }
 
 function totals(){
@@ -1608,12 +1645,12 @@ function custLabel(){
 function renderPlay(){
   const sc = S.scn, st = curStep();
   const pos = S.queue.indexOf(sc.id)+1;
-  $('#playChip').textContent = t('scenario') + ' ' + sc.id;
-  $('#playTitle').textContent = L(sc.title);
-  $('#playProg').textContent = pos + ' / ' + S.queue.length + ' · ' + t('step') + ' ' + (S.si+1) + '/' + sc.steps.length;
+  $('#playChip').innerHTML = esc(UI.scenario[0] + ' ' + sc.id) + biSub(esc(UI.scenario[LI[LANG]] + ' ' + sc.id), esc(UI.scenario[0] + ' ' + sc.id));
+  $('#playTitle').innerHTML = bl(sc.title);
+  $('#playProg').innerHTML = pos + ' / ' + S.queue.length + ' · ' + esc(UI.step[0]) + ' ' + (S.si+1) + '/' + sc.steps.length + biSub(esc(UI.step[LI[LANG]]), esc(UI.step[0]));
   $('#playBar').style.width = ((S.si / sc.steps.length)*100) + '%';
   $('#avatar').innerHTML = avatarSVG(S.finishedStep && S.expr!=='back' ? 'happy' : S.expr, sc.look);
-  $('#custName').textContent = custLabel();
+  $('#custName').innerHTML = (function(){ const k = custLabel()==null ? '' : ''; const key = sc.look==='young' ? 'youngCustomer' : sc.look==='regular' ? 'regularCustomer' : 'customer'; return bt(key); })();
   $('#custSay').textContent = S.say ? S.say.ko : '…';
   const tr = $('#custTr');
   if(S.say && LANG!=='ko' && S.say[LANG]){ tr.textContent = S.say[LANG]; tr.classList.remove('hidden'); } else tr.classList.add('hidden');
@@ -1623,32 +1660,32 @@ function renderPlay(){
   let html = S.counter.map(c => {
     if(c.special){ const sp = SPECIAL[c.special];
       const ready = st.type==='proc' && !S.finishedStep && ((st.act==='receiptScan' && c.special==='receipt') || (st.act==='cardInsert' && c.special==='card') || (st.act==='keepIssue' && S.keepArmed && c.special==='pocket') || (st.act==='couponScan' && c.special==='kcoupon') || (st.act==='chargePad' && c.special==='transit'));
-      return '<button type="button" class="citem special'+(ready?' ready':'')+'" style="border-color:#c9c2d4" data-uid="'+c.uid+'"><span class="emo">'+sp.emo+'</span><span class="nm">'+esc(t(sp.nm))+'</span>'+(sp.pr?'<span class="pr">'+esc(t(sp.pr))+'</span>':'')+'</button>'; }
+      return '<button type="button" class="citem special'+(ready?' ready':'')+'" style="border-color:#c9c2d4" data-uid="'+c.uid+'"><span class="emo">'+sp.emo+'</span><span class="nm">'+bt(sp.nm)+'</span>'+(sp.pr?'<span class="pr">'+bt(sp.pr)+'</span>':'')+'</button>'; }
     const prevScanned = sc.id===3 && c.uid==='cola' && S.si>=2;
     const scanned = c.scanned || prevScanned;
     return '<button type="button" class="citem'+(scanned?' scanned':'')+(c.bagged?' bagged':'')+'" data-uid="'+c.uid+'" '+(scanned?'disabled':'')+' aria-label="'+esc(c.ko)+'">'
       + (c.promo ? '<span class="tag">'+c.promo+'</span>' : '')
       + '<span class="emo">'+c.emo+'</span><span class="nm">'+esc(c.ko)+'</span><span class="pr">'+won(c.price)+'</span>'
-      + (c.bagged ? '<span class="done">'+esc(t('inBag'))+'</span>' : (scanned ? '<span class="done">'+esc(t('scanned'))+'</span>' : ''))
+      + (c.bagged ? '<span class="done">'+bt('inBag')+'</span>' : (scanned ? '<span class="done">'+bt('scanned')+'</span>' : ''))
       + '</button>';
   }).join('');
   const showCash = S.cashShown && (sc.cash || sc.id===13) && !S.paid && !S.charged;
-  if(showCash) html += '<div class="citem" style="border-color:#7fa62f;background:#f3f9e8" data-uid="cash"><span class="emo">💵</span><span class="nm">'+esc(t('cashLabel'))+'</span><span class="pr">'+(sc.id===13?'20,000원':'10,000원')+'</span></div>';
-  $('#counterItems').innerHTML = html || '<div class="counter-empty">'+esc(t('empty'))+'</div>';
-  $('#counterHint').textContent = scanStep ? t('counterScan') : (showCash ? t('cashShown') : '');
+  if(showCash) html += '<div class="citem" style="border-color:#7fa62f;background:#f3f9e8" data-uid="cash"><span class="emo">💵</span><span class="nm">'+bt('cashLabel')+'</span><span class="pr">'+(sc.id===13?'20,000원':'10,000원')+'</span></div>';
+  $('#counterItems').innerHTML = html || '<div class="counter-empty">'+bt('empty')+'</div>';
+  $('#counterHint').innerHTML = scanStep ? bt('counterScan') : (showCash ? bt('cashShown') : '');
 
   // task
   const kindMap = {choice:'kindChoice', scan:'kindScan', select:'kindSelect', key:'kindKey', idcheck:'kindId', pay:'kindPay', refund:'kindRefund', pack:'kindPack', proc:'kindProc'};
-  $('#taskKind').textContent = t(kindMap[st.type] || 'kindKey');
-  $('#taskText').textContent = L(st.task);
-  $('#taskHint').textContent = st.hint ? L(st.hint) : (st.type==='choice' ? t('chooseHint') : '');
+  $('#taskKind').innerHTML = bt(kindMap[st.type] || 'kindKey');
+  $('#taskText').innerHTML = bl(st.task);
+  $('#taskHint').innerHTML = st.hint ? bl(st.hint) : (st.type==='choice' ? bt('chooseHint') : '');
   const ch = $('#choices');
   const tip = $('#speakTip');
   tip.classList.add('hidden');
   if(st.type==='choice'){
     ch.classList.remove('hidden');
     ch.innerHTML = st.options.map((o,i) => choiceHTML(o, i)).join('');
-    if(st.options.some(o => o.say)){ tip.textContent = t('speakTip'); tip.classList.remove('hidden'); }
+    if(st.options.some(o => o.say)){ tip.innerHTML = bt('speakTip'); tip.classList.remove('hidden'); }
     applyChoiceMarks();
   } else if(st.type==='pack'){
     ch.classList.remove('hidden');
@@ -1659,7 +1696,7 @@ function renderPlay(){
       {k:'pack', ok:true, ko:'봉투에 직접 담아 손님에게 드린다', vi:'Tự cho hàng vào túi và đưa cho khách', my:'အိတ်ထဲ ကိုယ်တိုင် ထည့်၍ ဧည့်သည်ကို ပေးသည်'},
       {k:'nopack', ok:false, ko:'봉투를 주지 않고 상품만 건넨다', vi:'Không đưa túi, chỉ đưa hàng', my:'အိတ်မပေးဘဲ ပစ္စည်းကိုသာ ပေးသည်'}
     ];
-    ch.innerHTML = opts.map((o,i) => '<button type="button" class="choice desc" data-pack="'+o.k+'"><span class="n">'+(i+1)+'</span><span class="ct"><span class="ko">'+esc(LANG==='ko'?o.ko:o[LANG])+'</span>'+(LANG==='ko'?'':'<span class="tr">'+esc(o.ko)+'</span>')+'</span></button>').join('');
+    ch.innerHTML = opts.map((o,i) => '<button type="button" class="choice desc" data-pack="'+o.k+'"><span class="n">'+(i+1)+'</span><span class="ct"><span class="ko">'+esc(o.ko)+'</span>'+(LANG==='ko'?'':'<span class="tr bi-sub">'+esc(o[LANG])+'</span>')+'</span></button>').join('');
     applyChoiceMarks();
   } else ch.classList.add('hidden');
 
@@ -1674,8 +1711,7 @@ function choiceHTML(o, i){
       + '<span class="row"><span class="ko">'+esc(o.ko)+'</span><span class="spk" role="button" tabindex="0" data-speak="'+esc(o.ko)+'" aria-label="한국어 발음 듣기">🔊</span></span>'
       + (o.reading ? '<span class="rd">('+esc(o.reading)+')</span>' : '') + tr + '</span></button>';
   }
-  const main = LANG==='ko' ? o.ko : (o[LANG] || o.ko);
-  return '<button type="button" class="choice desc" data-opt="'+i+'"><span class="n">'+(i+1)+'</span><span class="ct"><span class="ko">'+esc(main)+'</span>'+(LANG!=='ko' ? '<span class="tr">'+esc(o.ko)+'</span>' : '')+'</span></button>';
+  return '<button type="button" class="choice desc" data-opt="'+i+'"><span class="n">'+(i+1)+'</span><span class="ct"><span class="ko">'+esc(o.ko)+'</span>'+(LANG!=='ko' ? '<span class="tr bi-sub">'+esc(o[LANG] || '')+'</span>' : '')+'</span></button>';
 }
 function applyChoiceMarks(){
   $$('#choices .choice').forEach(b => {
@@ -1691,12 +1727,12 @@ function renderFeedback(){
   if(!S.fb){ f.classList.add('hidden'); f.innerHTML=''; return; }
   const fb = S.fb;
   f.className = 'feedback ' + (fb.ok ? 'ok' : 'bad');
-  let html = '<div class="fh">'+(fb.ok ? '✅ ' : '❌ ') + esc(L(fb.title))+'</div><div class="ft">💡 '+esc(L(fb.tip))+'</div>';
+  let html = '<div class="fh">'+(fb.ok ? '✅ ' : '❌ ') + bl(fb.title)+'</div><div class="ft">💡 '+bl(fb.tip)+'</div>';
   if(fb.extra) html += '<div class="ft">'+esc(fb.extra)+'</div>';
   if(fb.next){
     const last = S.si === S.scn.steps.length-1;
     const lastScn = S.qi === S.queue.length-1;
-    html += '<button type="button" class="btn btn-primary" id="btnNext">'+(last ? (lastScn ? t('seeResult') : t('nextScn')) : t('next'))+'</button>';
+    html += '<button type="button" class="btn btn-primary" id="btnNext">'+(last ? (lastScn ? bt('seeResult') : bt('nextScn')) : bt('next'))+'</button>';
   }
   f.innerHTML = html;
   f.classList.remove('hidden');
@@ -1707,12 +1743,12 @@ function renderPlayKeep(){ renderPlay(); }
 function keyLabel(k){ const v = UI[k]; return v[0]; }
 function keySub(k, fallbackKo){
   if(LANG==='ko') return fallbackKo ? '<small>'+esc(fallbackKo)+'</small>' : '';
-  return '<span class="sub">'+esc(UI[k][LI[LANG]])+'</span>';
+  return (fallbackKo ? '<small>'+esc(fallbackKo)+'</small>' : '') + '<span class="sub">'+esc(UI[k][LI[LANG]])+'</span>';
 }
 function renderPOS(){
   const st = curStep();
   const body = $('#posBody');
-  if(!S.lines.length){ body.innerHTML = '<tr class="empty"><td colspan="5">'+esc(t('posEmpty'))+'</td></tr>'; }
+  if(!S.lines.length){ body.innerHTML = '<tr class="empty"><td colspan="5">'+bt('posEmpty')+'</td></tr>'; }
   else body.innerHTML = S.lines.map((l,i) => {
     const selectable = !l.cancelled && !l.bag && (st.type==='select' || st.type==='refund') && !S.finishedStep;
     const nm = l.bag ? '봉투' : P[l.pid].ko;
@@ -1722,29 +1758,29 @@ function renderPOS(){
       + '<td>'+l.qty+'</td><td>'+fmt(l.price)+'</td><td>'+fmt(l.price*l.qty)+'</td></tr>';
   }).join('');
   const tt = totals();
-  let sum = '<div class="row"><span>'+esc(t('subtotal'))+'</span><span>'+won(tt.sub)+'</span></div>';
-  if(tt.promo) sum += '<div class="row disc"><span>'+esc(t('promoDisc'))+'</span><span>-'+won(tt.promo)+'</span></div>';
+  let sum = '<div class="row"><span>'+bt('subtotal')+'</span><span>'+won(tt.sub)+'</span></div>';
+  if(tt.promo) sum += '<div class="row disc"><span>'+bt('promoDisc')+'</span><span>-'+won(tt.promo)+'</span></div>';
   if(S.couponUsed) sum += '<div class="row disc"><span>키핑쿠폰</span><span>-'+won(Math.max(0, tt.sub - tt.promo))+'</span></div>';
-  if(S.telecom) sum += '<div class="row disc"><span>'+esc(t('sktDisc'))+'</span><span>-'+won(1000)+'</span></div>';
+  if(S.telecom) sum += '<div class="row disc"><span>'+bt('sktDisc')+'</span><span>-'+won(1000)+'</span></div>';
   const tot = S.refunded ? 0 : tt.total;
-  sum += '<div class="row total"><span>'+esc(S.refundMode||S.refunded ? t('refundAmt') : t('total'))+'</span><span>'+won(tot)+'</span></div>';
+  sum += '<div class="row total"><span>'+(S.refundMode||S.refunded ? bt('refundAmt') : bt('total'))+'</span><span>'+won(tot)+'</span></div>';
   if(activeLines().length && !S.refunded) sum += '<div class="read">('+esc(koRead(tot))+')</div>';
   $('#posSum').innerHTML = sum;
   const bagOn = S.lines.some(l => l.bag);
   const flags = [];
-  if(bagOn) flags.push('<span class="flag">봉투 100원</span>');
-  flags.push('<span class="flag'+(S.receipt?'':' off')+'">'+esc(S.receipt ? t('receiptOn') : t('receiptOff'))+'</span>');
-  if(S.point) flags.push('<span class="flag">'+esc(t('flagPoint'))+'</span>');
-  if(S.telecom) flags.push('<span class="flag">'+esc(t('flagSkt'))+'</span>');
-  if(S.ageDone) flags.push('<span class="flag">'+esc(t('flagAge'))+'</span>');
-  if(S.paid) flags.push('<span class="flag">'+esc(t('flagPaid'))+'</span>');
-  if(S.keepDone) flags.push('<span class="flag">'+esc(t('flagKeep'))+'</span>');
-  if(S.couponUsed) flags.push('<span class="flag">'+esc(t('flagCoupon'))+'</span>');
-  if(S.cardIn && !S.refunded) flags.push('<span class="flag">'+esc(t('flagCardIn'))+'</span>');
-  if(S.padOn) flags.push('<span class="flag">'+esc(t('flagPad'))+'</span>');
-  if(S.charged) flags.push('<span class="flag">'+esc(t('flagCharge'))+'</span>');
+  if(bagOn){ const bl0 = S.lines.find(l => l.bag); flags.push('<span class="flag">'+(bl0.price===150 ? '큰 배달봉투 150원' : '일반 봉투 100원')+'</span>'); }
+  flags.push('<span class="flag'+(S.receipt?'':' off')+'">'+(S.receipt ? bt('receiptOn') : bt('receiptOff'))+'</span>');
+  if(S.point) flags.push('<span class="flag">'+bt('flagPoint')+'</span>');
+  if(S.telecom) flags.push('<span class="flag">'+bt('flagSkt')+'</span>');
+  if(S.ageDone) flags.push('<span class="flag">'+bt('flagAge')+'</span>');
+  if(S.paid) flags.push('<span class="flag">'+bt('flagPaid')+'</span>');
+  if(S.keepDone) flags.push('<span class="flag">'+bt('flagKeep')+'</span>');
+  if(S.couponUsed) flags.push('<span class="flag">'+bt('flagCoupon')+'</span>');
+  if(S.cardIn && !S.refunded) flags.push('<span class="flag">'+bt('flagCardIn')+'</span>');
+  if(S.padOn) flags.push('<span class="flag">'+bt('flagPad')+'</span>');
+  if(S.charged) flags.push('<span class="flag">'+bt('flagCharge')+'</span>');
   $('#posFlags').innerHTML = flags.join('');
-  $('#posStatus').textContent = S.refunded ? t('stRefunded') : ((S.refundMode || S.refundFlow) ? t('stRefundMode') : (S.charged ? '충전 완료' : (S.paid ? t('stPaid') : t('stSale'))));
+  $('#posStatus').innerHTML = S.refunded ? bt('stRefunded') : ((S.refundMode || S.refundFlow) ? bt('stRefundMode') : (S.charged ? '충전 완료'+biSub(LANG==='vi'?'Đã nạp xong':'ငွေဖြည့်ပြီး','충전 완료') : (S.paid ? bt('stPaid') : bt('stSale'))));
   $('#posStatus').classList.toggle('refund', !!(S.refundMode || S.refundFlow || S.refunded));
 
   const keys = [
@@ -1753,9 +1789,81 @@ function renderPOS(){
     {k:'keep', u:'kKeep', cls:'k-keep'}, {k:'coupon', u:'kCoupon', cls:'k-keep'}, {k:'transit', u:'kTransit', cls:'k-svc'},
     {k:'age', u:'kAge', cls:'k-age'}, {k:'receipt', u:'kReceipt'}, {k:'refund', u:'kRefund', cls:'k-refund'}, {k:'pay', u:'kPay', cls:'k-pay'},
   ];
-  $('#posKeys').innerHTML = keys.map(k => '<button type="button" class="key '+(k.cls||'')+((k.k==='refund'&&(S.refundMode||S.refundFlow))?' on':'')+((k.k==='keep'&&S.keepArmed)?' on':'')+'" data-key="'+k.k+'">'+esc(keyLabel(k.u))+keySub(k.u, k.k==='bag'?'100원':'')+'</button>').join('');
+  $('#posKeys').innerHTML = keys.map(k => '<button type="button" class="key '+(k.cls||'')+((k.k==='refund'&&(S.refundMode||S.refundFlow))?' on':'')+((k.k==='keep'&&S.keepArmed)?' on':'')+'" data-key="'+k.k+'">'+esc(keyLabel(k.u))+keySub(k.u, k.k==='bag'?'100·150원':'')+'</button>').join('');
 }
-function posMsg(m){ $('#posMsg').textContent = m; }
+function posTr(m){
+  if(LANG==='ko' || !m) return '';
+  const L2 = LANG;
+  const byKo = {}; Object.values(P).forEach(x => { byKo[x.ko] = x; });
+  const pn = ko => (byKo[ko] && byKo[ko][L2]) || ko;
+  const wonL = a => String(a).replace(/원$/, '') + (L2==='vi' ? ' won' : ' ဝမ်');
+  const W = {vi:{
+    scan:'Hãy quét hàng.', scanDone:'Quét xong: ', age:'  ※ Hàng cần kiểm tra độ tuổi: kiểm tra giấy tờ tùy thân', promo:' khuyến mãi]',
+    sel:'Đã chọn: ', bag:'Túi', rcptOn:'In hóa đơn', rcptOff:'Không in hóa đơn', cancel:'Hủy món: ', total:'  Tổng cộng ',
+    promoHas:'Có hàng khuyến mãi 1+1', promoNone:'Không có khuyến mãi áp dụng được',
+    point:'Tích điểm CU xong (One Barcode Pocket CU)', skt:'Giảm giá nhà mạng SKT -1.000 won → Tổng cộng ',
+    refundMode:'[Chế độ hoàn tiền] Chọn dòng hàng cần hoàn tiền.', keepArmed:'[Phát phiếu giữ hàng] Quét mã vạch Pocket CU của khách.',
+    rcptFound:'Đã tra cứu giao dịch trên hóa đơn · Phương thức thanh toán: thẻ', cardIn:'Máy đọc thẻ: đã nhận thẻ',
+    keepScan:'Đã xác nhận mã vạch Pocket CU · Kiểm tra số lượng giữ hàng.', pad:'Bộ nạp: đã nhận thẻ giao thông',
+    couponUsed:'Đã dùng phiếu giữ hàng · Tổng cộng ', keepDone:'Đã phát phiếu giữ hàng · Coca-Cola 2 lon (1+1) Tổng cộng ',
+    refundScan:'[Hoàn tiền] Quét mã vạch trên hóa đơn.', cardCancel:'Đã hủy thanh toán thẻ · Hoàn tiền ',
+    chargeAmt:'Số tiền nạp 10.000 won · Nhận tiền mặt', chargeDone:'Nạp xong · Thẻ giao thông 10.000 won · Tiền thối 10.000 won',
+    idChk:'Kiểm tra giấy tờ: sinh năm ', minor:'chưa thành niên', adult:'thành niên', paid:'Thanh toán xong (', refundDone:'Hoàn tiền xong: ',
+    bagBig:'Túi giao hàng lớn 150 won', bagSmall:'Túi thường 100 won', bagAdd:' thêm · Tổng cộng ', bagOut:'Bỏ túi · Tổng cộng ',
+    pay:{'카드':'thẻ','현금':'tiền mặt','카카오페이':'KakaoPay','삼성페이':'Samsung Pay','네이버페이':'Naver Pay'}
+  }, my:{
+    scan:'ပစ္စည်းကို စကန်ပါ။', scanDone:'စကန်ပြီး: ', age:'  ※ အသက်အရွယ် စစ်ဆေးရမည့် ပစ္စည်း: မှတ်ပုံတင် စစ်ပါ', promo:' ပရိုမိုးရှင်း]',
+    sel:'ရွေးထားသည်: ', bag:'အိတ်', rcptOn:'ဘောင်ချာ ထုတ်မည်', rcptOff:'ဘောင်ချာ မထုတ်ပါ', cancel:'ပစ္စည်း ပယ်ဖျက်: ', total:'  စုစုပေါင်း ',
+    promoHas:'1+1 ပရိုမိုးရှင်း ပစ္စည်း ရှိသည်', promoNone:'သက်ဆိုင်သော ပရိုမိုးရှင်း မရှိပါ',
+    point:'CU ပွိုင့် စုဆောင်းပြီး (Pocket CU One Barcode)', skt:'SKT ဆက်သွယ်ရေး လျှော့ဈေး -1,000 ဝမ် → စုစုပေါင်း ',
+    refundMode:'[ငွေပြန်အမ်း မုဒ်] ပြန်အမ်းမည့် ပစ္စည်းအတန်းကို ရွေးပါ။', keepArmed:'[သိမ်းဆည်းကူပွန် ထုတ်ပေး] ဧည့်သည်၏ Pocket CU ဘားကုဒ်ကို စကန်ပါ။',
+    rcptFound:'ဘောင်ချာ ငွေရှင်းမှု ရှာတွေ့ပြီး · ငွေပေးချေမှု: ကတ်', cardIn:'ကတ်စက်: ကတ်ကို ဖတ်ပြီး',
+    keepScan:'Pocket CU ဘားကုဒ် အတည်ပြုပြီး · သိမ်းဆည်းအရေအတွက်ကို စစ်ပါ။', pad:'ငွေဖြည့်စက်: ယာဉ်ကတ် ဖတ်ပြီး',
+    couponUsed:'သိမ်းဆည်းကူပွန် သုံးပြီး · စုစုပေါင်း ', keepDone:'သိမ်းဆည်းကူပွန် ထုတ်ပေးပြီး · ကိုလာ ၂ ဗူး (1+1) စုစုပေါင်း ',
+    refundScan:'[ငွေပြန်အမ်း] ဘောင်ချာ ဘားကုဒ်ကို စကန်ပါ။', cardCancel:'ကတ် ငွေရှင်းမှု ပယ်ဖျက်ပြီး · ပြန်အမ်းငွေ ',
+    chargeAmt:'ဖြည့်ငွေ 10,000 ဝမ် · ငွေသား လက်ခံ', chargeDone:'ငွေဖြည့်ပြီး · ယာဉ်ကတ် 10,000 ဝမ် · ပြန်အမ်းငွေ 10,000 ဝမ်',
+    idChk:'မှတ်ပုံတင် စစ်ဆေး: မွေးနှစ် ', minor:'အရွယ်မရောက်သေးသူ', adult:'အရွယ်ရောက်သူ', paid:'ငွေရှင်းပြီး (', refundDone:'ငွေပြန်အမ်းပြီး: ',
+    bagBig:'ပို့ဆောင်ရေး အိတ်ကြီး 150 ဝမ်', bagSmall:'သာမန်အိတ် 100 ဝမ်', bagAdd:' ထည့်ပြီး · စုစုပေါင်း ', bagOut:'အိတ် ဖယ်ပြီး · စုစုပေါင်း ',
+    pay:{'카드':'ကတ်','현금':'ငွေသား','카카오페이':'KakaoPay','삼성페이':'Samsung Pay','네이버페이':'Naver Pay'}
+  }}[L2];
+  let x;
+  if(m===UI.posScanPrompt[0]) return W.scan;
+  if((x = m.match(/^스캔 완료: (.+?)(  ※ 연령 확인 상품: 신분증을 확인하세요)?(  \[(.+?) 행사\])?$/)))
+    return W.scanDone + pn(x[1]) + (x[2] ? W.age : '') + (x[3] ? '  ['+x[4]+W.promo : '');
+  if((x = m.match(/^선택: (.+)$/))) return W.sel + (x[1]==='봉투' ? W.bag : pn(x[1]));
+  if(m==='영수증 출력') return W.rcptOn;
+  if(m==='영수증 미출력') return W.rcptOff;
+  if((x = m.match(/^품목 취소: (.+?)  합계 (.+)$/))) return W.cancel + pn(x[1]) + W.total + wonL(x[2]);
+  if(m==='1+1 행사 상품 있음') return W.promoHas;
+  if(m==='적용 가능한 행사 없음') return W.promoNone;
+  if(m==='CU 포인트 적립 완료 (포켓CU 원바코드)') return W.point;
+  if((x = m.match(/^SKT 통신사 할인 -1,000원 → 합계 (.+)$/))) return W.skt + wonL(x[1]);
+  if(m==='[환불 모드] 환불할 상품 줄을 선택하세요.') return W.refundMode;
+  if(m==='[키핑 발급] 손님 포켓CU 바코드를 스캔하세요.') return W.keepArmed;
+  if(m==='영수증 거래 조회 완료 · 결제 수단: 카드') return W.rcptFound;
+  if(m==='단말기: 카드 인식됨') return W.cardIn;
+  if(m==='포켓CU 바코드 확인 · 키핑 수량을 확인하세요.') return W.keepScan;
+  if(m==='충전 패드: 교통카드 인식') return W.pad;
+  if((x = m.match(/^키핑쿠폰 사용 완료 · 합계 (.+)$/))) return W.couponUsed + wonL(x[1]);
+  if((x = m.match(/^키핑쿠폰 발급 완료 · 코카콜라 2개 \(1\+1\) 합계 (.+)$/))) return W.keepDone + wonL(x[1]);
+  if(m==='[환불] 영수증 바코드를 스캔하세요.') return W.refundScan;
+  if((x = m.match(/^카드 취소 완료 · 환불 (.+)$/))) return W.cardCancel + wonL(x[1]);
+  if(m==='충전 금액 10,000원 · 현금 수납') return W.chargeAmt;
+  if(m==='충전 완료 · 교통카드 10,000원 · 거스름돈 10,000원') return W.chargeDone;
+  if((x = m.match(/^신분증 확인: (\d+)년생 → (미성년자|성인)$/))) return W.idChk + x[1] + ' → ' + (x[2]==='미성년자' ? W.minor : W.adult);
+  if((x = m.match(/^결제 완료 \((.+?)\)  (.+)$/))) return W.paid + (W.pay[x[1]] || x[1]) + ')  ' + wonL(x[2]);
+  if((x = m.match(/^환불 완료: (.+?) (.+)$/))) return W.refundDone + pn(x[1]) + ' ' + wonL(x[2]);
+  if((x = m.match(/^(큰 배달봉투 150원|일반 봉투 100원) 추가 · 합계 (.+)$/))) return (x[1].startsWith('큰') ? W.bagBig : W.bagSmall) + W.bagAdd + wonL(x[2]);
+  if((x = m.match(/^봉투 제외 · 합계 (.+)$/))) return W.bagOut + wonL(x[1]);
+  return '';
+}
+function posMsg(m){
+  if(typeof m !== 'string') m = (m && m.ko) || '';
+  const el = $('#posMsg');
+  el.dataset.ko = m;
+  const tr = posTr(m);
+  el.innerHTML = esc(m) + (tr ? '<span class="bi-sub">'+esc(tr)+'</span>' : '');
+}
 
 /* ---------- feedback ---------- */
 function markStep(ok){ const r = S.results[S.scn.id].steps[S.si]; if(r.ok === null) r.ok = ok; }
@@ -1792,10 +1900,10 @@ function doScan(uid){
   if(c.scanned) return;
   if(S.scn.id===3 && uid==='cola' && S.si>=2) return;
   if(st.type !== 'scan'){
-    toast(st.type==='choice' ? t('firstChoice') : t('notScanStep'));
+    toast({html:bt(st.type==='choice' ? 'firstChoice' : 'notScanStep')});
     Sound.bad(); return;
   }
-  if(!st.need.includes(uid)){ toast(t('wrongItemScan')); return; }
+  if(!st.need.includes(uid)){ toast({html:bt('wrongItemScan')}); return; }
   c.scanned = true;
   Sound.beep();
   addLine(c);
@@ -1844,13 +1952,13 @@ function onSelectLine(i){
 }
 
 function onKey(k){
-  if(S.finishedStep){ toast(t('stepDone')); return; }
+  if(S.finishedStep){ toast({html:bt('stepDone')}); return; }
   const st = curStep();
   if(k==='scan'){
     if(st.type==='scan'){
       const n = st.need.find(n => !(S.counter.find(x => x.uid===n)||{}).scanned);
       if(n) doScan(n);
-    } else toast(st.type==='choice' ? t('firstChoice') : t('notScanStep'));
+    } else toast({html:bt(st.type==='choice' ? 'firstChoice' : 'notScanStep')});
     return;
   }
   if(k==='qty'){
@@ -1859,18 +1967,17 @@ function onKey(k){
       return;
     }
     if(st.type==='scan'){ fail({ko:'수량 키로 몰아서 찍지 말고 1개씩 스캔하세요.', vi:'Không dùng phím số lượng để quét gộp, hãy quét từng món một.', my:'အရေအတွက်ခလုတ်ဖြင့် စုပေါင်း၍ မစကန်ဘဲ တစ်ခုချင်း စကန်ပါ။'}); return; }
-    toast(t('notNeeded')); return;
+    toast({html:bt('notNeeded')}); return;
   }
   if(k==='receipt'){ S.receipt = !S.receipt; Sound.beep(); renderPlay(); posMsg(S.receipt ? '영수증 출력' : '영수증 미출력'); return; }
   if(k==='bag'){
-    if(S.paid){ toast(t('bagAfterPay')); return; }
-    if(!S.lines.some(l => l.bag)){ S.lines.push({id:'bag', pid:'bag', price:100, qty:1, bag:true}); posMsg('봉투 100원 추가 · 합계 ' + won(totals().total)); }
-    else { S.lines = S.lines.filter(l => !l.bag); posMsg('봉투 제외 · 합계 ' + won(totals().total)); }
-    Sound.beep(); const msg = $('#posMsg').textContent; renderPlay(); posMsg(msg); return;
+    if(S.paid){ toast({html:bt('bagAfterPay')}); return; }
+    openBagModal(); return;
+    Sound.beep(); const msg = $('#posMsg').dataset.ko || ''; renderPlay(); posMsg(msg); return;
   }
   if(k==='pack'){
     if(st.type==='pack' && !st.give){ onPack('pack'); return; }
-    toast(t('notNeeded')); return;
+    toast({html:bt('notNeeded')}); return;
   }
   if(k==='cancel'){
     if(st.type==='select'){
@@ -1888,7 +1995,7 @@ function onKey(k){
       posMsg(msg);
       return;
     }
-    toast(S.selected!==null ? t('notNeeded') : t('selectFirst')); return;
+    toast({html:bt(S.selected!==null ? 'notNeeded' : 'selectFirst')}); return;
   }
   if(k==='promo'){
     const has = S.lines.some(l => l.promo && !l.cancelled);
@@ -1898,55 +2005,55 @@ function onKey(k){
   if(k==='point'){
     if(S.paid){ fail({ko:'포인트 적립은 결제 전에 해야 합니다.', vi:'Tích điểm phải làm trước khi thanh toán.', my:'ပွိုင့် စုဆောင်းခြင်းကို ငွေမရှင်းမီ လုပ်ရပါမည်။'}); return; }
     if(st.type==='key' && st.key==='point'){ S.point = true; Sound.beep(); succeed('good', st.tip); posMsg('CU 포인트 적립 완료 (포켓CU 원바코드)'); return; }
-    if(st.type==='choice'){ toast(t('firstChoice')); return; }
-    toast(t('notNeeded')); return;
+    if(st.type==='choice'){ toast({html:bt('firstChoice')}); return; }
+    toast({html:bt('notNeeded')}); return;
   }
   if(k==='telecom'){
     if(S.paid){ fail({ko:'통신사 할인은 결제 전에 적용해야 합니다.', vi:'Giảm giá nhà mạng phải áp dụng trước khi thanh toán.', my:'ဆက်သွယ်ရေး လျှော့ဈေးကို ငွေမရှင်းမီ သက်ရောက်စေရပါမည်။'}); return; }
     if(st.type==='key' && st.key==='telecom'){ S.telecom = true; Sound.beep(); succeed('good', st.tip); posMsg('SKT 통신사 할인 -1,000원 → 합계 ' + won(totals().total)); return; }
-    if(st.type==='key' && st.key==='point'){ toast(t('notNeeded')); return; }
-    if(st.type==='choice'){ toast(t('firstChoice')); return; }
-    toast(t('notNeeded')); return;
+    if(st.type==='key' && st.key==='point'){ toast({html:bt('notNeeded')}); return; }
+    if(st.type==='choice'){ toast({html:bt('firstChoice')}); return; }
+    toast({html:bt('notNeeded')}); return;
   }
   if(k==='age'){
     if(st.type==='idcheck'){ openIdModal(st); return; }
-    if(st.type==='choice' && (S.scn.id===4 || S.scn.id===5)){ toast(t('askIdFirst')); return; }
-    toast(t('notNeeded')); return;
+    if(st.type==='choice' && (S.scn.id===4 || S.scn.id===5)){ toast({html:bt('askIdFirst')}); return; }
+    toast({html:bt('notNeeded')}); return;
   }
   if(k==='pay'){
     if(st.type==='pay'){
-      if(!activeLines().length){ toast(t('noItems')); return; }
+      if(!activeLines().length){ toast({html:bt('noItems')}); return; }
       openPayModal(st); return;
     }
-    if(st.type==='refund' || S.scn.id===10){ toast(t('refundHere')); return; }
+    if(st.type==='refund' || S.scn.id===10){ toast({html:bt('refundHere')}); return; }
     if(st.type==='key' && (st.key==='point' || st.key==='telecom')){ fail({ko:'아직 결제하면 안 돼요. 포인트 적립과 통신사 할인을 먼저 적용한 뒤 결제해야 합니다.', vi:'Chưa được thanh toán. Phải tích điểm và áp dụng giảm giá nhà mạng trước rồi mới thanh toán.', my:'ငွေမရှင်းရသေးပါ။ ပွိုင့် စုဆောင်းခြင်းနှင့် ဆက်သွယ်ရေး လျှော့ဈေးကို အရင် သက်ရောက်စေပြီးမှ ငွေရှင်းရပါမည်။'}, 'stern'); return; }
     if(st.type==='select'){ fail({ko:'아직 결제하면 안 돼요. 손님이 빼 달라고 한 상품을 먼저 취소하고 다시 계산한 뒤 결제하세요.', vi:'Chưa được thanh toán. Hãy hủy món khách muốn bỏ và tính lại trước rồi mới thanh toán.', my:'ငွေမရှင်းရသေးပါ။ ဧည့်သည် ဖယ်ပေးရန် တောင်းသော ပစ္စည်းကို အရင် ပယ်ဖျက်၍ ပြန်တွက်ပြီးမှ ငွေရှင်းပါ။'}, 'stern'); return; }
     if(st.type==='scan'){ fail({ko:'아직 스캔이 끝나지 않았어요. 모든 상품을 1개씩 스캔한 뒤 결제합니다.', vi:'Chưa quét xong. Quét từng món một rồi mới thanh toán.', my:'စကန် မပြီးသေးပါ။ ပစ္စည်းအားလုံးကို တစ်ခုချင်း စကန်ပြီးမှ ငွေရှင်းပါ။'}); return; }
     if(st.type==='pack'){ fail({ko:'아직 봉투에 담아 드리지 않았어요. 봉투가 필요한 손님에게는 봉투에 담아 드립니다.', vi:'Chưa cho hàng vào túi. Với khách cần túi, hãy cho hàng vào túi.', my:'အိတ်ထဲ မထည့်ရသေးပါ။ အိတ်လိုသော ဧည့်သည်ကို အိတ်ထဲ ထည့်ပေးပါ။'}); return; }
     if(S.scn.id===5 && !S.ageDone){ fail({ko:'담배는 신분증 확인 전에 결제하면 안 돼요. 신분증으로 나이를 확인하세요.', vi:'Không được thanh toán thuốc lá trước khi kiểm tra giấy tờ. Hãy kiểm tra tuổi bằng giấy tờ.', my:'ဆေးလိပ်ကို မှတ်ပုံတင် မစစ်မီ ငွေရှင်း၍ မရပါ။ မှတ်ပုံတင်ဖြင့် အသက်ကို စစ်ပါ။'}, 'stern'); return; }
     if(S.scn.id===5){ fail({ko:'미성년자에게 술·담배를 판매할 수 없습니다. 판매를 거절하고 품목을 취소하세요.', vi:'Không được bán rượu, thuốc lá cho người chưa thành niên. Hãy từ chối bán và hủy món.', my:'အရွယ်မရောက်သေးသူကို အရက်၊ ဆေးလိပ် မရောင်းရပါ။ ရောင်းရန် ငြင်းပြီး ပစ္စည်းကို ပယ်ဖျက်ပါ။'}, 'stern'); return; }
-    toast(t('notPayStep')); return;
+    toast({html:bt('notPayStep')}); return;
   }
   if(k==='refund'){
-    if(st.type==='refund'){ S.refundMode = true; renderPlay(); posMsg('[환불 모드] 환불할 상품 줄을 선택하세요.'); toast(t('refundModeOn')); return; }
+    if(st.type==='refund'){ S.refundMode = true; renderPlay(); posMsg('[환불 모드] 환불할 상품 줄을 선택하세요.'); toast({html:bt('refundModeOn')}); return; }
     if(st.type==='proc' && (st.act==='refundStart' || st.act==='refundAll')){ openReceiptRefundModal(); return; }
     if(S.scn.id===10 || S.scn.id===14){ fail(st.type==='proc' ? W_EARLY.wait : W_EARLY.refundStart); return; }
-    toast(t('noRefundHere')); return;
+    toast({html:bt('noRefundHere')}); return;
   }
   if(k==='keep'){
     if(st.type==='proc' && st.act==='keepIssue'){ S.keepArmed = true; Sound.beep(); renderPlay(); posMsg('[키핑 발급] 손님 포켓CU 바코드를 스캔하세요.'); return; }
     if(st.type==='proc' && st.act==='keepConfirm'){ openKeepModal(st); return; }
-    if(st.type==='proc' && st.act==='keepIssue' && S.keepScanned){ toast(t('stepDone')); return; }
+    if(st.type==='proc' && st.act==='keepIssue' && S.keepScanned){ toast({html:bt('stepDone')}); return; }
     if(st.type==='scan'){ fail({ko:'먼저 행사 상품을 스캔한 뒤 키핑을 발급합니다.', vi:'Hãy quét hàng khuyến mãi trước rồi mới phát phiếu giữ hàng.', my:'ပရိုမိုးရှင်း ပစ္စည်းကို အရင် စကန်ပြီးမှ သိမ်းဆည်းကူပွန် ထုတ်ပါ။'}); return; }
-    toast(t('notNeeded')); return;
+    toast({html:bt('notNeeded')}); return;
   }
   if(k==='coupon'){
     if(st.type==='proc' && st.act==='couponScan'){ applyCoupon(st); return; }
     if(S.scn.id===12 && st.type==='scan'){ fail({ko:'키핑쿠폰보다 해당 상품을 먼저 스캔하세요.', vi:'Hãy quét sản phẩm trước khi quét phiếu giữ hàng.', my:'သိမ်းဆည်းကူပွန် မစကန်မီ ပစ္စည်းကို အရင် စကန်ပါ။'}); return; }
-    toast(t('notNeeded')); return;
+    toast({html:bt('notNeeded')}); return;
   }
   if(k==='transit'){ openTransitModal(); return; }
-  if(st.type==='proc' && (k==='pay')){ toast(t('notPayStep')); return; }
+  if(st.type==='proc' && (k==='pay')){ toast({html:bt('notPayStep')}); return; }
 }
 
 
@@ -1967,27 +2074,27 @@ function onSpecial(kind){
       posMsg('영수증 거래 조회 완료 · 결제 수단: 카드');
       return;
     }
-    if(st.type==='choice'){ toast(t('firstChoice')); return; }
-    toast(t('notNeeded')); return;
+    if(st.type==='choice'){ toast({html:bt('firstChoice')}); return; }
+    toast({html:bt('notNeeded')}); return;
   }
   if(kind==='card'){
     if(act==='cardInsert'){ S.cardIn = true; Sound.beep(); succeed('good', st.tip); posMsg('단말기: 카드 인식됨'); return; }
-    toast(t('notNeeded')); return;
+    toast({html:bt('notNeeded')}); return;
   }
   if(kind==='pocket'){
     if(act==='keepIssue' && S.keepArmed){ S.keepArmed = false; S.keepScanned = true; Sound.beep(); succeed('good', st.tip); posMsg('포켓CU 바코드 확인 · 키핑 수량을 확인하세요.'); return; }
-    if(act==='keepIssue'){ toast(L({ko:'먼저 POS [키핑 발급]을 누르세요.', vi:'Hãy nhấn POS [키핑 발급] trước.', my:'POS [키핑 발급] ကို အရင် နှိပ်ပါ။'})); return; }
+    if(act==='keepIssue'){ toast({html:bl({ko:'먼저 POS [키핑 발급]을 누르세요.', vi:'Hãy nhấn POS [키핑 발급] trước.', my:'POS [키핑 발급] ကို အရင် နှိပ်ပါ။'})}); return; }
     if(act==='couponScan'){ fail({ko:'포켓CU 원바코드가 아니라 키핑쿠폰 바코드를 스캔해야 합니다. 손님에게 키핑쿠폰 바코드를 띄워 달라고 안내하세요.', vi:'Phải quét mã vạch phiếu giữ hàng, không phải One Barcode Pocket CU. Hãy nhờ khách mở mã vạch phiếu giữ hàng.', my:'Pocket CU ဘားကုဒ် မဟုတ်ဘဲ သိမ်းဆည်းကူပွန် ဘားကုဒ်ကို စကန်ရပါမည်။ ဧည့်သည်ကို သိမ်းဆည်းကူပွန် ဘားကုဒ် ဖွင့်ပြရန် ပြောပါ။'}); return; }
-    toast(t('notNeeded')); return;
+    toast({html:bt('notNeeded')}); return;
   }
   if(kind==='kcoupon'){
     if(act==='couponScan'){ applyCoupon(st); return; }
-    toast(t('notNeeded')); return;
+    toast({html:bt('notNeeded')}); return;
   }
   if(kind==='transit'){
     if(act==='chargePad'){ S.padOn = true; Sound.beep(); succeed('good', st.tip); posMsg('충전 패드: 교통카드 인식'); return; }
-    if(st.type==='choice'){ toast(t('firstChoice')); return; }
-    toast(t('notNeeded')); return;
+    if(st.type==='choice'){ toast({html:bt('firstChoice')}); return; }
+    toast({html:bt('notNeeded')}); return;
   }
 }
 function applyCoupon(st){
@@ -2000,11 +2107,11 @@ function openKeepModal(st){
   S.modal = {kind:'keep'};
   let qty = 0;
   const draw = () => {
-    openModal('<h3>🎟️ CU 키핑쿠폰 발급</h3><div class="sub">'+esc(L({ko:'포켓CU 바코드 확인 · 키핑할 증정품 수량을 정하세요.', vi:'Đã xác nhận mã vạch Pocket CU · Chọn số lượng hàng tặng cần giữ.', my:'Pocket CU ဘားကုဒ် စစ်ပြီး · သိမ်းဆည်းမည့် လက်ဆောင် အရေအတွက်ကို ရွေးပါ။'}))+'</div>'
-      + '<div class="pay-total"><span>코카콜라 1+1 · 키핑 수량</span><b data-kq>'+qty+'</b></div>'
+    openModal('<h3>🎟️ '+bl({ko:'CU 키핑쿠폰 발급', vi:'Phát phiếu giữ hàng CU', my:'CU သိမ်းဆည်းကူပွန် ထုတ်ပေးခြင်း'})+'</h3><div class="sub">'+bl({ko:'포켓CU 바코드 확인 · 키핑할 증정품 수량을 정하세요.', vi:'Đã xác nhận mã vạch Pocket CU · Chọn số lượng hàng tặng cần giữ.', my:'Pocket CU ဘားကုဒ် စစ်ပြီး · သိမ်းဆည်းမည့် လက်ဆောင် အရေအတွက်ကို ရွေးပါ။'})+'</div>'
+      + '<div class="pay-total"><span>'+bl({ko:'코카콜라 1+1 · 키핑 수량', vi:'Coca-Cola 1+1 · Số lượng giữ', my:'ကိုလာ 1+1 · သိမ်းဆည်းအရေအတွက်'})+'</span><b data-kq>'+qty+'</b></div>'
       + '<div class="m-actions two"><button type="button" class="btn btn-soft" data-kminus>−</button><button type="button" class="btn btn-soft" data-kplus>+</button></div>'
       + '<div id="keepNote"></div>'
-      + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>'+esc(t('cancelBtn'))+'</button><button type="button" class="btn btn-primary" data-keepok>확인</button></div>');
+      + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>'+bt('cancelBtn')+'</button><button type="button" class="btn btn-primary" data-keepok>'+bl({ko:'확인', vi:'Xác nhận', my:'အတည်ပြု'})+'</button></div>');
   };
   S.modal.st = st;
   draw();
@@ -2014,7 +2121,7 @@ function openKeepModal(st){
     if(b.dataset.kplus!==undefined){ qty = Math.min(2, qty+1); draw(); return; }
     if(b.dataset.kminus!==undefined){ qty = Math.max(0, qty-1); draw(); return; }
     if(b.dataset.keepok!==undefined){
-      if(qty!==1){ markStep(false); S.stepWrong = true; Sound.bad(); $('#keepNote').innerHTML = '<div class="m-note bad">❌ '+esc(L({ko:'1+1 증정품은 1개입니다. [+]를 눌러 키핑 수량을 1로 맞추세요.', vi:'Hàng tặng 1+1 là 1 món. Nhấn [+] để đặt số lượng giữ là 1.', my:'1+1 လက်ဆောင်သည် ၁ ခု ဖြစ်ပါသည်။ [+] ကို နှိပ်၍ သိမ်းဆည်းအရေအတွက်ကို ၁ ခု ထားပါ။'}))+'</div>'; return; }
+      if(qty!==1){ markStep(false); S.stepWrong = true; Sound.bad(); $('#keepNote').innerHTML = '<div class="m-note bad">❌ '+bl({ko:'1+1 증정품은 1개입니다. [+]를 눌러 키핑 수량을 1로 맞추세요.', vi:'Hàng tặng 1+1 là 1 món. Nhấn [+] để đặt số lượng giữ là 1.', my:'1+1 လက်ဆောင်သည် ၁ ခု ဖြစ်ပါသည်။ [+] ကို နှိပ်၍ သိမ်းဆည်းအရေအတွက်ကို ၁ ခု ထားပါ။'})+'</div>'; return; }
       closeModal(); S.keepDone = true; S.keepArmed = false;
       const line = S.lines.find(l => l.id==='cola'); if(line) line.qty = 2;
       Sound.beep(); succeed('good', curStep().tip); posMsg('키핑쿠폰 발급 완료 · 코카콜라 2개 (1+1) 합계 ' + won(totals().total));
@@ -2026,9 +2133,9 @@ function openReceiptRefundModal(){
   S.modal = {kind:'receiptRefund'};
   if(st.act==='refundStart'){
     S.refundFlow = 'receipt'; S.refundMode = false;
-    openModal('<h3>↩️ 환불 · 영수증 바코드</h3><div class="sub">'+esc(L({ko:'환불할 거래의 영수증 바코드를 스캔하세요.', vi:'Quét mã vạch trên hóa đơn của giao dịch cần hoàn tiền.', my:'ငွေပြန်အမ်းမည့် ငွေရှင်းမှု၏ ဘောင်ချာ ဘားကုဒ်ကို စကန်ပါ။'}))+'</div>'
-      + '<div class="charge-pad"><span style="font-size:40px">🧾</span><span>영수증 바코드 스캔 대기</span></div>'
-      + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+esc(t('close'))+'</button></div>');
+    openModal('<h3>↩️ '+bl({ko:'환불 · 영수증 바코드', vi:'Hoàn tiền · Mã vạch hóa đơn', my:'ငွေပြန်အမ်း · ဘောင်ချာ ဘားကုဒ်'})+'</h3><div class="sub">'+bl({ko:'환불할 거래의 영수증 바코드를 스캔하세요.', vi:'Quét mã vạch trên hóa đơn của giao dịch cần hoàn tiền.', my:'ငွေပြန်အမ်းမည့် ငွေရှင်းမှု၏ ဘောင်ချာ ဘားကုဒ်ကို စကန်ပါ။'})+'</div>'
+      + '<div class="charge-pad"><span style="font-size:40px">🧾</span><span>'+bl({ko:'영수증 바코드 스캔 대기', vi:'Đang chờ quét mã vạch hóa đơn', my:'ဘောင်ချာ ဘားကုဒ် စကန်ရန် စောင့်နေသည်'})+'</span></div>'
+      + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+bt('close')+'</button></div>');
     $('#modal').onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.close!==undefined) closeModal(); };
     closeModal();
     succeed('good', st.tip); posMsg('[환불] 영수증 바코드를 스캔하세요.');
@@ -2036,14 +2143,14 @@ function openReceiptRefundModal(){
   }
   if(st.act==='refundAll' && S.refundFlow==='scanned'){
     if(!S.cardIn){ fail({ko:'카드 결제 건은 손님이 결제했던 카드를 단말기에 꽂은 뒤 취소합니다.', vi:'Với giao dịch thẻ, khách phải cắm thẻ đã dùng vào máy rồi mới hủy.', my:'ကတ်ဖြင့် ရှင်းခဲ့သည်ကို ဧည့်သည်က ငွေရှင်းခဲ့သော ကတ်ကို စက်ထဲ ထိုးပြီးမှ ပယ်ဖျက်ပါသည်။'}); return; }
-    openModal('<h3>↩️ 환불 확인</h3><div class="pay-total"><span>'+esc(P[S.lines[0].pid].ko)+' · 카드 취소</span><b>'+won(S.lines[0].price)+'</b></div>'
-      + '<div class="sub">'+esc(L({ko:'카드 결제 건입니다. 환불하시겠습니까?', vi:'Giao dịch thanh toán bằng thẻ. Bạn muốn hoàn tiền không?', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့သော ငွေရှင်းမှု ဖြစ်ပါသည်။ ငွေပြန်အမ်းမလား။'}))+'</div>'
-      + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>아니오</button><button type="button" class="btn btn-primary" data-ryes>예</button></div>');
+    openModal('<h3>↩️ '+bl({ko:'환불 확인', vi:'Xác nhận hoàn tiền', my:'ငွေပြန်အမ်းမှု အတည်ပြု'})+'</h3><div class="pay-total"><span>'+esc(P[S.lines[0].pid].ko)+' · '+bl({ko:'카드 취소', vi:'Hủy thanh toán thẻ', my:'ကတ် ငွေရှင်းမှု ပယ်ဖျက်'})+'</span><b>'+won(S.lines[0].price)+'</b></div>'
+      + '<div class="sub">'+bl({ko:'카드 결제 건입니다. 환불하시겠습니까?', vi:'Giao dịch thanh toán bằng thẻ. Bạn muốn hoàn tiền không?', my:'ကတ်ဖြင့် ငွေရှင်းခဲ့သော ငွေရှင်းမှု ဖြစ်ပါသည်။ ငွေပြန်အမ်းမလား။'})+'</div>'
+      + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>'+bl({ko:'아니오', vi:'Không', my:'မဟုတ်ပါ'})+'</button><button type="button" class="btn btn-primary" data-ryes>'+bl({ko:'예', vi:'Có', my:'ဟုတ်ကဲ့'})+'</button></div>');
     $('#modal').onclick = e => {
       const b = e.target.closest('button'); if(!b) return;
       if(b.dataset.close!==undefined){ closeModal(); return; }
       if(b.dataset.ryes!==undefined){
-        openModal('<h3>↩️ 환불 방법</h3><div class="m-actions two"><button type="button" class="btn btn-primary" data-rall>전체 환불</button><button type="button" class="btn btn-soft" data-rpart>부분 환불</button></div>');
+        openModal('<h3>↩️ '+bl({ko:'환불 방법', vi:'Cách hoàn tiền', my:'ငွေပြန်အမ်းနည်း'})+'</h3><div class="m-actions two"><button type="button" class="btn btn-primary" data-rall>'+bl({ko:'전체 환불', vi:'Hoàn toàn bộ', my:'အားလုံး ပြန်အမ်း'})+'</button><button type="button" class="btn btn-soft" data-rpart>'+bl({ko:'부분 환불', vi:'Hoàn một phần', my:'တစ်စိတ်တစ်ပိုင်း ပြန်အမ်း'})+'</button></div>');
       }
       if(b.dataset.rpart!==undefined){ fail({ko:'이 거래는 상품 전체를 환불합니다. [전체 환불]을 선택하세요.', vi:'Giao dịch này hoàn toàn bộ hàng. Hãy chọn [전체 환불].', my:'ဤငွေရှင်းမှုသည် ပစ္စည်းအားလုံးကို ပြန်အမ်းပါသည်။ [전체 환불] ကို ရွေးပါ။'}); return; }
       if(b.dataset.rall!==undefined){
@@ -2059,8 +2166,8 @@ function openTransitModal(){
   const st = curStep();
   S.modal = {kind:'transit'};
   if(st.act!=='charge' && st.act!=='chargeCash'){
-    if(st.type==='choice'){ toast(t('firstChoice')); return; }
-    toast(t('notNeeded')); return;
+    if(st.type==='choice'){ toast({html:bt('firstChoice')}); return; }
+    toast({html:bt('notNeeded')}); return;
   }
   if(!S.padOn){ fail({ko:'카드를 충전 패드 위에 올려 두도록 먼저 안내하세요.', vi:'Hãy hướng dẫn khách đặt thẻ lên bộ nạp trước.', my:'ကတ်ကို ငွေဖြည့်စက်ပေါ် တင်ထားရန် အရင် ပြောပါ။'}); return; }
   let phase = st.act==='charge' ? 'menu' : 'cash';
@@ -2068,29 +2175,29 @@ function openTransitModal(){
   const draw = () => {
     let body = '';
     if(phase==='menu'){
-      body = '<div class="m-actions two"><button type="button" class="btn btn-primary" data-tcharge>충전</button><button type="button" class="btn btn-soft" data-tbal>잔액 조회</button></div>';
+      body = '<div class="m-actions two"><button type="button" class="btn btn-primary" data-tcharge>'+bl({ko:'충전', vi:'Nạp tiền', my:'ငွေဖြည့်'})+'</button><button type="button" class="btn btn-soft" data-tbal>'+bl({ko:'잔액 조회', vi:'Tra cứu số dư', my:'လက်ကျန်ငွေ စစ်ဆေး'})+'</button></div>';
     } else if(phase==='amt'){
-      body = '<div class="sub">충전 금액 선택 · 현금 전용</div><div class="amt-grid">'
+      body = '<div class="sub">'+bl({ko:'충전 금액 선택 · 현금 전용', vi:'Chọn số tiền nạp · Chỉ tiền mặt', my:'ဖြည့်ငွေ ရွေးပါ · ငွေသားသာ'})+'</div><div class="amt-grid">'
         + [5000,10000,20000,30000,50000].map(v => '<button type="button" data-tamt="'+v+'" class="'+(amt===v?'sel':'')+'">'+won(v)+'</button>').join('')
-        + '</div><div id="tNote"></div><div class="m-actions"><button type="button" class="btn btn-primary" data-tamtok>확인</button></div>';
+        + '</div><div id="tNote"></div><div class="m-actions"><button type="button" class="btn btn-primary" data-tamtok>'+bl({ko:'확인', vi:'Xác nhận', my:'အတည်ပြု'})+'</button></div>';
     } else {
-      body = '<div class="charge-pad"><span class="pad"><i></i></span><span>충전 패드에 카드 올려짐</span></div>'
-        + '<div class="pay-total"><span>충전 금액</span><b>'+won(10000)+'</b></div>'
-        + '<div class="amt-row"><label for="tCash">받은 금액</label><input id="tCash" type="number" inputmode="numeric" min="0" value="'+esc(S.tCash||'')+'"></div>'
-        + '<div class="amt-row"><label for="tChg">거스름돈</label><input id="tChg" type="number" inputmode="numeric" min="0" value="'+esc(S.tChg||'')+'"></div>'
-        + '<div id="tNote"></div><div class="m-actions"><button type="button" class="btn btn-primary" data-tdone>충전 완료</button></div>';
+      body = '<div class="charge-pad"><span class="pad"><i></i></span><span>'+bl({ko:'충전 패드에 카드 올려짐', vi:'Thẻ đã đặt trên bộ nạp', my:'ငွေဖြည့်စက်ပေါ် ကတ် တင်ထားသည်'})+'</span></div>'
+        + '<div class="pay-total"><span>'+bl({ko:'충전 금액', vi:'Số tiền nạp', my:'ဖြည့်ငွေ'})+'</span><b>'+won(10000)+'</b></div>'
+        + '<div class="amt-row"><label for="tCash">'+bl({ko:'받은 금액', vi:'Số tiền nhận', my:'လက်ခံငွေ'})+'</label><input id="tCash" type="number" inputmode="numeric" min="0" value="'+esc(S.tCash||'')+'"></div>'
+        + '<div class="amt-row"><label for="tChg">'+bl({ko:'거스름돈', vi:'Tiền thối', my:'ပြန်အမ်းငွေ'})+'</label><input id="tChg" type="number" inputmode="numeric" min="0" value="'+esc(S.tChg||'')+'"></div>'
+        + '<div id="tNote"></div><div class="m-actions"><button type="button" class="btn btn-primary" data-tdone>'+bl({ko:'충전 완료', vi:'Hoàn tất nạp tiền', my:'ငွေဖြည့်ပြီး'})+'</button></div>';
     }
-    openModal('<h3>🚌 교통카드 · 하이패스</h3>' + body + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+esc(t('close'))+'</button></div>');
+    openModal('<h3>🚌 '+bl({ko:'교통카드 · 하이패스', vi:'Thẻ giao thông · Hi-pass', my:'ယာဉ်ကတ် · Hi-pass'})+'</h3>' + body + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+bt('close')+'</button></div>');
   };
   draw();
   $('#modal').onclick = e => {
     const b = e.target.closest('button'); if(!b) return;
     if(b.dataset.close!==undefined){ closeModal(); return; }
-    if(b.dataset.tbal!==undefined){ toast(L({ko:'잔액 조회가 아니라 [충전]을 누르세요.', vi:'Không phải tra cứu số dư, hãy nhấn [충전].', my:'လက်ကျန်ငွေ စစ်ဆေးခြင်း မဟုတ်ဘဲ [충전] ကို နှိပ်ပါ။'})); return; }
+    if(b.dataset.tbal!==undefined){ toast({html:bl({ko:'잔액 조회가 아니라 [충전]을 누르세요.', vi:'Không phải tra cứu số dư, hãy nhấn [충전].', my:'လက်ကျန်ငွေ စစ်ဆေးခြင်း မဟုတ်ဘဲ [충전] ကို နှိပ်ပါ။'})}); return; }
     if(b.dataset.tcharge!==undefined){ phase = 'amt'; draw(); return; }
     if(b.dataset.tamt!==undefined){ amt = +b.dataset.tamt; draw(); return; }
     if(b.dataset.tamtok!==undefined){
-      if(amt!==10000){ markStep(false); S.stepWrong = true; Sound.bad(); $('#tNote').innerHTML = '<div class="m-note bad">❌ '+esc(L({ko:'손님이 요청한 충전 금액은 10,000원입니다.', vi:'Số tiền khách yêu cầu nạp là 10.000 won.', my:'ဧည့်သည် တောင်းသော ဖြည့်ငွေသည် 10,000 ဝမ် ဖြစ်ပါသည်။'}))+'</div>'; return; }
+      if(amt!==10000){ markStep(false); S.stepWrong = true; Sound.bad(); $('#tNote').innerHTML = '<div class="m-note bad">❌ '+bl({ko:'손님이 요청한 충전 금액은 10,000원입니다.', vi:'Số tiền khách yêu cầu nạp là 10.000 won.', my:'ဧည့်သည် တောင်းသော ဖြည့်ငွေသည် 10,000 ဝမ် ဖြစ်ပါသည်။'})+'</div>'; return; }
       S.chargeAmt = amt; closeModal(); Sound.beep(); succeed('good', st.tip); posMsg('충전 금액 10,000원 · 현금 수납');
       return;
     }
@@ -2098,7 +2205,7 @@ function openTransitModal(){
       S.tCash = $('#tCash').value; S.tChg = $('#tChg').value;
       if(+S.tCash!==20000 || +S.tChg!==10000){
         markStep(false); S.stepWrong = true; Sound.bad();
-        $('#tNote').innerHTML = '<div class="m-note bad">❌ '+esc(L({ko:'받은 금액 20,000원, 거스름돈 10,000원(20,000 − 10,000)을 입력하세요.', vi:'Nhập tiền nhận 20.000 won và tiền thối 10.000 won (20.000 − 10.000).', my:'လက်ခံငွေ 20,000 ဝမ်၊ ပြန်အမ်းငွေ 10,000 ဝမ် (20,000 − 10,000) ကို ထည့်ပါ။'}))+'</div>';
+        $('#tNote').innerHTML = '<div class="m-note bad">❌ '+bl({ko:'받은 금액 20,000원, 거스름돈 10,000원(20,000 − 10,000)을 입력하세요.', vi:'Nhập tiền nhận 20.000 won và tiền thối 10.000 won (20.000 − 10.000).', my:'လက်ခံငွေ 20,000 ဝမ်၊ ပြန်အမ်းငွေ 10,000 ဝမ် (20,000 − 10,000) ကို ထည့်ပါ။'})+'</div>';
         return;
       }
       closeModal(); S.charged = true; Sound.beep(); succeed('good', st.tip); posMsg('충전 완료 · 교통카드 10,000원 · 거스름돈 10,000원');
@@ -2110,14 +2217,14 @@ function openTransitModal(){
 function openIdModal(st){
   S.modal = {kind:'id', st};
   const d = st.id;
-  openModal('<h3>🪪 '+esc(t('idTitle'))+'</h3><div class="sub">'+esc(t('idSub'))+'</div>'
+  openModal('<h3>🪪 '+bt('idTitle')+'</h3><div class="sub">'+bt('idSub')+'</div>'
     + '<div class="idcard"><div class="idt">주민등록증</div>'
-    + '<dl><dt>'+esc(t('idName'))+'</dt><dd>김○○</dd><dt>'+esc(t('idBirth'))+'</dt><dd data-birth>'+esc(d.birth)+'</dd><dt>'+esc(t('idAddr'))+'</dt><dd>경기도 부천시 ○○로 12</dd><dt>'+esc(t('idIssued'))+'</dt><dd>'+esc(d.issued)+'</dd></dl>'
-    + '<div class="photo">'+avatarSVG('neutral', st.expect==='minor'?'young':'normal')+'</div><div class="mock">'+esc(t('idMock'))+'</div></div>'
-    + '<div class="age-rule">'+esc(L({ko:YEAR+'년 기준: 2007년생까지 성인 · 2008년생부터 미성년자', vi:'Tính đến năm '+YEAR+': sinh năm 2007 trở về trước là thành niên · sinh từ năm 2008 là chưa thành niên', my:YEAR+' ခုနှစ်အရ: 2007 ခုနှစ်အထိ မွေးသူ အရွယ်ရောက်သူ · 2008 ခုနှစ်မှ စ၍ မွေးသူ အရွယ်မရောက်သေးသူ'}))+'</div>'
+    + '<dl><dt>'+bt('idName')+'</dt><dd>김○○</dd><dt>'+bt('idBirth')+'</dt><dd data-birth>'+esc(d.birth)+'</dd><dt>'+bt('idAddr')+'</dt><dd>경기도 부천시 ○○로 12</dd><dt>'+bt('idIssued')+'</dt><dd>'+esc(d.issued)+'</dd></dl>'
+    + '<div class="photo">'+avatarSVG('neutral', st.expect==='minor'?'young':'normal')+'</div><div class="mock">'+bt('idMock')+'</div></div>'
+    + '<div class="age-rule">'+bl({ko:YEAR+'년 기준: 2007년생까지 성인 · 2008년생부터 미성년자', vi:'Tính đến năm '+YEAR+': sinh năm 2007 trở về trước là thành niên · sinh từ năm 2008 là chưa thành niên', my:YEAR+' ခုနှစ်အရ: 2007 ခုနှစ်အထိ မွေးသူ အရွယ်ရောက်သူ · 2008 ခုနှစ်မှ စ၍ မွေးသူ အရွယ်မရောက်သေးသူ'})+'</div>'
     + '<div id="idNote"></div>'
-    + '<div class="m-actions two"><button type="button" class="btn btn-soft" data-age="adult">'+esc(t('adult'))+'</button><button type="button" class="btn btn-primary" data-age="minor">'+esc(t('minor'))+'</button></div>'
-    + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+esc(t('close'))+'</button></div>');
+    + '<div class="m-actions two"><button type="button" class="btn btn-soft" data-age="adult">'+bt('adult')+'</button><button type="button" class="btn btn-primary" data-age="minor">'+bt('minor')+'</button></div>'
+    + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+bt('close')+'</button></div>');
   const by = parseInt(d.birth.slice(0,4),10);
   const minor = by >= 2008;
   $('#modal').onclick = e => {
@@ -2127,11 +2234,11 @@ function openIdModal(st){
     const correct = ((a==='minor') === minor) && ((st.expect==='minor') === minor);
     if(correct){
       closeModal(); S.ageDone = true;
-      succeed('good', st.tip, d.birth + ' → ' + (minor ? t('minor') : t('adult')));
+      succeed('good', st.tip, d.birth + ' → ' + (minor ? UI.minor[0] : UI.adult[0]) + (LANG==='ko' ? '' : ' (' + (minor ? UI.minor[LI[LANG]] : UI.adult[LI[LANG]]) + ')'));
       posMsg('신분증 확인: ' + by + '년생 → ' + (minor?'미성년자':'성인'));
     } else {
       markStep(false); S.stepWrong = true; Sound.bad();
-      $('#idNote').innerHTML = '<div class="m-note bad">❌ '+esc(L({ko:'다시 확인해 보세요. 생년월일 '+d.birth+' → '+YEAR+'년 기준 '+(minor?'미성년자':'성인')+'입니다.', vi:'Hãy kiểm tra lại. Ngày sinh '+d.birth+' → tính đến năm '+YEAR+' là '+(minor?'người chưa thành niên':'người thành niên')+'.', my:'ပြန်စစ်ကြည့်ပါ။ မွေးသက္ကရာဇ် '+d.birth+' → '+YEAR+' ခုနှစ်အရ '+(minor?'အရွယ်မရောက်သေးသူ':'အရွယ်ရောက်သူ')+' ဖြစ်ပါသည်။'}))+'</div>';
+      $('#idNote').innerHTML = '<div class="m-note bad">❌ '+bl({ko:'다시 확인해 보세요. 생년월일 '+d.birth+' → '+YEAR+'년 기준 '+(minor?'미성년자':'성인')+'입니다.', vi:'Hãy kiểm tra lại. Ngày sinh '+d.birth+' → tính đến năm '+YEAR+' là '+(minor?'người chưa thành niên':'người thành niên')+'.', my:'ပြန်စစ်ကြည့်ပါ။ မွေးသက္ကရာဇ် '+d.birth+' → '+YEAR+' ခုနှစ်အရ '+(minor?'အရွယ်မရောက်သေးသူ':'အရွယ်ရောက်သူ')+' ဖြစ်ပါသည်။'})+'</div>';
     }
   };
 }
@@ -2153,30 +2260,30 @@ function openPayModal(st, keep){
   function draw(){
     let body = '';
     if(m.tab==='card'){
-      body = '<div class="terminal">'+terminalSVG()+'<div class="reader-hint">💳 '+esc(t('cardDesc'))+'</div></div>'
-        + '<div class="m-actions"><button type="button" class="btn btn-primary" data-approve="card">'+esc(t('cardApprove'))+'</button></div>';
+      body = '<div class="terminal">'+terminalSVG()+'<div class="reader-hint">💳 '+bt('cardDesc')+'</div></div>'
+        + '<div class="m-actions"><button type="button" class="btn btn-primary" data-approve="card">'+bt('cardApprove')+'</button></div>';
     } else if(m.tab==='cash'){
-      body = (st.received ? '<div class="cash-given"><span class="bill">💵 10,000</span><span>'+esc(t('cashGiven'))+': '+won(st.received)+'</span></div>' : '')
-        + '<div class="amt-row"><label for="cashIn">'+esc(t('receivedLbl'))+'</label><input id="cashIn" type="number" inputmode="numeric" min="0" value="'+esc(m.cashIn)+'"></div>'
-        + '<div class="change-hint">'+esc(t('changeFormula'))+' '+won(tt.total)+'</div>'
-        + '<div class="amt-row"><label for="changeIn">'+esc(t('changeLbl'))+'</label><input id="changeIn" type="number" inputmode="numeric" min="0" value="'+esc(m.changeIn)+'"></div>'
+      body = (st.received ? '<div class="cash-given"><span class="bill">💵 10,000</span><span>'+bt('cashGiven')+': '+won(st.received)+'</span></div>' : '')
+        + '<div class="amt-row"><label for="cashIn">'+bt('receivedLbl')+'</label><input id="cashIn" type="number" inputmode="numeric" min="0" value="'+esc(m.cashIn)+'"></div>'
+        + '<div class="change-hint">'+bt('changeFormula')+' '+won(tt.total)+'</div>'
+        + '<div class="amt-row"><label for="changeIn">'+bt('changeLbl')+'</label><input id="changeIn" type="number" inputmode="numeric" min="0" value="'+esc(m.changeIn)+'"></div>'
         + '<div class="quick">' + [6900,6800,7800,5900].map(v => '<button type="button" data-chg="'+v+'">'+won(v)+'</button>').join('') + '</div>'
-        + '<div style="font-weight:800;margin:6px 0">'+esc(t('cashReceipt'))+'</div>'
+        + '<div style="font-weight:800;margin:6px 0">'+bt('cashReceipt')+'</div>'
         + '<div class="opt-list" style="grid-template-columns:repeat(3,1fr);display:grid">'
-        + [['personal','개인'],['business','법인'],['none','none']].map(([k]) => '<button type="button" class="opt radio" data-cr="'+k+'" aria-pressed="'+(m.cr===k)+'"><span class="box">'+(m.cr===k?'✓':'')+'</span>'+esc(k==='none'?t('noIssue'):t(k))+'</button>').join('')
-        + '</div><div class="m-actions"><button type="button" class="btn btn-primary" data-approve="cash">'+esc(t('cashDone'))+'</button></div>';
+        + [['personal','개인'],['business','법인'],['none','none']].map(([k]) => '<button type="button" class="opt radio" data-cr="'+k+'" aria-pressed="'+(m.cr===k)+'"><span class="box">'+(m.cr===k?'✓':'')+'</span>'+bt(k==='none'?'noIssue':k)+'</button>').join('')
+        + '</div><div class="m-actions"><button type="button" class="btn btn-primary" data-approve="cash">'+bt('cashDone')+'</button></div>';
     } else {
-      body = '<div class="sub">'+esc(t('easyDesc'))+'</div><div class="opt-list">'
+      body = '<div class="sub">'+bt('easyDesc')+'</div><div class="opt-list">'
         + ['삼성페이','카카오페이','네이버페이'].map(n => '<button type="button" class="opt radio" data-easy="'+n+'" aria-pressed="'+(m.easy===n)+'"><span class="box">'+(m.easy===n?'✓':'')+'</span>'+n+'</button>').join('')
-        + '</div><div class="m-actions"><button type="button" class="btn btn-primary" data-approve="easy">'+esc(t('easyApprove'))+'</button></div>';
+        + '</div><div class="m-actions"><button type="button" class="btn btn-primary" data-approve="easy">'+bt('easyApprove')+'</button></div>';
     }
-    openModal('<h3>'+esc(t('payTitle'))+'</h3><div class="pay-total"><span>'+esc(t('payAmount'))+'</span><b>'+won(tt.total)+'</b></div>'
+    openModal('<h3>'+bt('payTitle')+'</h3><div class="pay-total"><span>'+bt('payAmount')+'</span><b>'+won(tt.total)+'</b></div>'
       + '<div class="tabs" role="tablist">'
       + [['card','card'],['cash','cash'],['easy','easy']].map(([k]) => '<button type="button" class="tab" role="tab" data-tab="'+k+'" aria-selected="'+(m.tab===k)+'">'+esc(UI[k][0])+sub(k)+'</button>').join('')
       + '</div>' + body + '<div id="payNote"></div>'
-      + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+esc(t('cancelBtn'))+'</button></div>');
+      + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+bt('cancelBtn')+'</button></div>');
   }
-  const note = msg => { $('#payNote').innerHTML = '<div class="m-note bad">❌ '+esc(msg)+'</div>'; };
+  const note = msg => { $('#payNote').innerHTML = '<div class="m-note bad">❌ '+(typeof msg==='string' ? esc(msg) : bl(msg))+'</div>'; };
   draw();
   $('#modal').onclick = e => {
     const b = e.target.closest('button'); if(!b) return;
@@ -2190,21 +2297,21 @@ function openPayModal(st, keep){
     const names = {card:['카드','thẻ','ကတ်'], cash:['현금','tiền mặt','ငွေသား'], easy:['간편결제','thanh toán tiện lợi','အလွယ်ငွေပေးချေမှု']};
     if(ap !== st.method){
       const n = names[st.method][LI[LANG]] + (st.easy ? ' ('+st.easy+')' : '');
-      bad(L({ko:'손님은 '+n+'로 결제하겠다고 했습니다. '+names[st.method][0]+' 탭을 선택하세요.', vi:'Khách nói sẽ thanh toán bằng '+n+'. Hãy chọn tab '+names[st.method][0]+'.', my:'ဧည့်သည် '+n+' ဖြင့် ရှင်းမည်ဟု ပြောပါသည်။ '+names[st.method][0]+' တက်ဘ်ကို ရွေးပါ။'})); return;
+      bad({ko:'손님은 '+n+'로 결제하겠다고 했습니다. '+names[st.method][0]+' 탭을 선택하세요.', vi:'Khách nói sẽ thanh toán bằng '+n+'. Hãy chọn tab '+names[st.method][0]+'.', my:'ဧည့်သည် '+n+' ဖြင့် ရှင်းမည်ဟု ပြောပါသည်။ '+names[st.method][0]+' တက်ဘ်ကို ရွေးပါ။'}); return;
     }
     if(ap==='cash'){
       saveInputs();
       const ci = parseInt(m.cashIn,10), ch = parseInt(m.changeIn,10);
-      if(ci !== st.received){ bad(L({ko:'받은 금액을 확인하세요. 손님이 낸 현금은 '+won(st.received)+'입니다.', vi:'Kiểm tra số tiền nhận. Khách đưa '+fmt(st.received)+' won.', my:'လက်ခံငွေကို စစ်ပါ။ ဧည့်သည်ပေးသော ငွေသားမှာ '+fmt(st.received)+' ဝမ် ဖြစ်ပါသည်။'})); return; }
-      if(ch !== st.change){ bad(L({ko:'거스름돈이 맞지 않습니다. '+won(st.received)+' − '+won(tt.total)+' = '+won(st.change)+' ('+koRead(st.change)+')입니다.', vi:'Tiền thối không đúng. '+fmt(st.received)+' − '+fmt(tt.total)+' = '+fmt(st.change)+' won.', my:'ပြန်အမ်းငွေ မမှန်ပါ။ '+fmt(st.received)+' − '+fmt(tt.total)+' = '+fmt(st.change)+' ဝမ် ဖြစ်ပါသည်။'})); return; }
-      if(m.cr === null){ bad(L({ko:'현금영수증 발행 여부를 선택하세요.', vi:'Chọn có xuất hóa đơn tiền mặt hay không.', my:'ငွေသားဘောင်ချာ ထုတ်မထုတ် ရွေးပါ။'})); return; }
-      if(m.cr !== 'personal'){ bad(L({ko:'손님은 현금영수증을 개인으로 요청했습니다. [개인]을 선택하세요.', vi:'Khách yêu cầu hóa đơn tiền mặt loại cá nhân. Chọn [개인].', my:'ဧည့်သည် ငွေသားဘောင်ချာကို တစ်ဦးချင်းဖြင့် တောင်းပါသည်။ [개인] ကို ရွေးပါ။'})); return; }
+      if(ci !== st.received){ bad({ko:'받은 금액을 확인하세요. 손님이 낸 현금은 '+won(st.received)+'입니다.', vi:'Kiểm tra số tiền nhận. Khách đưa '+fmt(st.received)+' won.', my:'လက်ခံငွေကို စစ်ပါ။ ဧည့်သည်ပေးသော ငွေသားမှာ '+fmt(st.received)+' ဝမ် ဖြစ်ပါသည်။'}); return; }
+      if(ch !== st.change){ bad({ko:'거스름돈이 맞지 않습니다. '+won(st.received)+' − '+won(tt.total)+' = '+won(st.change)+' ('+koRead(st.change)+')입니다.', vi:'Tiền thối không đúng. '+fmt(st.received)+' − '+fmt(tt.total)+' = '+fmt(st.change)+' won.', my:'ပြန်အမ်းငွေ မမှန်ပါ။ '+fmt(st.received)+' − '+fmt(tt.total)+' = '+fmt(st.change)+' ဝမ် ဖြစ်ပါသည်။'}); return; }
+      if(m.cr === null){ bad({ko:'현금영수증 발행 여부를 선택하세요.', vi:'Chọn có xuất hóa đơn tiền mặt hay không.', my:'ငွေသားဘောင်ချာ ထုတ်မထုတ် ရွေးပါ။'}); return; }
+      if(m.cr !== 'personal'){ bad({ko:'손님은 현금영수증을 개인으로 요청했습니다. [개인]을 선택하세요.', vi:'Khách yêu cầu hóa đơn tiền mặt loại cá nhân. Chọn [개인].', my:'ဧည့်သည် ငွေသားဘောင်ချာကို တစ်ဦးချင်းဖြင့် တောင်းပါသည်။ [개인] ကို ရွေးပါ။'}); return; }
     }
-    if(ap==='easy' && m.easy !== st.easy){ bad(m.easy ? L({ko:'손님은 '+st.easy+'로 결제하겠다고 했습니다.', vi:'Khách nói sẽ thanh toán bằng '+st.easy+'.', my:'ဧည့်သည် '+st.easy+' ဖြင့် ရှင်းမည်ဟု ပြောပါသည်။'}) : t('easyDesc')); return; }
+    if(ap==='easy' && m.easy !== st.easy){ bad(m.easy ? {ko:'손님은 '+st.easy+'로 결제하겠다고 했습니다.', vi:'Khách nói sẽ thanh toán bằng '+st.easy+'.', my:'ဧည့်သည် '+st.easy+' ဖြင့် ရှင်းမည်ဟု ပြောပါသည်။'} : {ko:UI.easyDesc[0], vi:UI.easyDesc[1], my:UI.easyDesc[2]}); return; }
     const bagOn = S.lines.some(l => l.bag);
     if(!!st.bag !== bagOn){
-      bad(st.bag ? L({ko:'손님이 봉투를 원했습니다. [봉투] 버튼으로 봉투 100원을 추가하세요.', vi:'Khách muốn túi. Nhấn nút [봉투] để thêm 100 won tiền túi.', my:'ဧည့်သည် အိတ်လိုချင်ပါသည်။ [봉투] ခလုတ်ဖြင့် အိတ်ဖိုး 100 ဝမ် ထည့်ပါ။'})
-                 : L({ko:'손님은 봉투를 원하지 않았습니다. [봉투] 버튼으로 봉투를 빼 주세요.', vi:'Khách không muốn túi. Nhấn nút [봉투] để bỏ túi.', my:'ဧည့်သည် အိတ်မလိုပါ။ [봉투] ခလုတ်ဖြင့် အိတ်ကို ဖယ်ပါ။'})); return;
+      bad(st.bag ? {ko:'손님이 봉투를 원했습니다. [봉투] 버튼으로 봉투 100원을 추가하세요.', vi:'Khách muốn túi. Nhấn nút [봉투] để thêm 100 won tiền túi.', my:'ဧည့်သည် အိတ်လိုချင်ပါသည်။ [봉투] ခလုတ်ဖြင့် အိတ်ဖိုး 100 ဝမ် ထည့်ပါ။'}
+                 : {ko:'손님은 봉투를 원하지 않았습니다. [봉투] 버튼으로 봉투를 빼 주세요.', vi:'Khách không muốn túi. Nhấn nút [봉투] để bỏ túi.', my:'ဧည့်သည် အိတ်မလိုပါ။ [봉투] ခလုတ်ဖြင့် အိတ်ကို ဖယ်ပါ။'}); return;
     }
     closeModal(); S.paid = true; Sound.beep();
     succeed('good', st.tip);
@@ -2212,9 +2319,42 @@ function openPayModal(st, keep){
   };
 }
 
+/* ---------- bag modal ---------- */
+function openBagModal(){
+  S.modal = {kind:'bag'};
+  const cur = S.lines.find(l => l.bag);
+  const sub = (ko, vi, my) => bl({ko, vi, my});
+  openModal('<h3>🛍️ '+sub('봉투 선택', 'Chọn túi', 'အိတ် ရွေးရန်')+'</h3>'
+    + '<div class="sub">'+sub('손님이 원하는 봉투를 선택하세요. 일반 봉투 100원 · 큰 배달봉투 150원', 'Chọn loại túi khách muốn. Túi thường 100 won · Túi giao hàng lớn 150 won', 'ဧည့်သည် လိုချင်သော အိတ်ကို ရွေးပါ။ သာမန်အိတ် 100 ဝမ် · ပို့ဆောင်ရေး အိတ်ကြီး 150 ဝမ်')+'</div>'
+    + '<div class="bag-opts">'
+    + '<button type="button" class="bag-opt'+(cur && cur.price===100 ? ' on' : '')+'" data-bag="100"><span>'+sub('일반 봉투', 'Túi thường', 'သာမန်အိတ်')+'</span><span class="bp">100원</span></button>'
+    + '<button type="button" class="bag-opt'+(cur && cur.price===150 ? ' on' : '')+'" data-bag="150"><span>'+sub('큰 배달봉투', 'Túi giao hàng lớn', 'ပို့ဆောင်ရေး အိတ်ကြီး')+'</span><span class="bp">150원</span></button>'
+    + '</div>'
+    + (cur ? '<div class="m-actions"><button type="button" class="btn btn-soft" data-bag="0">'+sub('봉투 빼기', 'Bỏ túi', 'အိတ် ဖယ်ရန်')+'</button></div>' : '')
+    + '<div class="m-actions"><button type="button" class="btn btn-ghost" data-close>'+bt('close')+'</button></div>');
+  $('#modal').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.close!==undefined){ closeModal(); return; }
+    if(b.dataset.bag===undefined) return;
+    const price = +b.dataset.bag;
+    if(price===150 && S.scn && S.scn.steps.some(x => x.type==='pay' && x.bag)){
+      let note = $('#bagNote');
+      if(!note){ note = document.createElement('div'); note.id = 'bagNote'; $('#modal .bag-opts').insertAdjacentElement('afterend', note); }
+      note.innerHTML = '<div class="m-note bad">💬 '+bl({ko:'일반 봉투(100원)를 선택해 주세요. (큰 배달봉투는 150원입니다.)', vi:'Hãy chọn túi thường (100 won). (Túi giao hàng lớn là 150 won.)', my:'သာမန်အိတ် (100 ဝမ်) ကို ရွေးပါ။ (ပို့ဆောင်ရေး အိတ်ကြီးမှာ 150 ဝမ် ဖြစ်ပါသည်။'})+'</div>';
+      Sound.bad();
+      return;
+    }
+    S.lines = S.lines.filter(l => !l.bag);
+    if(price){ S.lines.push({id:'bag', pid:'bag', price, qty:1, bag:true}); }
+    closeModal(); Sound.beep();
+    const msg = price ? ((price===150 ? '큰 배달봉투 150원' : '일반 봉투 100원') + ' 추가 · 합계 ' + won(totals().total)) : ('봉투 제외 · 합계 ' + won(totals().total));
+    renderPlay(); posMsg(msg);
+  };
+}
+
 /* ---------- refund ---------- */
 function onRefundLine(i){
-  if(!S.refundMode){ toast(t('refundFirst')); return; }
+  if(!S.refundMode){ toast({html:bt('refundFirst')}); return; }
   if(!S.lines[i] || S.lines[i].cancelled) return;
   openRefundModal(i);
 }
@@ -2222,9 +2362,9 @@ function openRefundModal(i){
   const st = curStep();
   const l = S.lines[i];
   S.modal = {kind:'refund', i};
-  openModal('<h3>↩️ '+esc(t('refundTitle'))+'</h3><div class="pay-total"><span>'+esc(P[l.pid].ko)+' · '+esc(t('refundAmt'))+'</span><b>'+won(l.price*l.qty)+'</b></div>'
-    + '<div class="sub">'+esc(t('refundDesc'))+'</div>'
-    + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>'+esc(t('cancelBtn'))+'</button><button type="button" class="btn btn-primary" data-refund-ok>'+esc(t('refundOk'))+'</button></div>');
+  openModal('<h3>↩️ '+bt('refundTitle')+'</h3><div class="pay-total"><span>'+esc(P[l.pid].ko)+' · '+bt('refundAmt')+'</span><b>'+won(l.price*l.qty)+'</b></div>'
+    + '<div class="sub">'+bt('refundDesc')+'</div>'
+    + '<div class="m-actions two"><button type="button" class="btn btn-ghost" data-close>'+bt('cancelBtn')+'</button><button type="button" class="btn btn-primary" data-refund-ok>'+bt('refundOk')+'</button></div>');
   $('#modal').onclick = e => {
     const b = e.target.closest('button'); if(!b) return;
     if(b.dataset.close!==undefined){ closeModal(); return; }
@@ -2237,6 +2377,13 @@ function openRefundModal(i){
 }
 
 /* ---------- result ---------- */
+function kstTodayKo(){
+  const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul', year:'numeric', month:'numeric', day:'numeric', weekday:'short'}).formatToParts(new Date());
+  const g = k => (parts.find(p => p.type===k)||{}).value;
+  const y = +g('year'), m = +g('month'), d = +g('day');
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday'));
+  return y + '년 ' + m + '월 ' + d + '일 ' + ['일','월','화','수','목','금','토'][wd];
+}
 function kstToday(){
   const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul', year:'numeric', month:'numeric', day:'numeric', weekday:'short'}).formatToParts(new Date());
   const g = k => (parts.find(p => p.type===k)||{}).value;
@@ -2264,9 +2411,9 @@ function showResult(keep){
   const pt = t('points');
   $('#scoreNum').textContent = score;
   $('#scoreRing').style.setProperty('--p', score);
-  $('#gradeText').textContent = score===100 ? t('g100') : score>=80 ? t('g80') : score>=60 ? t('g60') : t('gLow');
+  $('#gradeText').innerHTML = score===100 ? bt('g100') : score>=80 ? bt('g80') : score>=60 ? bt('g60') : bt('gLow');
   const wrongIds = rows.filter(r => !r.pass).map(r => r.sc.id);
-  $('#resultSub').textContent = L({
+  $('#resultSub').innerHTML = bl({
     ko: ids.length + '개 시나리오 중 ' + (ids.length - wrongIds.length) + '개 한 번에 통과 · 첫 시도 정답 ' + ok + '/' + total + '단계',
     vi: 'Đạt ngay lần đầu ' + (ids.length - wrongIds.length) + '/' + ids.length + ' tình huống · đúng ngay lần đầu ' + ok + '/' + total + ' bước',
     my: 'အခြေအနေ ' + ids.length + ' ခုအနက် ' + (ids.length - wrongIds.length) + ' ခုကို ပထမအကြိမ်တွင် အောင်မြင် · ပထမအကြိမ် မှန်ကန်မှု ' + ok + '/' + total + ' အဆင့်'});
@@ -2274,15 +2421,15 @@ function showResult(keep){
   $('#svcBar').style.width = svc + '%';
   $('#posScore').textContent = pos + pt + ' (' + posOk + '/' + posT + ')';
   $('#posBar').style.width = pos + '%';
-  $('#sumStore').textContent = S.store || t('storeNone');
-  $('#sumName').textContent = S.name || t('noName');
-  $('#sumDate').textContent = kstToday();
+  $('#sumStore').innerHTML = S.store ? esc(S.store) : bt('storeNone');
+  $('#sumName').innerHTML = S.name ? esc(S.name) : bt('noName');
+  $('#sumDate').innerHTML = LANG==='ko' ? esc(kstToday()) : esc(kstTodayKo()) + '<span class="bi-sub">'+esc(kstToday())+'</span>';
   $('#sumScore').textContent = score + pt + ' / 100' + pt;
   $('#reviewList').innerHTML = rows.map(r => '<div class="card rv '+(r.pass?'pass':'fail')+'" data-result-scn="'+r.sc.id+'">'
-    + '<span class="st">'+(r.pass ? t('pass') : t('fail'))+'</span>'
-    + '<b>'+r.sc.id+'. '+esc(L(r.sc.title))+'</b>'
-    + '<div><div class="tip">💡 '+esc(L(r.sc.review))+'</div>'
-    + (r.missed.length ? '<div class="miss">'+esc(t('missedSteps'))+' '+r.missed.map(x => esc(L(x))).join(' / ')+'</div>' : '')
+    + '<span class="st">'+(r.pass ? bt('pass') : bt('fail'))+'</span>'
+    + '<b>'+r.sc.id+'. '+bl(r.sc.title)+'</b>'
+    + '<div><div class="tip">💡 '+bl(r.sc.review)+'</div>'
+    + (r.missed.length ? '<div class="miss">'+bt('missedSteps')+r.missed.map(x => '<div>'+bl(x)+'</div>').join('')+'</div>' : '')
     + '</div></div>').join('');
   const rb = $('#btnRetryWrong');
   rb.classList.toggle('hidden', wrongIds.length===0);
