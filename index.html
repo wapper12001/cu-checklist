@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v276">
+<meta name="cu-version" content="v277">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v276 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v277 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -5327,13 +5327,41 @@ function saveSetupDraft() {
     }));
   } catch (e) {}
 }
+function clockMinutes(text) {
+  const matched = String(text || '').match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/);
+  if (!matched) return null;
+  let hour = Number(matched[2]);
+  const minute = Number(matched[3]);
+  if (matched[1] === '오후' && hour < 12) hour += 12;
+  if (matched[1] === '오전' && hour === 12) hour = 0;
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null;
+  return hour * 60 + minute;
+}
+function draftStillOpen(draft) {
+  if (!draft || !draft.date) return false;
+  const now = koreaNow();
+  if (draft.date === now.date) return true;
+  if (draft.period && shiftWindowOpen({ date: draft.date, period: draft.period })) return true;
+  if (draft.date === addDays(now.date, -1) && now.minutes <= 12 * 60) {
+    const scanned = clockMinutes(draft.clockAt);
+    if (scanned == null || scanned >= 18 * 60) return true;
+  }
+  return false;
+}
 function restoreSetupDraft() {
   if (testMode || adminIsOpen() || !currentStore || setupState.active) return false;
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem('cu-setup-draft') || 'null'); } catch (e) { draft = null; }
   if (!draft || !draft.clockAt || !draft.step || draft.step === 'scan') return false;
   if (draft.store !== currentStore) return false;
-  if (draft.date !== koreaNow().date) { clearSetupDraft(); return false; }
+  if (!draftStillOpen(draft)) {
+    if (draft.date !== koreaNow().date) clearSetupDraft();
+    return false;
+  }
+  if (draft.date !== koreaNow().date && reportDate) {
+    reportDate.value = draft.date;
+    reportDate.dataset.prev = draft.date;
+  }
   setupDone = false;
   periodChosen = false;
   setupState = {
