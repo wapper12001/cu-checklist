@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v279">
+<meta name="cu-version" content="v280">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v279 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v280 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -3477,28 +3477,67 @@ function persistItemPhotos(id) {
     tx.onerror = () => reject(tx.error);
   }))).catch(() => {});
 }
+function photoStoreKeys(db) {
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction('photos', 'readonly');
+      const store = tx.objectStore('photos');
+      if (!store.getAllKeys) { resolve([]); return; }
+      const req = store.getAllKeys();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    } catch (e) { resolve([]); }
+  });
+}
+function readPhotoPack(db, key) {
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction('photos', 'readonly');
+      const req = tx.objectStore('photos').get(key);
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    } catch (e) { resolve([]); }
+  });
+}
+function writePhotoPack(db, key, packed) {
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction('photos', 'readwrite');
+      tx.objectStore('photos').put(packed, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch (e) { resolve(); }
+  });
+}
 async function restoreSavedPhotos(items) {
   let db;
   try { db = await photoDb(); } catch (e) { return; }
+  const allKeys = await photoStoreKeys(db);
+  const name = staffName.value.trim();
+  const encoded = encodeURIComponent(name);
+  const namePrefix = `prog_${currentStore}_${shiftSelect.value}_${reportDate.value}_${encoded}_`;
   for (const item of items) {
     const id = String(item.id);
-    const packed = await new Promise(resolve => {
-      const tx = db.transaction('photos', 'readonly');
-      const keys = [getKey() + '|' + id];
-      const legacy = `prog_${currentStore}_${shiftSelect.value}_${reportDate.value}|${id}`;
-      if (!keys.includes(legacy)) keys.push(legacy);
-      const readAt = (n) => {
-        const req = tx.objectStore('photos').get(keys[n]);
-        req.onsuccess = () => {
-          const rows = req.result || [];
-          if (rows.length || n + 1 >= keys.length) resolve(rows);
-          else readAt(n + 1);
-        };
-        req.onerror = () => resolve([]);
-      };
-      readAt(0);
+    const current = getKey() + '|' + id;
+    const legacy = `prog_${currentStore}_${shiftSelect.value}_${reportDate.value}|${id}`;
+    const keys = [current];
+    if (legacy !== current) keys.push(legacy);
+    allKeys.forEach(key => {
+      const text = String(key);
+      if (text.endsWith('|' + id) && text.startsWith(namePrefix) && !keys.includes(text)) keys.push(text);
     });
+    let packed = [];
+    let from = '';
+    for (let i = 0; i < keys.length; i++) {
+      const rows = await readPhotoPack(db, keys[i]);
+      if (rows.length > packed.length) {
+        packed = rows;
+        from = keys[i];
+      }
+      if (keys[i] === current && rows.length) break;
+    }
     if (!packed.length) continue;
+    if (from && from !== current) writePhotoPack(db, current, packed);
     currentPhotos[id] = packed.map(b => new File([b.buf], b.name || 'photo.jpg', { type: b.type || 'image/jpeg' }));
     savedHasPhoto[id] = true;
     renderPhotoPreview(id);
@@ -4019,6 +4058,10 @@ async function shareItem(id, isSms) {
   lockWork(4000);
   try {
     const text = withItemMemo(`업무: ${d.title}\n상태: 완료`, d.memo);
+    if (!d.photos.length && savedHasPhoto[String(id)]) {
+      await restoreSavedPhotos([{ id: id }]);
+      d.photos = currentPhotos[id] || [];
+    }
     if (!d.photos.length || !navigator.share) {
       alert(notice('사진이 없습니다.'));
       return;
