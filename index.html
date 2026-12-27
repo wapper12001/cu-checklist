@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6B2C91">
-<meta name="cu-version" content="v278">
+<meta name="cu-version" content="v279">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CU체크">
@@ -148,7 +148,7 @@ if (document.documentElement.classList.contains('inapp')) {
   </div>
 </div>
 <div class="header">
-  <h1>CU 점포 체크리스트 v278 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
+  <h1>CU 점포 체크리스트 v279 <button type="button" class="header-shortcut" id="homeBtn" aria-label="바로가기 생성"><img src="apple-touch-icon.png" alt=""><span data-ko="바로가기 생성">바로가기 생성</span></button></h1>
 </div>
 <div class="container">
   <!-- 보고 화면 -->
@@ -6358,7 +6358,7 @@ function renderEditShifts(shifts) {
       <label>근무타입 이름</label><input class="s-name" value="${sh.name||''}">
       <div class="items"></div>
       <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="addItem(this.previousElementSibling)">+ 항목 추가</button>
-      <button class="btn btn-danger" style="margin-top:8px; margin-left:8px;" onclick="this.parentElement.remove()">삭제</button>
+      <button type="button" class="btn btn-danger" style="margin-top:8px; margin-left:8px;" onclick="removeEditShift(this)">삭제</button>
     `;
     const itemsDiv = block.querySelector('.items');
     (sh.items||[]).forEach(it => addItem(itemsDiv, it));
@@ -6890,6 +6890,7 @@ function renderDateAdds() {
   });
   box.querySelectorAll('[data-del-add]').forEach(btn => {
     btn.onclick = () => {
+      if (!confirm('이 날짜 항목을 삭제할까요?')) return;
       dateDraft.adds.splice(Number(btn.dataset.delAdd), 1);
       renderDateAdds();
     };
@@ -6999,7 +7000,7 @@ function addItem(container, item = {title:'', desc:'', photo_required:false}) {
       <button type="button" class="btn btn-secondary" style="padding:4px 8px;" onclick="moveItem(this, 1)">▼</button>
       <button type="button" class="btn btn-secondary" style="padding:4px 8px;" onclick="moveItemEdge(this, 'top')">맨위</button>
       <button type="button" class="btn btn-secondary" style="padding:4px 8px;" onclick="moveItemEdge(this, 'bottom')">맨아래</button>
-      <button type="button" class="btn btn-danger" style="padding:4px 8px; margin-left:auto;" onclick="var box=this.closest('.items'); this.closest('.edit-item').remove(); renumberItems(box)">삭제</button>
+      <button type="button" class="btn btn-danger" style="padding:4px 8px; margin-left:auto;" onclick="removeEditItem(this)">삭제</button>
     </div>
     <div class="edit-body">
       <input class="i-common-search" placeholder="공통 항목 검색" style="margin-bottom:4px;">
@@ -7045,6 +7046,20 @@ function moveItem(btn, dir) {
 }
 window.addItem = addItem;
 window.moveItem = moveItem;
+window.removeEditItem = function(btn) {
+  if (!confirm('이 항목을 삭제할까요?')) return;
+  const box = btn.closest('.items');
+  const row = btn.closest('.edit-item');
+  if (row) row.remove();
+  renumberItems(box);
+  captureDraft();
+};
+window.removeEditShift = function(btn) {
+  if (!confirm('이 근무타입을 삭제할까요?\n저장하기 전에는 서버에 반영되지 않습니다.')) return;
+  const block = btn.closest('.shift-block');
+  if (block) block.remove();
+  captureDraft();
+};
 function moveItemEdge(btn, where) {
   const item = btn.closest('.edit-item');
   const container = item.parentElement;
@@ -7115,6 +7130,7 @@ document.getElementById('saveStoreBtn').onclick = async () => {
   }
 };
 document.getElementById('cancelEdit').onclick = () => {
+  if (!confirm('저장하지 않은 내용은 사라집니다.\n취소할까요?')) return;
   editScreen.classList.add('hidden');
   adminScreen.classList.remove('hidden');
   saveAdminView({ on: true, screen: 'admin', store: editingStore || '', shift: '', draft: null });
